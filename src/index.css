@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brasa: #e85d2f;
+  --color-carvao: #1f1b18;
+  --color-creme: #f6efe6;
+  --color-mostarda: #f2b33d;
+  --color-salvia: #6b8f71;
+  --color-cartao: #fbf7f1;
+  --color-cartao-escuro: #2a2521;
+  --color-texto-secundario: #6e6259;
+  --color-texto-secundario-escuro: #b3a89c;
+  --color-linha: #e8ddcf;
+  --color-linha-escura: #3a332d;
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-creme text-carvao dark:bg-carvao dark:text-creme;
+  }
+}
