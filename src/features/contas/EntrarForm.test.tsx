@@ -97,7 +97,8 @@ describe('EntrarForm', () => {
     await abrirEntrar()
 
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
-    await user.type(screen.getByLabelText('E-mail'), ' ana@exemplo.com ')
+    await user.click(screen.getByLabelText('E-mail'))
+    await user.paste(' ana@exemplo.com ')
     await user.type(screen.getByLabelText('Senha'), 'segredo123')
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
 
