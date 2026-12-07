@@ -1,0 +1,24 @@
+import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+
+export function PerfilSkeleton() {
+  return (
+    <div role="status" className="mx-auto w-full max-w-xl">
+      <span className="sr-only">Carregando perfil…</span>
+      <Card className="flex flex-col gap-6 p-6">
+        <div className="flex items-center gap-4">
+          <Skeleton className="size-20 rounded-full" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-8 w-3/4" />
+            <Skeleton className="h-5 w-1/3" />
+          </div>
+        </div>
+        <Skeleton className="h-6 w-1/2" />
+        <div className="flex gap-8">
+          <Skeleton className="h-14 w-20" />
+          <Skeleton className="h-14 w-20" />
+        </div>
+      </Card>
+    </div>
+  )
+}

@@ -1,9 +1,11 @@
 import { cn } from '@/lib/utils'
+import { avatarCores } from './avatar-cores'
 
-const tons = ['bg-brand text-ink', 'bg-mustard text-ink', 'bg-sage text-ink', 'bg-accent text-accent-foreground']
+const tonsAutomaticos = 4
 
 type AvatarProps = {
   nome: string
+  cor?: number
   className?: string
 }
 
@@ -16,16 +18,26 @@ function iniciais(nome: string) {
     .join('')
 }
 
-function tomPara(nome: string) {
+function indiceDoNome(nome: string) {
   const soma = [...nome].reduce((total, letra) => total + letra.charCodeAt(0), 0)
-  return tons[soma % tons.length]
+  return soma % tonsAutomaticos
 }
 
-export function Avatar({ nome, className }: AvatarProps) {
+function classeDaCor(nome: string, cor?: number) {
+  const indice = cor !== undefined && avatarCores[cor] ? cor : indiceDoNome(nome)
+  return avatarCores[indice]?.classe
+}
+
+export function Avatar({ nome, cor, className }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
-      className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold', tomPara(nome), className)}
+      data-slot="avatar"
+      className={cn(
+        'inline-flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+        classeDaCor(nome, cor),
+        className,
+      )}
     >
       {iniciais(nome)}
     </span>
