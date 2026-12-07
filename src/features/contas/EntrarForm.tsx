@@ -1,0 +1,184 @@
+import { useMutation } from '@tanstack/react-query'
+import { CircleAlert, Eye, EyeOff, LoaderCircle, MailCheck } from 'lucide-react'
+import { useRef, useState, type FormEvent } from 'react'
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { criarConta, entrar, mensagemDoErroDeLogin } from './authApi'
+import { CampoTexto } from './CampoTexto'
+import { emailMaximo, erroDaSenha, erroDoEmail, senhaMaxima, senhaMinima } from './validacao'
+
+type Modo = 'entrar' | 'criar'
+
+const textos = {
+  entrar: {
+    titulo: 'Bom te ver',
+    destaque: 'de novo',
+    subtitulo: 'Entre com seu e-mail e senha.',
+    botao: 'Entrar',
+    enviando: 'Entrando…',
+    pergunta: 'Ainda não tem conta?',
+    troca: 'Criar conta',
+  },
+  criar: {
+    titulo: 'Crie sua',
+    destaque: 'conta',
+    subtitulo: 'Leva menos de um minuto. Depois você escolhe seu @usuário.',
+    botao: 'Criar conta',
+    enviando: 'Criando conta…',
+    pergunta: 'Já tem conta?',
+    troca: 'Entrar',
+  },
+} as const
+
+export function EntrarForm() {
+  const [modo, setModo] = useState<Modo>('entrar')
+  const [email, setEmail] = useState('')
+  const [senha, setSenha] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
+  const [tocados, setTocados] = useState({ email: false, senha: false })
+  const [tentouEnviar, setTentouEnviar] = useState(false)
+  const [contaCriadaPara, setContaCriadaPara] = useState<string | null>(null)
+  const tituloRef = useRef<HTMLHeadingElement>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
+  const senhaRef = useRef<HTMLInputElement>(null)
+
+  const criando = modo === 'criar'
+  const texto = textos[modo]
+  const erros = { email: erroDoEmail(email), senha: erroDaSenha(senha, criando) }
+
+  const envio = useMutation({
+    mutationFn: ({ modo: modoDoEnvio, email: emailDoEnvio, senha: senhaDoEnvio }: { modo: Modo; email: string; senha: string }) =>
+      modoDoEnvio === 'criar' ? criarConta(emailDoEnvio, senhaDoEnvio) : entrar(emailDoEnvio, senhaDoEnvio),
+    onSuccess: (_resultado, variaveis) => {
+      if (variaveis.modo === 'criar') {
+        setContaCriadaPara(variaveis.email)
+        setSenha('')
+      }
+    },
+  })
+
+  function trocarModo(novo: Modo) {
+    setModo(novo)
+    setSenha('')
+    setMostrarSenha(false)
+    setTocados({ email: false, senha: false })
+    setTentouEnviar(false)
+    setContaCriadaPara(null)
+    envio.reset()
+    requestAnimationFrame(() => tituloRef.current?.focus())
+  }
+
+  function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    setTentouEnviar(true)
+    if (erros.email) {
+      emailRef.current?.focus()
+      return
+    }
+    if (erros.senha) {
+      senhaRef.current?.focus()
+      return
+    }
+    envio.mutate({ modo, email: email.trim(), senha })
+  }
+
+  if (contaCriadaPara) {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 ref={tituloRef} tabIndex={-1} className="text-4xl leading-tight font-bold tracking-tight">
+          Confira seu <em className="font-bold text-brand-text">e-mail</em>
+        </h1>
+        <Alert role="status" variant="success">
+          <MailCheck aria-hidden="true" />
+          <p className="text-foreground">
+            Enviamos um link de confirmação para <strong className="break-all">{contaCriadaPara}</strong>. Abra a mensagem e
+            toque no link para ativar sua conta.
+          </p>
+        </Alert>
+        <p className="text-muted-foreground">Não chegou em alguns minutos? Procure na caixa de spam.</p>
+        <Button variant="outline" onClick={() => trocarModo('entrar')}>
+          Voltar para entrar
+        </Button>
+      </div>
+    )
+  }
+
+  const mostrarErro = (campo: 'email' | 'senha') => (tentouEnviar || tocados[campo] ? erros[campo] : undefined)
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1 ref={tituloRef} tabIndex={-1} className="text-4xl leading-tight font-bold tracking-tight">
+          {texto.titulo} <em className="font-bold text-brand-text">{texto.destaque}</em>
+        </h1>
+        <p className="text-muted-foreground">{texto.subtitulo}</p>
+      </div>
+
+      <form noValidate onSubmit={enviar} className="flex flex-col gap-5">
+        <CampoTexto
+          ref={emailRef}
+          rotulo="E-mail"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={emailMaximo}
+          value={email}
+          onChange={(evento) => setEmail(evento.target.value)}
+          onBlur={() => setTocados((atual) => ({ ...atual, email: true }))}
+          erro={mostrarErro('email')}
+        />
+        <CampoTexto
+          ref={senhaRef}
+          rotulo="Senha"
+          type={mostrarSenha ? 'text' : 'password'}
+          autoComplete={criando ? 'new-password' : 'current-password'}
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={senhaMaxima}
+          descricao={criando ? `Pelo menos ${senhaMinima} caracteres.` : undefined}
+          value={senha}
+          onChange={(evento) => setSenha(evento.target.value)}
+          onBlur={() => setTocados((atual) => ({ ...atual, senha: true }))}
+          erro={mostrarErro('senha')}
+          className="pr-14"
+          fim={
+            <button
+              type="button"
+              aria-label="Mostrar senha"
+              aria-pressed={mostrarSenha}
+              onClick={() => setMostrarSenha((atual) => !atual)}
+              className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-foreground aria-pressed:text-foreground"
+            >
+              {mostrarSenha ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
+            </button>
+          }
+        />
+
+        {envio.isError && (
+          <Alert role="alert" variant="destructive">
+            <CircleAlert aria-hidden="true" />
+            <p>{mensagemDoErroDeLogin(envio.error)}</p>
+          </Alert>
+        )}
+
+        <Button type="submit" size="lg" disabled={envio.isPending}>
+          {envio.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+          {envio.isPending ? texto.enviando : texto.botao}
+        </Button>
+      </form>
+
+      <p className="flex flex-wrap items-center justify-center gap-1 text-center text-muted-foreground">
+        {texto.pergunta}
+        <button
+          type="button"
+          onClick={() => trocarModo(criando ? 'entrar' : 'criar')}
+          className="min-h-11 cursor-pointer rounded-full px-2 font-semibold text-brand-text underline-offset-4 hover:underline"
+        >
+          {texto.troca}
+        </button>
+      </p>
+    </div>
+  )
+}

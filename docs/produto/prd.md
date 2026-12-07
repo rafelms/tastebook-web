@@ -46,14 +46,16 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 - Toda tela tem URL própria, e o botão voltar do navegador funciona.
 - A página do restaurante abre por cima e volta para a aba de origem.
 - Link "Pular para o conteúdo" como primeiro item focável.
+- Rotas protegidas: sem sessão, a pessoa vai para `/entrar` e volta para a página que pediu depois de entrar; com sessão e sem perfil (`GET /api/me` devolve 404), vai para `/cadastro`. `/entrar` leva para o início quem já entrou.
 
 ## 5. Telas
 
 | Rota | Tela | Etapa do MVP | Estado no front |
 |---|---|---|---|
-| `/` | Início: saudação, busca, cartões "Registrar visita" e "Ver ranking", filtros e feed | B a D | Feed e Top 5 com dados provisórios (`src/mocks/`) |
-| `/entrar`, `/cadastro` | Entrar e criar conta com e-mail e senha | A | A fazer |
-| `/perfil`, `/u/:username` | Meu perfil e perfil de outra pessoa | A | "Em breve" |
+| `/` | Início: saudação, busca, cartões "Registrar visita" e "Ver ranking", filtros e feed | B a D | Exige login; feed e Top 5 com dados provisórios (`src/mocks/`) |
+| `/entrar` | Entrar e criar conta com e-mail e senha (Supabase); criar conta avisa para conferir o e-mail | A | Pronto, aguardando teste com a API e o Supabase publicados |
+| `/cadastro` | Completar perfil: @usuário com checagem de disponibilidade, nome, cidade (busca do IBGE) e cor do avatar | A | Pronto, aguardando teste com a API publicada |
+| `/perfil`, `/u/:username` | Meu perfil (editar nome, cidade e cor; sair) e perfil de outra pessoa | A | Pronto, aguardando teste com a API publicada |
 | `/nova-visita` | Registrar visita | C | "Em breve" |
 | `/mapa` | Meu mapa | D | "Em breve" |
 | `/ranking` | Ranking | D | "Em breve" |

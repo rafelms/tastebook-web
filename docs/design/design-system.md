@@ -68,12 +68,34 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `Input` | `ui/input.tsx` | 48 px, pílula, `aria-invalid` pinta a borda de erro. Sempre com `<label>` |
 | `Chip` | `ui/chip.tsx` | Filtro alternável com `aria-pressed`; selecionado usa `nav` |
 | `Card` | `ui/card.tsx` | `asChild` para virar `article` ou `section` |
-| `Avatar` | `ui/avatar.tsx` | Iniciais em círculo nas cores da paleta, até ter foto |
+| `Avatar` | `ui/avatar.tsx` | Iniciais em círculo na cor escolhida pela pessoa (`cor` de 0 a 7, tabela abaixo); sem cor, escolhe uma das quatro primeiras pelo nome |
+| `Field`, `FieldLabel`, `FieldDescription`, `FieldError` | `ui/field.tsx` | Rótulo visível, texto de ajuda e erro embaixo do campo, ligados ao campo por `aria-describedby` |
+| `Alert` | `ui/alert.tsx` | Aviso em cartão: `default`, `destructive` (erro) e `success`; o papel (`alert` ou `status`) é dado por quem usa |
+| `Skeleton` | `ui/skeleton.tsx` | Bloco pulsante em `secondary` para o estado de carregando |
 | `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela |
 | `BrandMark`, `Logo` | `brand/` | Marcador mordido (máscara com `useId`) e logo com o nome |
 | `AppShell`, `BottomNav`, `SideNav` | `layout/` | Casca com navegação do celular e do computador |
 
 Para um componente novo, primeiro veja se o [catálogo do shadcn/ui](https://ui.shadcn.com/docs/components) tem um equivalente e adapte o código dele aos tokens daqui (o `npx shadcn add` pode ser usado; o `components.json` já aponta para as pastas certas). Componentes com comportamento complexo (diálogo, folha inferior, menu, abas) usam as primitivas do Radix para herdar teclado e ARIA.
+
+### Cores do avatar
+
+A API guarda a cor do avatar como um número de 0 a 7 (`avatarColor`). Cada número usa um par de tokens já existente, em `ui/avatar-cores.ts`:
+
+| Número | Nome | Fundo / texto | Contraste das iniciais (claro / escuro) |
+|---|---|---|---|
+| 0 | Brasa | `brand` / `ink` | 4,92:1 / 4,92:1 |
+| 1 | Mostarda | `mustard` / `ink` | 9,19:1 / 9,19:1 |
+| 2 | Sálvia | `sage` / `ink` | 4,72:1 / 4,72:1 |
+| 3 | Baunilha | `accent` / `accent-foreground`, com borda `input` | 14,09:1 / 10,79:1 |
+| 4 | Terracota | `primary` / `primary-foreground` | 4,77:1 / 6,93:1 |
+| 5 | Carvão | `ink` / `cream`, com borda `input` no escuro | 14,99:1 / 14,99:1 |
+| 6 | Areia | `secondary` / `secondary-foreground`, com borda `input` | 13,63:1 / 10,88:1 |
+| 7 | Oliva | `sage-text` / `primary-foreground` | 5,36:1 / 8,47:1 |
+
+As cores 3, 5 e 6 ficam muito perto do fundo da página; a borda `input` (3,48:1 a 4,30:1) marca o círculo. O nome da cor é o rótulo da opção no seletor, para leitor de tela.
+
+Pares novos usados nos avisos: `sage-text` sobre `card` 5,02:1 (claro) e 7,51:1 (escuro); `destructive` sobre `card` 6,12:1 (claro e escuro).
 
 ## 5. Ícones e imagens
 

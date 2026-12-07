@@ -1,0 +1,119 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { aoChamar, api, limparApi, type Chamada } from '@/test/apiMock'
+import { perfilDaAna, portoNacional } from '@/test/perfis'
+import { renderRota } from '@/test/renderRota'
+import { prepararSessao, sessaoFalsa, supabase } from '@/test/supabaseMock'
+
+vi.mock('@/lib/supabase', () => import('@/test/supabaseMock'))
+vi.mock('@/lib/api', () => import('@/test/apiMock'))
+
+async function abrirPerfil() {
+  const resultado = renderRota('/perfil')
+  await screen.findByRole('heading', { level: 1, name: 'Ana Silva' })
+  return resultado
+}
+
+describe('MeuPerfil', () => {
+  beforeEach(() => {
+    limparApi()
+    prepararSessao(sessaoFalsa)
+    aoChamar('GET', '/api/me', { status: 200, body: perfilDaAna })
+    aoChamar('GET', '/api/cities', { status: 200, body: { items: [portoNacional], page: 0, size: 10 } })
+  })
+
+  it('shows name, username, city and follow counts', async () => {
+    await abrirPerfil()
+
+    expect(screen.getByText('@ana.silva')).toBeInTheDocument()
+    expect(screen.getByText('Palmas, TO')).toBeInTheDocument()
+    expect(screen.getByText('seguidores').nextSibling).toHaveTextContent('12')
+    expect(screen.getByText('seguindo').nextSibling).toHaveTextContent('1')
+  })
+
+  it('edits only the changed fields and confirms', async () => {
+    let enviado: unknown
+    aoChamar('PATCH', '/api/me', ({ body }: Chamada) => {
+      enviado = body
+      return { status: 200, body: { ...perfilDaAna, displayName: 'Ana Maria Silva', city: undefined } }
+    })
+    const user = userEvent.setup()
+    await abrirPerfil()
+
+    await user.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    expect(screen.getByRole('heading', { level: 2, name: 'Editar perfil' })).toHaveFocus()
+
+    const nome = screen.getByLabelText('Nome')
+    await user.clear(nome)
+    await user.type(nome, 'Ana Maria Silva')
+    await user.click(screen.getByRole('button', { name: 'Limpar cidade' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ana Maria Silva' })).toBeInTheDocument()
+    expect(enviado).toEqual({ displayName: 'Ana Maria Silva', cityId: 0 })
+    expect(screen.getByRole('status')).toHaveTextContent('Perfil atualizado.')
+    expect(screen.queryByText('Palmas, TO')).not.toBeInTheDocument()
+  })
+
+  it('changes the city and the avatar color', async () => {
+    let enviado: unknown
+    aoChamar('PATCH', '/api/me', ({ body }: Chamada) => {
+      enviado = body
+      return { status: 200, body: { ...perfilDaAna, city: portoNacional, avatarColor: 0 } }
+    })
+    const user = userEvent.setup()
+    await abrirPerfil()
+
+    await user.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    const cidade = screen.getByRole('combobox', { name: 'Cidade' })
+    await user.clear(cidade)
+    await user.type(cidade, 'po')
+    await user.click(await screen.findByRole('option', { name: 'Porto Nacional, TO' }))
+    await user.click(screen.getByRole('radio', { name: 'Brasa' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(await screen.findByText('Porto Nacional, TO')).toBeInTheDocument()
+    expect(enviado).toEqual({ cityId: portoNacional.id, avatarColor: 0 })
+  })
+
+  it('shows an API error and keeps the form open', async () => {
+    aoChamar('PATCH', '/api/me', { status: 422, body: { title: 'Regra de negócio violada', detail: 'Cidade não encontrada' } })
+    const user = userEvent.setup()
+    await abrirPerfil()
+
+    await user.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    await user.click(screen.getByRole('radio', { name: 'Oliva' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Cidade' })).toHaveAccessibleDescription(
+        expect.stringContaining('Cidade não encontrada'),
+      ),
+    )
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled()
+  })
+
+  it('closes the form without calling the API when nothing changed', async () => {
+    const user = userEvent.setup()
+    await abrirPerfil()
+
+    await user.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(screen.queryByRole('heading', { name: 'Editar perfil' })).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Editar perfil' })).toHaveFocus())
+    expect(api.PATCH).not.toHaveBeenCalled()
+  })
+
+  it('signs out and goes to /entrar', async () => {
+    const user = userEvent.setup()
+    const { router } = await abrirPerfil()
+
+    await user.click(screen.getByRole('button', { name: 'Sair' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bom te ver de novo' })).toBeInTheDocument()
+    expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
+    expect(router.state.location.pathname).toBe('/entrar')
+  })
+})
