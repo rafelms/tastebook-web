@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { criarConta, entrar, mensagemDoErroDeLogin } from './authApi'
 import { CampoTexto } from './CampoTexto'
+import { EntrarComGoogle } from './EntrarComGoogle'
 import { emailMaximo, erroDaSenha, erroDoEmail, senhaMaxima, senhaMinima } from './validacao'
 
 type Modo = 'entrar' | 'criar'
@@ -13,7 +14,7 @@ const textos = {
   entrar: {
     titulo: 'Bom te ver',
     destaque: 'de novo',
-    subtitulo: 'Entre com seu e-mail e senha.',
+    subtitulo: 'Entre com o Google ou com seu e-mail.',
     botao: 'Entrar',
     enviando: 'Entrando…',
     pergunta: 'Ainda não tem conta?',
@@ -112,6 +113,14 @@ export function EntrarForm() {
           {texto.titulo} <em className="font-bold text-brand-text">{texto.destaque}</em>
         </h1>
         <p className="text-muted-foreground">{texto.subtitulo}</p>
+      </div>
+
+      <EntrarComGoogle />
+
+      <div className="flex items-center gap-3 text-sm text-muted-foreground" aria-hidden="true">
+        <span className="h-px flex-1 bg-border" />
+        ou com e-mail
+        <span className="h-px flex-1 bg-border" />
       </div>
 
       <form noValidate onSubmit={enviar} className="flex flex-col gap-5">
