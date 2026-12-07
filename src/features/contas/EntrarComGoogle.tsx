@@ -1,0 +1,47 @@
+import { useMutation } from '@tanstack/react-query'
+import { CircleAlert, LoaderCircle } from 'lucide-react'
+import { useLocation, useSearchParams } from 'react-router'
+import { GoogleLogo } from '@/components/brand/GoogleLogo'
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { entrarComGoogle, mensagemDoErroDeLogin } from './authApi'
+import { destinoSeguro, guardarDestino } from './destino'
+
+function mensagemDoRetorno(erro: string | null) {
+  if (!erro) {
+    return null
+  }
+  if (erro === 'access_denied') {
+    return 'O login com o Google foi cancelado. Tente de novo quando quiser.'
+  }
+  return 'Não foi possível entrar com o Google. Tente de novo.'
+}
+
+export function EntrarComGoogle() {
+  const location = useLocation()
+  const [parametros] = useSearchParams()
+  const erroDoRetorno = mensagemDoRetorno(parametros.get('error'))
+  const envio = useMutation({
+    mutationFn: () => {
+      guardarDestino(destinoSeguro(location.state, '/'))
+      return entrarComGoogle()
+    },
+  })
+  const carregando = envio.isPending || envio.isSuccess
+  const erro = envio.isError ? mensagemDoErroDeLogin(envio.error) : erroDoRetorno
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Button type="button" variant="outline" size="lg" disabled={carregando} onClick={() => envio.mutate()}>
+        {carregando ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <GoogleLogo className="size-5" />}
+        {carregando ? 'Abrindo o Google…' : 'Continuar com Google'}
+      </Button>
+      {erro && (
+        <Alert role="alert" variant="destructive">
+          <CircleAlert aria-hidden="true" />
+          <p>{erro}</p>
+        </Alert>
+      )}
+    </div>
+  )
+}

@@ -20,6 +20,16 @@ export async function criarConta(email: string, senha: string) {
   }
 }
 
+export async function entrarComGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${window.location.origin}/entrar` },
+  })
+  if (error) {
+    throw error
+  }
+}
+
 export async function sair() {
   const { error } = await supabase.auth.signOut({ scope: 'local' })
   if (error) {

@@ -5,5 +5,6 @@ export const supabase = createClient(readEnv('VITE_SUPABASE_URL'), readEnv('VITE
   auth: {
     persistSession: true,
     autoRefreshToken: true,
+    flowType: 'pkce',
   },
 })

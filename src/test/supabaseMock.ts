@@ -30,6 +30,7 @@ export const supabase = {
       mudarSessao(sessaoFalsa)
       return { data: {}, error: null }
     }),
+    signInWithOAuth: vi.fn(async (_opcoes: unknown): Promise<{ data: object; error: unknown }> => ({ data: {}, error: null })),
     signUp: vi.fn(async (_cadastro: unknown): Promise<{ data: object; error: unknown }> => ({ data: {}, error: null })),
     signOut: vi.fn(async (_opcoes?: unknown): Promise<{ error: unknown }> => {
       mudarSessao(null)
