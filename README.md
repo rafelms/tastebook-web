@@ -4,7 +4,7 @@ Front web do Tastebook: React, TypeScript e Vite, instalável na tela inicial (P
 
 ## Como rodar
 
-1. Node.js 22.12 ou mais novo.
+1. Node.js 22.22.2 ou mais novo.
 2. `npm install`
 3. Copie `.env.example` para `.env.local` e preencha os valores.
 4. `npm run dev`

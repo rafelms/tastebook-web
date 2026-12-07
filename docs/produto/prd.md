@@ -1,0 +1,103 @@
+# Tastebook web: PRD do front
+
+| Campo | Valor |
+|---|---|
+| Produto | Tastebook web, o site instalável (PWA) da rede social de restaurantes visitados |
+| Versão do documento | 1.0 |
+| Data | 7 de dezembro de 2026 |
+| Status | Em uso no MVP |
+| Fonte das regras de negócio | [PRD do produto, no repositório da API](https://github.com/rafelms/tastebook/blob/main/docs/produto/prd.md) |
+
+Este documento trata só da experiência no front: telas, navegação, layout, estados, acessibilidade e identidade visual aplicada. O que o produto faz, as regras de negócio e os dados ficam no PRD do produto, que manda quando os dois parecerem discordar. Discordância é pergunta ao humano, não correção por conta própria.
+
+## 1. Princípios de experiência
+
+1. **Celular primeiro.** Cada tela nasce para uma mão só, com o polegar alcançando as ações principais. O computador ganha mais colunas, não outra lógica.
+2. **Registrar em menos de 1 minuto.** "Nova visita" está a um toque de qualquer tela.
+3. **Simples e calmo.** Fundo neutro, uma cor de ação, cartões grandes e arredondados, texto curto. Nada compete com as fotos dos pratos.
+4. **Acessível por padrão.** Contraste AA, alvos de toque de 44 px, teclado no computador, leitor de tela com rótulos de verdade. Não é etapa final, é critério de pronto.
+5. **Português do Brasil, segunda pessoa.** "Conte onde você comeu", decimais com vírgula (9,5), tempo relativo ("há 2 h").
+
+## 2. Referências visuais
+
+| Referência | O que se aproveita |
+|---|---|
+| [Roamly, Behance](https://www.behance.net/gallery/258940911/Roamly-AI-Travel-Planner-Mobile-App-UI-UX-Design) | Saudação grande com palavra em destaque em itálico, busca em pílula, dois cartões de ação lado a lado, chips de filtro, cartões arredondados, barra de navegação inferior flutuante e escura com o item ativo virando pílula com rótulo, painéis em folha inferior |
+| Protótipo mobile e desktop do produto (nome antigo "Garfada", descartado) | Conteúdo das telas: feed, nova visita, mapa, restaurante, ranking, perfil, coluna lateral no computador |
+| Paleta Brasa Moderna (PRD do produto, seção 10) | Cores da marca, ajustadas para contraste AA conforme [design-system.md](../design/design-system.md) |
+
+O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
+
+## 3. Identidade aplicada
+
+- **Logo:** marcador de página (bookmark) com uma mordida no canto superior direito, mais o nome `tastebook` em minúsculas. É provisório e pode mudar depois do MVP. Componentes `BrandMark` e `Logo` em `src/components/brand/`.
+- **Ícone do app:** quadrado arredondado laranja brasa com o marcador creme mordido (`public/favicon.svg` e os PNG do PWA).
+- **Fonte:** Inter (variável, servida pelo próprio site). É o equivalente aberto da SF Pro usada na referência, que não pode ser distribuída na web. **Diverge do PRD do produto** (Baloo 2 e Nunito Sans): escolha do humano para o MVP, em 07/12/2026.
+- **Cores, raios, espaçamento e componentes:** [docs/design/design-system.md](../design/design-system.md).
+
+## 4. Navegação
+
+| Contexto | Padrão |
+|---|---|
+| Celular (até 1023 px) | Logo no topo. Barra inferior flutuante em pílula com Início, Mapa, Nova visita (botão central em laranja), Ranking e Perfil. O item ativo vira pílula clara com rótulo; os outros mostram só o ícone, com rótulo para leitor de tela |
+| Computador (1024 px ou mais) | Menu lateral fixo à esquerda com logo, Início, Mapa, Ranking, Perfil e o botão "Nova visita". Conteúdo no centro com até 576 px de largura |
+| Computador largo (1280 px ou mais) | Terceira coluna à direita com destaques (Top 5 da semana; depois "Seu Quero ir" e "Quem seguir") |
+
+- Toda tela tem URL própria, e o botão voltar do navegador funciona.
+- A página do restaurante abre por cima e volta para a aba de origem.
+- Link "Pular para o conteúdo" como primeiro item focável.
+
+## 5. Telas
+
+| Rota | Tela | Etapa do MVP | Estado no front |
+|---|---|---|---|
+| `/` | Início: saudação, busca, cartões "Registrar visita" e "Ver ranking", filtros e feed | B a D | Feed e Top 5 com dados provisórios (`src/mocks/`) |
+| `/entrar`, `/cadastro` | Entrar e criar conta com e-mail e senha | A | A fazer |
+| `/perfil`, `/u/:username` | Meu perfil e perfil de outra pessoa | A | "Em breve" |
+| `/nova-visita` | Registrar visita | C | "Em breve" |
+| `/mapa` | Meu mapa | D | "Em breve" |
+| `/ranking` | Ranking | D | "Em breve" |
+| `/r/:id` | Página do restaurante | B | A fazer |
+| `*` | Página não encontrada | Pronto | Pronto |
+
+Cada tela, ao ser construída, segue as seções 6 e 7.
+
+## 6. Estados obrigatórios de cada tela
+
+| Estado | Como aparece |
+|---|---|
+| Carregando | Esqueleto com o formato do conteúdo (sem pular o layout); nada de tela branca |
+| Vazio | Frase do PRD do produto (ex.: "Nada por aqui ainda.") e, quando fizer sentido, a ação que resolve |
+| Erro | Mensagem curta do `detail` da API e botão "Tentar de novo"; erro de campo embaixo do campo |
+| Sem conexão | O PWA mostra o que já foi carregado e avisa que está sem internet |
+| Sucesso | Aviso curto (ex.: "Visita publicada e pino adicionado ao mapa!") que some sozinho e é anunciado ao leitor de tela |
+
+## 7. Requisitos de acessibilidade e usabilidade
+
+| ID | Requisito |
+|---|---|
+| UX-01 | Contraste mínimo 4,5:1 em texto e 3:1 em ícones e bordas de campo, nos temas claro e escuro |
+| UX-02 | Alvos de toque com pelo menos 44 × 44 px e 8 px entre alvos vizinhos |
+| UX-03 | Todo botão só com ícone tem rótulo acessível; ícones decorativos ficam ocultos do leitor de tela |
+| UX-04 | Foco visível em tudo que é clicável, na ordem visual; nada de remover o contorno de foco |
+| UX-05 | Formulários com rótulo visível (nunca só placeholder), teclado certo no celular (`type="email"`, `inputmode`), erro ao lado do campo, botão desabilitado com indicação de carregamento durante o envio |
+| UX-06 | Cor nunca é o único sinal: nota em estrelas vem com o número, filtro ativo usa `aria-pressed`, aba ativa usa `aria-current` |
+| UX-07 | Animações de 150 a 300 ms, só em `transform` e `opacity`, e desligadas com `prefers-reduced-motion` |
+| UX-08 | Texto do corpo com 16 px ou mais; zoom do navegador nunca bloqueado; nenhuma rolagem horizontal da página |
+| UX-09 | Respeita as áreas seguras do celular (entalhe e barra de gestos) |
+| UX-10 | Tema claro e escuro pela preferência do sistema |
+| UX-11 | Imagens com `alt` descritivo (prato e restaurante), tamanho reservado antes de carregar e carregamento sob demanda |
+| UX-12 | Feed carrega em até 2 s no 4G (PRD do produto); listas longas paginadas |
+
+## 8. Dados provisórios
+
+Enquanto a API de uma tela não existe, a tela pode mostrar dados falsos de `src/mocks/`, com estas regras:
+
+- Só `pages/` importa de `src/mocks/`; componentes de `features/` recebem os dados por propriedade, para a troca pela API ser só na página.
+- `src/mocks/README.md` lista cada arquivo, a tela que usa e quando sai.
+- O PR que liga a tela à API apaga o arquivo provisório e a linha do README no mesmo PR.
+- Dados provisórios nunca têm nome, foto ou contato de pessoa real.
+
+## 9. Fora do escopo do front no MVP
+
+Notificações push, modo offline com escrita, temas escolhidos à mão (só segue o sistema), animações de transição entre telas e apps nativos.

@@ -1,0 +1,95 @@
+# Design system
+
+Base visual do Tastebook web: tokens em `src/index.css`, componentes no padrão [shadcn/ui](https://ui.shadcn.com) em `src/components/ui/`, ícones [Lucide](https://lucide.dev). A experiência e os requisitos de acessibilidade estão em [docs/produto/prd.md](../produto/prd.md).
+
+## 1. Tokens de cor
+
+Os componentes usam só os nomes semânticos (`bg-primary`, `text-muted-foreground`), nunca um hexadecimal. O tema escuro troca os valores das mesmas variáveis pela preferência do sistema (`prefers-color-scheme`), e o prefixo `dark:` segue a mesma preferência.
+
+| Token | Claro | Escuro | Uso |
+|---|---|---|---|
+| `background` | `#F6EFE6` creme | `#1F1B18` carvão | Fundo da página |
+| `foreground` | `#1F1B18` | `#F6EFE6` | Texto principal |
+| `card` | `#FBF7F1` | `#2A2521` | Cartões e painéis |
+| `primary` | `#C8481D` | `#F08A60` | Botões e ações principais |
+| `primary-foreground` | `#FFFFFF` | `#1F1B18` | Texto sobre `primary` |
+| `secondary` / `muted` | `#EFE4D6` | `#3A332D` | Fundos de apoio, pílulas de prato, hover |
+| `muted-foreground` | `#6E6259` | `#B3A89C` | Texto secundário |
+| `accent` | `#FBE7C2` | `#40331A` | Realce suave |
+| `destructive` | `#B3261E` | `#F2867D` | Erro e exclusão |
+| `border` | `#E8DDCF` | `#3A332D` | Linhas e bordas de cartão |
+| `input` | `#8C7D70` | `#8C7D70` | Borda de campo (3:1 com o fundo) |
+| `ring` | igual a `primary` | igual a `primary` | Contorno de foco |
+| `brand` | `#E85D2F` | `#E85D2F` | Laranja brasa da marca: logo, ícones, gradientes, pino "Já fui" |
+| `brand-text` | `#B23F18` | `#F08A60` | Texto na cor da marca (links, palavra em destaque) |
+| `mustard` | `#F2B33D` | `#F2B33D` | Estrelas, top 3, "Quero ir". Só decorativo: sempre com texto ao lado |
+| `sage` / `sage-text` | `#6B8F71` / `#4F7356` | `#6B8F71` / `#9DBFA2` | Notas dos pratos (`sage-text` para texto) |
+| `nav` / `nav-foreground` | `#1F1B18` / `#F6EFE6` | `#F6EFE6` / `#1F1B18` | Barra inferior, chip e item ativos; inverte no escuro |
+
+### Por que o botão não é `#E85D2F`
+
+Texto branco sobre o laranja brasa do PRD dá contraste 3,48:1, abaixo dos 4,5:1 exigidos. O `primary` escurece o laranja para `#C8481D` (4,77:1 com branco). O laranja original segue como `brand`, em logo, ícones e áreas sem texto pequeno. Contrastes conferidos:
+
+| Par | Contraste |
+|---|---|
+| `foreground` sobre `background` | 14,99:1 |
+| `muted-foreground` sobre `background` | 5,18:1 |
+| `muted-foreground` sobre `secondary` | 4,71:1 |
+| `primary-foreground` sobre `primary` (claro) | 4,77:1 |
+| `brand-text` sobre `background` | 5,09:1 |
+| `sage-text` sobre `card` | 5,02:1 |
+| `foreground` (carvão) sobre `brand` | 4,92:1 |
+| `muted-foreground` sobre `background` (escuro) | 7,33:1 |
+| `brand-text` sobre `background` (escuro) | 6,93:1 |
+| `primary-foreground` sobre `primary` (escuro) | 6,93:1 |
+| `input` sobre `background` | 3,48:1 (borda, mínimo 3:1) |
+
+Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabela.
+
+## 2. Tipografia
+
+- **Inter Variable** (`@fontsource-variable/inter`), servida pelo próprio site, sem chamar o Google Fonts.
+- Uma família só, em quatro pesos: 400 (texto), 500 (rótulos), 600 (botões, nomes), 700 e 800 (títulos e logo).
+- Escala: `text-sm` 14 px (apoio), `text-base` 16 px (corpo, mínimo para texto corrido), `text-xl` 20 px (título de seção), `text-3xl`/`text-4xl` 30–36 px (título da tela).
+- Título da tela com uma palavra em destaque em itálico e `brand-text` ("O que vamos *provar hoje?*"), como na referência.
+- Altura de linha 1,5 no corpo (`leading-relaxed` em textos longos); `tracking-tight` só em títulos.
+
+## 3. Forma e espaço
+
+- Raio base `--radius` de 20 px: `rounded-2xl` em cartões, `rounded-xl` em fotos dentro de cartões, `rounded-full` em botões, campos, chips e na barra inferior.
+- Espaçamento em múltiplos de 4 px; respiro padrão de 20 px nas laterais do celular (`px-5`) e 24 px entre blocos (`gap-6`).
+- Sombra só na barra inferior flutuante; o resto separa por cor de fundo e borda.
+
+## 4. Componentes
+
+| Componente | Arquivo | Notas |
+|---|---|---|
+| `Button` | `ui/button.tsx` | Variantes `default`, `secondary`, `outline`, `ghost`, `nav`; tamanhos `sm` (44 px), `default` (48 px), `lg` (56 px), `icon` (48 px). `asChild` para usar com `Link` |
+| `Input` | `ui/input.tsx` | 48 px, pílula, `aria-invalid` pinta a borda de erro. Sempre com `<label>` |
+| `Chip` | `ui/chip.tsx` | Filtro alternável com `aria-pressed`; selecionado usa `nav` |
+| `Card` | `ui/card.tsx` | `asChild` para virar `article` ou `section` |
+| `Avatar` | `ui/avatar.tsx` | Iniciais em círculo nas cores da paleta, até ter foto |
+| `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela |
+| `BrandMark`, `Logo` | `brand/` | Marcador mordido (máscara com `useId`) e logo com o nome |
+| `AppShell`, `BottomNav`, `SideNav` | `layout/` | Casca com navegação do celular e do computador |
+
+Para um componente novo, primeiro veja se o [catálogo do shadcn/ui](https://ui.shadcn.com/docs/components) tem um equivalente e adapte o código dele aos tokens daqui (o `npx shadcn add` pode ser usado; o `components.json` já aponta para as pastas certas). Componentes com comportamento complexo (diálogo, folha inferior, menu, abas) usam as primitivas do Radix para herdar teclado e ARIA.
+
+## 5. Ícones e imagens
+
+- Só Lucide, traço padrão, 20 px em botões e 24 px na navegação. Nada de emoji como ícone.
+- Ícone decorativo com `aria-hidden`; botão só com ícone com rótulo em `sr-only` ou `aria-label`.
+- Fotos com proporção reservada (`aspect-*`) e `loading="lazy"` fora da primeira dobra.
+
+## 6. Movimento
+
+- 150 a 300 ms, `transition-colors`, `opacity` ou `transform`; nada de animar largura ou altura.
+- `prefers-reduced-motion` reduz tudo a quase zero (regra global em `src/index.css`).
+
+## 7. Layout responsivo
+
+| Faixa | Layout |
+|---|---|
+| Até 1023 px | Uma coluna, barra inferior flutuante, conteúdo com `pb-32` para não ficar sob a barra |
+| 1024 px (`lg`) | Menu lateral de 256 px e conteúdo central até 576 px |
+| 1280 px (`xl`) | Terceira coluna de 320 px com destaques |

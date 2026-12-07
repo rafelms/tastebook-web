@@ -10,7 +10,15 @@ function renderAt(path: string) {
 describe('routes', () => {
   it('shows the home page at /', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { name: 'Tastebook' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'O que vamos provar hoje?' })).toBeInTheDocument()
+  })
+
+  it('marks the current page in the main navigation', () => {
+    renderAt('/ranking')
+    expect(screen.getByRole('heading', { level: 1, name: 'Ranking' })).toBeInTheDocument()
+    const atuais = screen.getAllByRole('link', { current: 'page' })
+    expect(atuais.length).toBeGreaterThan(0)
+    atuais.forEach((link) => expect(link).toHaveAttribute('href', '/ranking'))
   })
 
   it('shows the not found page for unknown paths', () => {
