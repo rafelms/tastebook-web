@@ -1,9 +1,20 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { HomePage } from '../pages/HomePage'
-import { NotFoundPage } from '../pages/NotFoundPage'
+import { AppShell } from '@/components/layout/AppShell'
+import { EmBrevePage } from '@/pages/EmBrevePage'
+import { HomePage } from '@/pages/HomePage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export const routes: RouteObject[] = [
-  { path: '/', element: <HomePage /> },
+  {
+    element: <AppShell />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/mapa', element: <EmBrevePage titulo="Meu mapa" /> },
+      { path: '/nova-visita', element: <EmBrevePage titulo="Nova visita" /> },
+      { path: '/ranking', element: <EmBrevePage titulo="Ranking" /> },
+      { path: '/perfil', element: <EmBrevePage titulo="Perfil" /> },
+    ],
+  },
   { path: '*', element: <NotFoundPage /> },
 ]
 
