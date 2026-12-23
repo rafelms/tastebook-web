@@ -9,7 +9,7 @@ Guia para qualquer agente de IA que trabalhe neste repositório, o front web do 
 - **Nunca decidir sozinho.** Se o que você pretende fazer não está previsto na documentação ou vai contra ela, pare e pergunte ao humano responsável pela sessão.
 - **Inconsistência encontrada = pergunta.** Se dois documentos se contradizem, ou se o código diverge da documentação, descreva a inconsistência ao humano. Não corrija por conta própria.
 - **Fora deste projeto, nada sem autorização.** Não altere arquivos, repositórios, contas ou configurações fora desta pasta sem pedir e explicar o motivo.
-- **Registrar a sessão.** Ao fim de cada sessão, crie ou atualize o relatório em `desenvolvimento/sessoes/AAAA-MM-DD.md`.
+- **Registrar a sessão.** Ao fim de cada sessão, crie ou atualize o relatório em `desenvolvimento/sessoes/AAAA-MM-DD.md`. No time de agentes do front, só o supervisor escreve esse relatório ([agentes.md](desenvolvimento/agentes.md)).
 
 ## 2. Mapa da documentação
 

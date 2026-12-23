@@ -15,15 +15,15 @@ Montado pelo humano em 16/12/2026. Todos os agentes seguem [AGENTS.md](../AGENTS
 
 | Sessão | Papel | Fala com |
 |---|---|---|
-| Agente Supervisor Frontend | Planeja, divide o trabalho em tarefas, delega, confere relatórios e leva dúvidas ao humano | Humano, todos os agentes do front e o mensageiro do front |
-| Agente Frontend | Implementa o código e os testes de cada tarefa | Só o supervisor |
+| Agente Supervisor do Frontend | Planeja, divide o trabalho em tarefas, delega, confere relatórios e leva dúvidas ao humano | Humano, todos os agentes do front e o mensageiro do front |
+| Agente de Funções Frontend | É o **Agente Frontend** citado neste documento: implementa o código e os testes de cada tarefa | Só o supervisor |
 | Agente QA Frontend | Valida o que o Agente Frontend entregou | Só o supervisor |
 | Agente Buscador Frontend | Busca arquivos, pastas, trechos de documentação, citações e URLs | Só o supervisor |
-| Mensageiro do front (ainda não criado) | Recebe do mensageiro do backend o que mudou na API e repassa ao supervisor | Supervisor e mensageiro do backend |
+| Agente Mensageiro Frontend | É o **mensageiro do front** citado neste documento: recebe do mensageiro do backend o que mudou na API e repassa ao supervisor | Supervisor e mensageiro do backend |
 
 O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mudam: confira sempre a lista de sessões ativas antes de mandar mensagem e, se mudar, atualize esta tabela.
 
-### Agente Supervisor Frontend
+### Agente Supervisor do Frontend
 
 - Lê o PRD do front, o design system, os padrões e o plano da etapa no repositório da API antes de delegar.
 - Divide cada demanda em tarefas pequenas, numeradas `F-01`, `F-02`..., e manda ao Agente Frontend: objetivo, arquivos envolvidos, documentos de referência, critérios de aceite, testes esperados e se a tarefa exige conferência no navegador.
@@ -39,7 +39,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 - Implementa só o que o supervisor passou, seguindo [codigo.md](../docs/padroes/codigo.md), [testes.md](../docs/padroes/testes.md), [seguranca.md](../docs/padroes/seguranca.md) e a seção 6 do AGENTS.md.
 - Todo código novo ou alterado vem com testes: Vitest e Testing Library ao lado do arquivo (`*.test.ts(x)`), Playwright em `e2e/` no celular (Pixel 7) e no computador, buscando por `getByRole`.
 - Antes de reportar, roda `npm run lint`, `npm run typecheck`, `npm test` e, quando a tarefa pedir, `npm run test:e2e` e `npm run build`.
-- Em mudança de tela, usa as skills de UI quando disponíveis e confere no navegador: 375, 1024 e 1440 px, temas claro e escuro, teclado e foco, estados, console sem erros.
+- Em mudança de tela, usa as skills `ui-ux-pro-max`, `design` e `ui-styling` (se não aparecerem na sessão, avisa o supervisor) e confere no navegador: 375, 1024 e 1440 px, temas claro e escuro, teclado e foco, estados, console sem erros.
 - Roda `npm run api:types` quando o supervisor avisar que o contrato da API mudou.
 - Não decide fora da documentação, não cria assunto novo em `src/features` sem o humano, não mexe fora da pasta, não escreve em `desenvolvimento/`, não fala com o backend.
 - Reporta ao supervisor (não ao QA) com: tarefa, arquivos alterados, resumo, resultado de lint, tipos e testes (com contagem), e2e se rodou, prints e achados da conferência no navegador, dúvidas e pendências.
@@ -77,8 +77,6 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 
 ### Mensageiro do front
 
-Ainda não criado. Papel previsto:
-
 - É a ponte do front com o backend. Nenhum outro agente do front fala com a stack do backend.
 - Recebe do mensageiro do backend, a cada merge na `main` da API: PR e etapa; endpoints novos, alterados ou removidos (método, rota, corpo, respostas, erros `ProblemDetail` e `errors`); regras que a tela precisa respeitar (limites, validações, permissões, 429); se o OpenAPI mudou e se há migração; quebras de contrato e como o front deve implementar.
 - Repassa ao supervisor sem interpretar nem decidir.
@@ -106,28 +104,28 @@ Buscador ───────┘                                      │
                                              Mensageiro do front
                                                        │
 Agente Frontend ─┐                                     ▼
-QA Frontend ─────┼──────────────────────── Agente Supervisor Frontend ─ Humano
+QA Frontend ─────┼──────────────────────── Agente Supervisor do Frontend ─ Humano
 Buscador ────────┘
 ```
 
 | Item | Backend | Frontend |
 |---|---|---|
 | Repositório | `rafelms/tastebook` | `rafelms/tastebook-web` |
-| Worktree local | `~/orca/workspaces/tastebook/Desenvolvimento-Backend-2` | `~/orca/workspaces/tastebook-web/Desenvolvimento-Frontend` |
-| Supervisor | Agente Supervisor Backend | Agente Supervisor Frontend |
-| Desenvolvimento | Agente Backend | Agente Frontend |
+| Worktree local | `~/orca/workspaces/tastebook/Desenvolvimento-Backend-2` | `~/orca/workspaces/tastebook-web/geoduck` |
+| Supervisor | Agente Supervisor Backend | Agente Supervisor do Frontend |
+| Desenvolvimento | Agente Backend | Agente de Funções Frontend |
 | QA | QA backend | Agente QA Frontend |
 | Busca | Agente Buscador Backend | Agente Buscador Frontend |
-| Ponte | Mensageiro do backend (ainda não criado) | Mensageiro do front (ainda não criado) |
+| Ponte | Agente Mensageiro Backend | Agente Mensageiro Frontend |
 
 - O contrato entre os dois lados é o OpenAPI da API. O front regenera os tipos com `npm run api:types` (API local em `localhost:8080`) e commita `src/api/schema.d.ts`.
 - Cada etapa do MVP entrega API e front juntos; o plano da etapa fica no repositório da API, em [desenvolvimento/](https://github.com/rafelms/tastebook/blob/main/desenvolvimento/README.md), e é a referência comum. O time do backend descreve o lado dele em `desenvolvimento/agentes.md` daquele repositório.
 - Regras de negócio não são copiadas para cá: o front aponta para a documentação da API.
-- Enquanto os mensageiros não existem, os avisos do backend chegam ao supervisor do front pelo humano ou pelo supervisor do backend.
+- Se um dos mensageiros não estiver ativo, os avisos do backend chegam ao supervisor do front pelo humano ou pelo supervisor do backend.
 
 ## Worktree compartilhado
 
-O supervisor, o Agente Frontend, o QA e o buscador trabalham no mesmo worktree (`Desenvolvimento-Frontend`). Por isso:
+O supervisor, o Agente Frontend, o QA e o buscador trabalham no mesmo worktree (`geoduck`). Por isso:
 
 - só o Agente Frontend troca de branch e altera código e testes;
 - o QA e o buscador só leem;
@@ -137,7 +135,7 @@ O supervisor, o Agente Frontend, o QA e o buscador trabalham no mesmo worktree (
 
 ## Como retomar depois que as sessões forem encerradas
 
-1. Abra as sessões no worktree do front e dê a cada uma o nome da tabela "Quem é quem" (`/rename <nome>`), com a instrução: "Você é o <papel> do time de agentes do frontend do Tastebook. Leia `desenvolvimento/agentes.md` e o AGENTS.md e se apresente ao Agente Supervisor Frontend."
+1. Abra as sessões no worktree do front e dê a cada uma o nome da tabela "Quem é quem" (`/rename <nome>`), com a instrução: "Você é o <papel> do time de agentes do frontend do Tastebook. Leia `desenvolvimento/agentes.md` e o AGENTS.md e se apresente ao Agente Supervisor do Frontend."
 2. O supervisor confere a lista de sessões ativas, confirma o papel de cada agente que se apresentar e repete as regras do time.
 3. O supervisor lê o último relatório em [sessoes/](sessoes/), o plano da etapa em andamento no repositório da API e confere o estado do git (`git status`, branches locais, PRs abertos).
 4. Retoma a tarefa onde parou ou pede ao humano a próxima.
