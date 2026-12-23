@@ -9,7 +9,7 @@ Guia para qualquer agente de IA que trabalhe neste repositório, o front web do 
 - **Nunca decidir sozinho.** Se o que você pretende fazer não está previsto na documentação ou vai contra ela, pare e pergunte ao humano responsável pela sessão.
 - **Inconsistência encontrada = pergunta.** Se dois documentos se contradizem, ou se o código diverge da documentação, descreva a inconsistência ao humano. Não corrija por conta própria.
 - **Fora deste projeto, nada sem autorização.** Não altere arquivos, repositórios, contas ou configurações fora desta pasta sem pedir e explicar o motivo.
-- **Registrar a sessão.** Ao fim de cada sessão, crie ou atualize o relatório em `desenvolvimento/sessoes/AAAA-MM-DD.md`.
+- **Registrar a sessão.** Ao fim de cada sessão, crie ou atualize o relatório em `desenvolvimento/sessoes/AAAA-MM-DD.md`. No time de agentes do front, só o supervisor escreve esse relatório ([agentes.md](desenvolvimento/agentes.md)).
 
 ## 2. Mapa da documentação
 
@@ -28,6 +28,17 @@ Guia para qualquer agente de IA que trabalhe neste repositório, o front web do 
 
 - **Commit, push, PR e merge só com autorização explícita do humano**, a cada vez.
 - **Sem co-autoria de IA.** Não adicionar `Co-Authored-By` de agente nem rodapés do tipo "Generated with" em commits ou PRs.
+- **Padrão de commits e PRs.** A mensagem do commit e o título do PR dizem o tipo da mudança: `tipo: descrição` ou `tipo(escopo): descrição`, em português. Exemplo: `feat(restaurantes): adiciona busca por cidade`. Quebra de contrato leva `!` antes dos dois-pontos. Vale a partir de 23/12/2026, sem reescrever commits já publicados. Tipos:
+  - `feat`: funcionalidade nova;
+  - `fix`: correção;
+  - `hotfix`: correção urgente em produção;
+  - `docs`: só documentação;
+  - `refactor`: mudança interna sem alterar comportamento;
+  - `test`: só testes;
+  - `perf`: desempenho;
+  - `build`: build e dependências;
+  - `ci`: workflows;
+  - `chore`: manutenção que não cabe nos outros.
 - Não pedir review de PR a ninguém por enquanto.
 - Nada de `push --force` ou merge direto na `main`; tudo entra por PR com a CI verde.
 - **Limpeza de branches:** depois do merge, a `main` local é atualizada e o branch local é apagado (`git branch -d`; se o merge foi squash, `git branch -D` só depois de conferir que `git diff main <branch>` não mostra diferença). Branches remotos não são apagados.
