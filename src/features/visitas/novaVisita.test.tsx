@@ -308,6 +308,7 @@ describe('new visit', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Voltar' }))
     const dialogo = within(await screen.findByRole('alertdialog', { name: 'Sair sem publicar?' }))
     await userEvent.click(dialogo.getByRole('button', { name: 'Continuar editando' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(router.state.location.pathname).toBe('/nova-visita')
     expect(comentario()).toHaveValue('Rascunho')
 
@@ -331,15 +332,16 @@ describe('new visit', () => {
 
     concluir()
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/r/r1'))
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cantina Aurora' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(router.state.location.pathname).toBe('/r/r1')
   })
 
   it('stays where the person went when they leave while sending', async () => {
     const { router, concluir } = await publicarDevagar()
 
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Sair' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(await screen.findByRole('heading', { level: 1, name: /provar hoje/ })).toBeInTheDocument()
     concluir()
 
     await new Promise((resolver) => setTimeout(resolver, 50))
@@ -352,7 +354,7 @@ describe('new visit', () => {
     await abrirComRestaurante()
 
     await userEvent.type(nomeDoPrato(), 'tag')
-    await new Promise((resolver) => setTimeout(resolver, 400))
+    await waitFor(() => expect(api.GET).toHaveBeenCalledWith('/api/restaurants/{id}/dishes', expect.anything()))
     await userEvent.keyboard('{ArrowDown}')
     expect(screen.queryByRole('option')).not.toBeInTheDocument()
     responder()
