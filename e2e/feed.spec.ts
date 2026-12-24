@@ -271,3 +271,42 @@ test('the feed recovers by itself when the connection comes back', async ({ page
   await expect(cartao(page, 1)).toBeVisible()
 })
 
+test('going back with a failed next page keeps the place and asks nothing again', async ({ page }) => {
+  const rede = await simular(page)
+  rede.falhar = true
+  await pertoDoFim(page)
+  await expect(page.getByRole('alert')).toBeAttached()
+  const link = cartao(page, 3).getByRole('link', { name: /Cantina Aurora/ })
+  await link.scrollIntoViewIfNeeded()
+  const antes = (await cartao(page, 3).boundingBox())!.y
+
+  await link.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Cantina Aurora' })).toBeVisible()
+  await page.goBack()
+
+  await expect(cartao(page, 3)).toBeAttached()
+  await page.waitForFunction(() => new Promise((resolver) => setTimeout(() => resolver(true), 300)))
+  expect(Math.abs((await cartao(page, 3).boundingBox())!.y - antes)).toBeLessThanOrEqual(2)
+  await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeAttached()
+  expect(rede.pedidos).toBe(2)
+})
+
+test('the connection coming back with a failed next page changes nothing', async ({ page }) => {
+  const rede = await simular(page)
+  rede.fora = true
+  await page.context().setOffline(true)
+  await pertoDoFim(page)
+  await expect(page.getByRole('alert')).toBeAttached()
+  await cartao(page, 3).scrollIntoViewIfNeeded()
+  const antes = (await cartao(page, 3).boundingBox())!.y
+  const pedidos = rede.pedidos
+
+  rede.fora = false
+  await page.context().setOffline(false)
+  await page.waitForFunction(() => new Promise((resolver) => setTimeout(() => resolver(true), 500)))
+
+  expect(rede.pedidos).toBe(pedidos)
+  await expect(page.getByRole('alert')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeAttached()
+  expect(Math.abs((await cartao(page, 3).boundingBox())!.y - antes)).toBeLessThanOrEqual(2)
+})

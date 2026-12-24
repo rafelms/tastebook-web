@@ -108,8 +108,8 @@ export function BuscaRestaurantes() {
 
       {!podeBuscar && <p className="py-8 text-center text-muted-foreground">Digite 2 letras ou mais do nome ou do bairro.</p>}
       {podeBuscar && lista.isPending && <Esqueletos rotulo="Buscando restaurantes…" />}
-      {podeBuscar && lista.isError && !lista.isFetchNextPageError && (
-        <ErroDoBloco erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />
+      {podeBuscar && lista.isError && !lista.isFetchNextPageError && !lista.isFetching && (
+        <ErroDoBloco destinoRef={tituloRef} erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />
       )}
       {podeBuscar && lista.isSuccess && itens.length === 0 && (
         <p role="status" className="py-8 text-center text-muted-foreground">

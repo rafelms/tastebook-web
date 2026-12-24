@@ -15,6 +15,7 @@ import { EsqueletoDoFeed } from './EsqueletoDoFeed'
 
 const validade = 30_000
 const umaMeiaHora = 30 * 60_000
+const semDados = (consulta: { state: { data: unknown } }) => consulta.state.data === undefined
 
 function mensagemDoFeed(erro: unknown) {
   return erro instanceof ApiError && erro.status === 429 ? (erro.problem.detail ?? mensagemLimite) : mensagemDoErro(erro)
@@ -43,7 +44,7 @@ export function Feed() {
       setRecomecou(true)
       focarSeContinuaDentro(secaoRef.current, tituloRef.current)
     },
-    { staleTime: Infinity, gcTime: umaMeiaHora, refetchOnWindowFocus: false },
+    { staleTime: Infinity, gcTime: umaMeiaHora, refetchOnWindowFocus: false, refetchOnMount: false, refetchOnReconnect: semDados },
   )
 
   return (
@@ -53,7 +54,7 @@ export function Feed() {
       </h2>
       {lista.isPending && <EsqueletoDoFeed />}
       {lista.isError && !lista.isFetchNextPageError && (
-        <ErroDoBloco erro={lista.error} mensagem={mensagemDoFeed(lista.error)} onTentarDeNovo={() => void lista.refetch()} />
+        <ErroDoBloco destinoRef={tituloRef} erro={lista.error} mensagem={mensagemDoFeed(lista.error)} onTentarDeNovo={() => void lista.refetch()} />
       )}
       {lista.isSuccess && lista.itens.length === 0 && (
         <div className="flex flex-col items-start gap-3">

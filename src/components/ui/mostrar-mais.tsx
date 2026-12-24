@@ -31,8 +31,8 @@ export function MostrarMais({
 }: MostrarMaisProps) {
   const botaoRef = useRef<HTMLButtonElement>(null)
   const anteriorRef = useRef<number | null>(null)
-  const [veioSozinho, setVeioSozinho] = useState(false)
-  useManterVisivel(botaoRef, Boolean(erro) && !veioSozinho, ocorrenciaDoErro)
+  const [pelaPessoa, setPelaPessoa] = useState(false)
+  useManterVisivel(botaoRef, Boolean(erro) && pelaPessoa, ocorrenciaDoErro)
   const carregarSozinhoRef = useRef(onCarregar)
   useEffect(() => {
     carregarSozinhoRef.current = onCarregar
@@ -49,7 +49,7 @@ export function MostrarMais({
       (entradas) => {
         if (!carregou && entradas.some((entrada) => entrada.isIntersecting) && !botao.matches(':focus-visible')) {
           carregou = true
-          setVeioSozinho(true)
+          setPelaPessoa(false)
           carregarSozinhoRef.current()
         }
       },
@@ -88,7 +88,7 @@ export function MostrarMais({
       return
     }
     anteriorRef.current = quantidade
-    setVeioSozinho(false)
+    setPelaPessoa(true)
     onCarregar()
   }
 
@@ -112,7 +112,7 @@ export function MostrarMais({
               anteriorRef.current = quantidade
             }
           }}
-          ref={botaoRef} className="scroll-mb-2" variant="outline" onClick={carregar} aria-disabled={carregando || undefined}>
+          ref={botaoRef} type="button" className="scroll-mb-2" variant="outline" onClick={carregar} aria-disabled={carregando || undefined}>
           {carregando && <LoaderCircle aria-hidden="true" className="animate-spin" />}
           {texto}
         </Button>

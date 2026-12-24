@@ -85,11 +85,11 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `Skeleton` | `ui/skeleton.tsx` | Bloco pulsante em `secondary` para o estado de carregando |
 | `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela; `semNumero` esconde o número quando a nota já aparece ao lado |
 | `CartaoDeVisita` | `ui/cartao-de-visita.tsx` | Uma visita: pessoa, tempo relativo (`lib/tempo.ts`), estrelas, comentário e pratos com nota. No feed, uma linha própria com o restaurante (ícone de talheres) leva a `/r/:id`; o nome do cartão junta pessoa e restaurante |
-| `TextoLongo` | `ui/texto-longo.tsx` | Comentário cortado em 6 linhas, com "Ver mais" e "Ver menos" (44 px, `aria-expanded`, nome com o autor). O botão só aparece quando há corte, também depois de mudar a largura |
+| `TextoLongo` | `ui/texto-longo.tsx` | Comentário cortado em 6 linhas, com "Ver mais" e "Ver menos" (44 px, `aria-expanded`, nome com o autor). O botão só aparece quando há corte, também depois de mudar a largura. Aberto, continua assim até a pessoa sair da conta ou recarregar o site |
 | `LinkDePessoa` | `ui/link-de-pessoa.tsx` | Nome que leva a `/u/:username`; sem conta, vira "Conta apagada" sem link |
 | `Voltar` | `ui/voltar.tsx` | Volta à tela anterior; em um link direto, leva ao destino `padrao` |
 | `AvisoFixo` | `ui/aviso-fixo.tsx` | Aviso de sucesso preso no topo, em uma região `status` sempre presente |
-| `ErroDoBloco` | `ui/erro-do-bloco.tsx` | Erro de um trecho da tela, com "Tentar de novo" |
+| `ErroDoBloco` | `ui/erro-do-bloco.tsx` | Erro de um trecho da tela, com "Tentar de novo". Se o foco estava no botão quando o bloco sai, vai para o título da seção (nas avaliações de um prato, para "Avaliar este prato") |
 | `Esqueletos` | `ui/esqueletos.tsx` | Três `Skeleton` com o texto anunciado para leitor de tela |
 | `BrandMark`, `Logo` | `brand/` | Marcador mordido (máscara com `useId`) e logo com o nome |
 | `GoogleLogo` | `brand/` | "G" do Google no botão "Continuar com Google". Única exceção à regra de não usar hexadecimal em componente: as cores são as da marca Google, que não podem mudar |

@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { comentariosAbertos } from '@/lib/comentariosAbertos'
 import { supabase } from '@/lib/supabase'
 import { AuthContext, type EstadoAuth } from './authContext'
 
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const id = session?.user.id
       if (usuarioAtual.current !== semUsuario && usuarioAtual.current !== id) {
         queryClient.clear()
+        comentariosAbertos.clear()
       }
       usuarioAtual.current = id
       setEstado(estadoDa(session))

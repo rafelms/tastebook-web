@@ -45,7 +45,7 @@ function Avaliacoes({ prato, restaurante }: { prato: Prato; restaurante: Restaur
   return (
     <div ref={painelRef} className="flex flex-col gap-4 px-4 pt-1 pb-4">
       {lista.isPending && <Esqueletos rotulo="Carregando avaliações…" className="h-16" />}
-      {lista.isError && !lista.isFetchNextPageError && <ErroDoBloco erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && !lista.isFetchNextPageError && !lista.isFetching && <ErroDoBloco destinoRef={linkRef} erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && lista.itens.length === 0 && (
         <p className="leading-6 text-muted-foreground">Ninguém deu nota para este prato ainda.</p>
       )}
@@ -179,7 +179,7 @@ export function Cardapio({ restaurante }: { restaurante: Restaurante }) {
         Cardápio da galera
       </h2>
       {lista.isPending && <Esqueletos rotulo="Carregando o cardápio…" />}
-      {lista.isError && !lista.isFetchNextPageError && <ErroDoBloco erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && !lista.isFetchNextPageError && !lista.isFetching && <ErroDoBloco destinoRef={tituloRef} erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && itens.length === 0 && (
         <p className="text-muted-foreground">Ninguém colocou um prato no cardápio ainda.</p>
       )}

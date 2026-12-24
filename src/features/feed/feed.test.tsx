@@ -1,10 +1,11 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { comentariosAbertos } from '@/lib/comentariosAbertos'
 import { api, aoChamar, limparApi, type Chamada } from '@/test/apiMock'
 import { perfilDaAna } from '@/test/perfis'
 import { renderRota } from '@/test/renderRota'
-import { prepararSessao, sessaoFalsa } from '@/test/supabaseMock'
+import { mudarSessao, prepararSessao, sessaoFalsa } from '@/test/supabaseMock'
 
 vi.mock('@/lib/supabase', () => import('@/test/supabaseMock'))
 vi.mock('@/lib/api', () => import('@/test/apiMock'))
@@ -63,6 +64,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
+  comentariosAbertos.clear()
 })
 
 describe('feed', () => {
@@ -214,5 +216,97 @@ describe('feed', () => {
 
     await achar('v1')
     expect(pedidos()).toHaveLength(total)
+  })
+})
+
+async function porTeclado(nome: string) {
+  const botao = await screen.findByRole('button', { name: nome })
+  act(() => botao.focus())
+  await userEvent.keyboard('{Enter}')
+}
+
+function comentarioCortado() {
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(400)
+  aoChamar('GET', '/api/feed', pagina([visita('v1')]))
+}
+
+const verMais = () => screen.findByRole('button', { name: /Ver (mais|menos) do comentário/ })
+
+describe('feed after QA', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('going back with a failed next page asks nothing again and keeps the error', async () => {
+    aoChamar('GET', '/api/feed', emDuasPaginas({ status: 503, body: {} }))
+    const { router } = renderRota('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Mostrar mais' }))
+    await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    await act(() => router.navigate('/ranking'))
+    await act(() => router.navigate(-1))
+
+    await achar('v1')
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument()
+    expect(pedidos()).toHaveLength(2)
+  })
+
+  it('takes the focus to the title after "Tentar de novo" by keyboard', async () => {
+    aoChamar('GET', '/api/feed', { status: 503, body: {} })
+    renderRota('/')
+    await screen.findByRole('alert')
+    aoChamar('GET', '/api/feed', pagina([visita('v1')]))
+
+    await porTeclado('Tentar de novo')
+
+    await achar('v1')
+    expect(screen.getByRole('heading', { level: 2, name: 'Da sua mesa para a galera' })).toHaveFocus()
+  })
+
+  it('keeps the comment open when the logo gives the screen a new history entry', async () => {
+    comentarioCortado()
+    const { router } = renderRota('/')
+    await userEvent.click(await verMais())
+
+    await userEvent.click(screen.getAllByRole('link', { name: 'Tastebook, início' })[0]!)
+    await act(() => router.navigate('/ranking'))
+    await act(() => router.navigate(-1))
+
+    expect(await verMais()).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('forgets the open comments when the person signs out', async () => {
+    comentarioCortado()
+    const { router } = renderRota('/')
+    await userEvent.click(await verMais())
+    expect(await verMais()).toHaveAttribute('aria-expanded', 'true')
+    await act(() => router.navigate('/ranking'))
+
+    act(() => mudarSessao(null))
+    await screen.findByRole('heading', { level: 1, name: 'Bom te ver de novo' })
+    act(() => mudarSessao({ ...sessaoFalsa, user: { ...sessaoFalsa.user, id: 'usuario-2' } }))
+    await act(() => router.navigate(-1))
+
+    expect(await verMais()).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
+describe('open comment on the restaurant page', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('stays open after a dish is closed and the person comes back from the home', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(400)
+    aoChamar('GET', '/api/restaurants/{id}', { status: 200, body: { id: 'r1', name: 'Cantina v1' } })
+    aoChamar('GET', '/api/restaurants/{id}/dishes', { status: 200, body: { items: [{ id: 'p1', name: 'Burrata' }], totalItems: 1 } })
+    aoChamar('GET', '/api/dishes/{id}/ratings', pagina([]))
+    aoChamar('GET', '/api/restaurants/{id}/visits', pagina([visita('v1')]))
+    const { router } = renderRota('/r/r1')
+    const botao = () => screen.findByRole('button', { name: /Ver (mais|menos) do comentário/ })
+    await userEvent.click(await botao())
+
+    await userEvent.click(await screen.findByRole('button', { name: /Burrata/ }))
+    await act(() => router.navigate('/'))
+    await act(() => router.navigate(-1))
+
+    expect(await botao()).toHaveAttribute('aria-expanded', 'true')
   })
 })

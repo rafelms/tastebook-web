@@ -1,4 +1,5 @@
 import { CircleAlert } from 'lucide-react'
+import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { mensagemDoErro } from '@/lib/apiError'
@@ -6,16 +7,29 @@ import { mensagemDoErro } from '@/lib/apiError'
 type ErroDoBlocoProps = {
   erro: unknown
   mensagem?: string
+  destinoRef: RefObject<HTMLElement | null>
   onTentarDeNovo: () => void
 }
 
-export function ErroDoBloco({ erro, mensagem, onTentarDeNovo }: ErroDoBlocoProps) {
+export function ErroDoBloco({ erro, mensagem, destinoRef, onTentarDeNovo }: ErroDoBlocoProps) {
+  const botaoRef = useRef<HTMLButtonElement>(null)
+
+  useLayoutEffect(() => {
+    const botao = botaoRef.current
+    const destino = destinoRef
+    return () => {
+      if (document.activeElement === botao) {
+        destino.current?.focus()
+      }
+    }
+  }, [destinoRef])
+
   return (
     <Alert role="alert" variant="destructive">
       <CircleAlert aria-hidden="true" />
       <div className="flex flex-col items-start gap-2">
         <p>{mensagem ?? mensagemDoErro(erro)}</p>
-        <Button variant="outline" size="sm" onClick={onTentarDeNovo}>
+        <Button ref={botaoRef} type="button" variant="outline" size="sm" onClick={onTentarDeNovo}>
           Tentar de novo
         </Button>
       </div>

@@ -10,7 +10,7 @@ export function useListaPorCursor<TItem>(
   chave: QueryKey,
   buscar: (cursor: string | undefined) => Promise<PaginaPorCursor<TItem>>,
   onRecomecar: () => void,
-  opcoes?: { staleTime?: number; gcTime?: number; refetchOnWindowFocus?: boolean },
+  opcoes?: { staleTime?: number; gcTime?: number; refetchOnWindowFocus?: boolean; refetchOnMount?: boolean; refetchOnReconnect?: (consulta: { state: { data: unknown } }) => boolean },
 ) {
   const queryClient = useQueryClient()
   const consulta = useInfiniteQuery({

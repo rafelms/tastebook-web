@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
+import { comentariosAbertos } from '@/lib/comentariosAbertos'
 import { cn } from '@/lib/utils'
 
 const linhasVisiveis = 6
-const abertos = new Set<string>()
 
 export function TextoLongo({ id, texto, de, className }: { id: string; texto: string; de: string; className?: string }) {
-  const chave = `${useLocation().key}:${id}`
-  const [aberto, setAberto] = useState(() => abertos.has(chave))
+  const chave = `${useLocation().pathname}:${id}`
+  const [aberto, setAberto] = useState(() => comentariosAbertos.has(chave))
   const textoRef = useRef<HTMLParagraphElement>(null)
   const botaoRef = useRef<HTMLButtonElement>(null)
 
@@ -36,9 +36,9 @@ export function TextoLongo({ id, texto, de, className }: { id: string; texto: st
 
   function alternar() {
     if (aberto) {
-      abertos.delete(chave)
+      comentariosAbertos.delete(chave)
     } else {
-      abertos.add(chave)
+      comentariosAbertos.add(chave)
     }
     setAberto(!aberto)
     if (aberto) {

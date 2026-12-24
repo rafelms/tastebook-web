@@ -26,7 +26,7 @@ export function QuemJaFoi({ restauranteId }: { restauranteId: string }) {
         Quem já foi
       </h2>
       {lista.isPending && <Esqueletos rotulo="Carregando visitas…" className="h-32" />}
-      {lista.isError && !lista.isFetchNextPageError && <ErroDoBloco erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && !lista.isFetchNextPageError && !lista.isFetching && <ErroDoBloco destinoRef={tituloRef} erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && lista.itens.length === 0 && <p className="text-muted-foreground">Seja o primeiro a ir.</p>}
       {lista.itens.length > 0 && (
         <ul ref={listaRef} className="flex flex-col gap-3">

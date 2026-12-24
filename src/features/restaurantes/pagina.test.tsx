@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, api, limparApi, type Chamada } from '@/test/apiMock'
@@ -291,5 +291,56 @@ describe('restaurant page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Voltar' }))
 
     expect(router.state.location.pathname).toBe('/buscar')
+  })
+})
+
+describe('"Tentar de novo" by keyboard', () => {
+  async function tentar(escopo: () => ReturnType<typeof within>) {
+    const botao = await escopo().findByRole('button', { name: 'Tentar de novo' })
+    act(() => botao.focus())
+    await userEvent.keyboard('{Enter}')
+  }
+
+  it.each([
+    ['/api/restaurants/{id}/visits', 'Quem já foi', { items: [], nextCursor: null }, 'Seja o primeiro a ir.'],
+    ['/api/restaurants/{id}/dishes', 'Cardápio da galera', { items: [], totalItems: 0 }, 'Ninguém colocou um prato no cardápio ainda.'],
+  ])('leaves the focus on the title of the section of %s', async (rota, nome, body, depois) => {
+    aoChamar('GET', rota, falha(503))
+    await abrir()
+    await secao(nome).findByRole('alert')
+    aoChamar('GET', rota, { status: 200, body })
+
+    await tentar(() => secao(nome))
+
+    expect(await screen.findByText(depois)).toBeInTheDocument()
+    expect(secao(nome).getByRole('heading', { level: 2 })).toHaveFocus()
+  })
+
+  it('leaves the focus on "Avaliar este prato" for the ratings of a dish', async () => {
+    aoChamar('GET', '/api/dishes/{id}/ratings', falha(503))
+    await abrir()
+    await secao('Cardápio da galera').findByRole('alert')
+    aoChamar('GET', '/api/dishes/{id}/ratings', { status: 200, body: { items: [], nextCursor: null } })
+
+    await tentar(() => secao('Cardápio da galera'))
+
+    expect(await screen.findByText('Ninguém deu nota para este prato ainda.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Avaliar este prato' })).toHaveFocus()
+  })
+
+  it.each([
+    ['works', true, 'Cantina Aurora'],
+    ['fails again', false, 'Restaurante'],
+  ])('leaves the focus on the title of the page when it %s', async (_nome, funciona, titulo) => {
+    aoChamar('GET', '/api/restaurants/{id}', falha(503))
+    renderRota('/r/r1')
+    await screen.findByRole('alert', {}, { timeout: 4000 })
+    const resposta = funciona ? { status: 200, body: { id: 'r1', name: 'Cantina Aurora' } } : falha(503)
+    aoChamar('GET', '/api/restaurants/{id}', () => new Promise((resolver) => setTimeout(() => resolver(resposta), 50)))
+
+    await tentar(() => within(document.body))
+
+    await screen.findByRole('button', { name: funciona ? 'Voltar' : 'Tentar de novo' })
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: titulo })).toHaveFocus())
   })
 })

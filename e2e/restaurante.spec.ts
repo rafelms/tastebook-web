@@ -320,3 +320,57 @@ test('long comments of the restaurant page have "Ver mais"', async ({ page }) =>
   await expect(quemJaFoi.getByRole('button', { name: /Ver mais do comentário/ })).toHaveCount(0)
 })
 
+test('going back to "Quem já foi" with a failed page does not jump to the end', async ({ page }) => {
+  await simular(page)
+  await page.route(/\/visits\?.*cursor/, (route) => responder(route, 503, {}))
+  await page.goto('/r/r1')
+  const quemJaFoi = page.getByRole('region', { name: 'Quem já foi' })
+  await quemJaFoi.getByRole('button', { name: 'Ver mais visitas' }).click()
+  await expect(quemJaFoi.getByRole('alert')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, 0))
+
+  await quemJaFoi.getByRole('link', { name: 'Bia Lopes' }).first().evaluate((link) => (link as HTMLElement).click())
+  await expect(page.getByRole('heading', { level: 1, name: 'Bia Lopes' })).toBeVisible()
+  await page.goBack()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Cantina Aurora' })).toBeVisible()
+  await page.waitForFunction(() => new Promise((resolver) => setTimeout(() => resolver(true), 500)))
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2)
+})
+
+test('going back to the middle of "Quem já foi" with a failed page keeps the place while it asks again', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 500 })
+  await simular(page)
+  await page.route(/\/visits\?.*cursor/, (route) => responder(route, 503, {}))
+  let segurar = false
+  let liberar: () => void = () => {}
+  await page.route(/\/visits\?(?!.*cursor)/, async (route) => {
+    if (segurar) {
+      await new Promise<void>((resolver) => (liberar = resolver))
+    }
+    await route.fallback()
+  })
+  await page.goto('/r/r1')
+  const quemJaFoi = page.getByRole('region', { name: 'Quem já foi' })
+  await quemJaFoi.getByRole('button', { name: 'Ver mais visitas' }).click()
+  await expect(quemJaFoi.getByRole('alert')).toBeVisible()
+  const cartao = quemJaFoi.getByRole('article').nth(0)
+  await cartao.evaluate((elemento) => elemento.scrollIntoView())
+  const link = cartao.getByRole('link', { name: 'Bia Lopes' })
+  const antes = (await cartao.boundingBox())!.y
+
+  await link.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Bia Lopes' })).toBeVisible()
+  segurar = true
+  await page.goBack()
+  await expect(cartao).toBeAttached()
+  const esperar = () => page.waitForFunction(() => new Promise((resolver) => setTimeout(() => resolver(true), 400)))
+  await esperar()
+  const durante = (await cartao.boundingBox())!.y
+  await expect(quemJaFoi.getByRole('alert')).toHaveCount(0)
+  liberar()
+  await esperar()
+
+  expect(Math.abs(durante - antes)).toBeLessThanOrEqual(2)
+  expect(Math.abs((await cartao.boundingBox())!.y - antes)).toBeLessThanOrEqual(2)
+})

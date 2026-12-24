@@ -558,3 +558,32 @@ describe('new visit', () => {
     await waitFor(() => expect(comentario()).toHaveFocus())
   })
 })
+
+describe('"Tentar de novo" of the restaurant choice by keyboard', () => {
+  it('leaves the focus on the title of the question', async () => {
+    aoChamar('GET', '/api/restaurants', { status: 503, body: {} })
+    await abrir()
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Busque pelo nome ou bairro' }), 'cant')
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' })
+    aoChamar('GET', '/api/restaurants', { status: 200, body: { items: [], totalPages: 0 } })
+
+    botao.focus()
+    await userEvent.keyboard('{Enter}')
+
+    expect(await screen.findByText('Nenhum restaurante encontrado. Confira o nome.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Onde você comeu?' })).toHaveFocus()
+  })
+
+  it('does not send the form by "Tentar de novo" or "Mostrar mais"', async () => {
+    aoChamar('GET', '/api/restaurants', { status: 503, body: {} })
+    await abrir()
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Busque pelo nome ou bairro' }), 'cant')
+    const tentar = await screen.findByRole('button', { name: 'Tentar de novo' })
+    aoChamar('GET', '/api/restaurants', { status: 200, body: { items: [{ id: 'r1', name: 'Cantina Aurora' }], page: 0, totalPages: 2 } })
+
+    await userEvent.click(tentar)
+    await userEvent.click(await screen.findByRole('button', { name: 'Mostrar mais' }))
+
+    expect(screen.queryByText('Escolha um restaurante.')).not.toBeInTheDocument()
+  })
+})
