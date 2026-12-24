@@ -44,6 +44,8 @@ Texto branco sobre o laranja brasa do PRD dá contraste 3,48:1, abaixo dos 4,5:1
 | `primary-foreground` sobre `primary` (escuro) | 6,93:1 |
 | `input` sobre `background` | 3,48:1 (borda, mínimo 3:1) |
 
+No cartão de visita, sobre `card`: "Ver mais" em `brand-text` 5,44:1 (claro) e 6,14:1 (escuro); ícone do restaurante em `brand` 3,26:1 e 4,36:1 (decorativo).
+
 Contorno da sugestão de prato ativa (`ring`, igual a `primary`): sobre `secondary` 3,80:1 (claro) e 5,03:1 (escuro); sobre `card` 4,47:1 e 6,14:1 (mínimo 3:1).
 
 Pares do `SeletorDeTema`: borda `primary` sobre `card` 4,47:1 (claro) e 6,14:1 (escuro); borda `input` sobre `card` 3,72:1 e 3,81:1 (mínimo 3:1).
@@ -78,11 +80,12 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `Combobox` | `ui/combobox.tsx` | Campo com lista de sugestões navegável por teclado, sem saber de onde vêm as opções. Usado na busca de cidade (`lib/cidades.ts`) |
 | `Select` | `ui/select.tsx` | `select` nativo com a forma do `Input`; o celular abre o seletor do sistema |
 | `AlertDialog` | `ui/alert-dialog.tsx` | Confirmação sobre a tela (primitiva do Radix): foco preso, Esc cancela. Fundo `ink` a 60% |
-| `MostrarMais` | `ui/mostrar-mais.tsx` | Carrega a próxima página, com estado de carregando e erro no fim da lista; ao chegar a última, leva o foco ao primeiro item novo se a pessoa ainda estava no botão |
+| `MostrarMais` | `ui/mostrar-mais.tsx` | Carrega a próxima página, com estado de carregando e erro no fim da lista; ao chegar a última, leva o foco ao primeiro item novo se a pessoa ainda estava no botão. Com `automatico`, também carrega quando o fim da lista se aproxima, menos depois de um erro ou com o foco de teclado no botão; a falha de uma carga automática não rola a página |
 | `Alert` | `ui/alert.tsx` | Aviso em cartão: `default`, `destructive` (erro) e `success`; o papel (`alert` ou `status`) é dado por quem usa |
 | `Skeleton` | `ui/skeleton.tsx` | Bloco pulsante em `secondary` para o estado de carregando |
 | `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela; `semNumero` esconde o número quando a nota já aparece ao lado |
-| `CartaoDeVisita` | `ui/cartao-de-visita.tsx` | Uma visita: pessoa, tempo relativo (`lib/tempo.ts`), estrelas, comentário e pratos com nota |
+| `CartaoDeVisita` | `ui/cartao-de-visita.tsx` | Uma visita: pessoa, tempo relativo (`lib/tempo.ts`), estrelas, comentário e pratos com nota. No feed, uma linha própria com o restaurante (ícone de talheres) leva a `/r/:id`; o nome do cartão junta pessoa e restaurante |
+| `TextoLongo` | `ui/texto-longo.tsx` | Comentário cortado em 6 linhas, com "Ver mais" e "Ver menos" (44 px, `aria-expanded`, nome com o autor). O botão só aparece quando há corte, também depois de mudar a largura |
 | `LinkDePessoa` | `ui/link-de-pessoa.tsx` | Nome que leva a `/u/:username`; sem conta, vira "Conta apagada" sem link |
 | `Voltar` | `ui/voltar.tsx` | Volta à tela anterior; em um link direto, leva ao destino `padrao` |
 | `AvisoFixo` | `ui/aviso-fixo.tsx` | Aviso de sucesso preso no topo, em uma região `status` sempre presente |
@@ -133,4 +136,4 @@ Pares novos usados nos avisos: `sage-text` sobre `card` 5,02:1 (claro) e 7,51:1 
 |---|---|
 | Até 1023 px | Uma coluna, barra inferior flutuante, conteúdo com `pb-32` para não ficar sob a barra |
 | 1024 px (`lg`) | Menu lateral de 256 px e conteúdo central até 576 px |
-| 1280 px (`xl`) | Terceira coluna de 320 px com destaques |
+| 1280 px (`xl`) | Igual a 1024 px; a coluna de destaques volta junto com o ranking |

@@ -33,6 +33,7 @@ export function QuemJaFoi({ restauranteId }: { restauranteId: string }) {
           {lista.itens.map((visita) => (
             <li key={visita.id} className="rounded-2xl">
               <CartaoDeVisita
+                id={visita.id}
                 autor={visita.author}
                 estrelas={visita.stars}
                 comentario={visita.comment}

@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, api, limparApi } from '@/test/apiMock'
@@ -524,6 +524,35 @@ describe('new visit', () => {
 
     act(() => screen.getByRole('button', { name: 'Voltar' }).click())
     await screen.findByRole('alertdialog')
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(comentario()).toHaveFocus())
+  })
+
+  it('closes the suggestions when a press ends in a drag', async () => {
+    await abrirComRestaurante()
+    await userEvent.type(nomeDoPrato(), 'tag')
+    await screen.findAllByRole('option')
+
+    act(() => {
+      fireEvent.mouseDown(document.body)
+      nomeDoPrato().blur()
+    })
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    fireEvent.dragEnd(document.body)
+
+    await waitFor(() => expect(screen.queryByRole('option')).not.toBeInTheDocument())
+  })
+
+  it('gives the focus back to the field after a second browser back with the question open', async () => {
+    const { router } = renderRota('/')
+    await screen.findByRole('heading', { level: 1, name: /provar hoje/ })
+    await act(() => router.navigate('/nova-visita'))
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Como foi a experiência?' }), 'Rascunho')
+
+    await act(() => router.navigate(-1))
+    await screen.findByRole('alertdialog')
+    await act(() => router.navigate(-1))
     await userEvent.keyboard('{Escape}')
 
     await waitFor(() => expect(comentario()).toHaveFocus())

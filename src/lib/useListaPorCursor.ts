@@ -10,6 +10,7 @@ export function useListaPorCursor<TItem>(
   chave: QueryKey,
   buscar: (cursor: string | undefined) => Promise<PaginaPorCursor<TItem>>,
   onRecomecar: () => void,
+  opcoes?: { staleTime?: number; gcTime?: number; refetchOnWindowFocus?: boolean },
 ) {
   const queryClient = useQueryClient()
   const consulta = useInfiniteQuery({
@@ -18,6 +19,7 @@ export function useListaPorCursor<TItem>(
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (ultima) => ultima.nextCursor ?? undefined,
     retry: false,
+    ...opcoes,
   })
 
   async function carregarMais() {

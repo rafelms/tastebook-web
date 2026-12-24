@@ -8,6 +8,7 @@ import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
 import { Esqueletos } from '@/components/ui/esqueletos'
 import { LinkDePessoa } from '@/components/ui/link-de-pessoa'
 import { MostrarMais } from '@/components/ui/mostrar-mais'
+import { TextoLongo } from '@/components/ui/texto-longo'
 import { mensagemDoErro } from '@/lib/apiError'
 import { focarSeContinuaDentro } from '@/lib/foco'
 import { formatDecimos } from '@/lib/format'
@@ -58,7 +59,14 @@ function Avaliacoes({ prato, restaurante }: { prato: Prato; restaurante: Restaur
                   <LinkDePessoa pessoa={avaliacao.author} />
                   {avaliacao.score != null && <span className="text-sage-text">{formatDecimos(avaliacao.score)}</span>}
                 </p>
-                {avaliacao.comment && <p className="mt-0.5 leading-6 wrap-anywhere whitespace-pre-line">{avaliacao.comment}</p>}
+                {avaliacao.comment && (
+                  <TextoLongo
+                    id={avaliacao.id ?? ''}
+                    texto={avaliacao.comment}
+                    de={nomeDaPessoa(avaliacao.author)}
+                    className="mt-0.5"
+                  />
+                )}
               </div>
             </li>
           ))}

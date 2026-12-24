@@ -80,8 +80,9 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
   const bloqueioAbertoRef = useRef(false)
   const bloqueio = useBlocker(({ currentLocation, nextLocation }) => {
     const bloquear = sujo && !publicada.current && currentLocation.pathname !== nextLocation.pathname
-    if (bloquear) {
-      focoAnteriorRef.current = document.activeElement
+    const comFoco = document.activeElement
+    if (bloquear && !comFoco?.closest('[data-slot="alert-dialog-content"]')) {
+      focoAnteriorRef.current = comFoco
     }
     return bloquear
   })
