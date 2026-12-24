@@ -89,8 +89,11 @@ Quando o agente tiver estas skills disponíveis, ele as usa em todo trabalho que
 | `ui-ux-pro-max` | Antes de desenhar uma tela ou componente, e na revisão final: regras de acessibilidade, toque, layout, formulários, navegação e a lista de conferência antes de entregar. Use a stack `react` e `shadcn` nas buscas |
 | `design` | Logo, ícones, identidade e peças visuais |
 | `ui-styling` | Componentes shadcn com Tailwind, temas claro e escuro |
+| `impeccable` | Avaliar uma página pronta ou em construção, fazer ponderações e buscar melhorias de hierarquia, clareza, acessibilidade e acabamento. As sugestões seguem o PRD do front e o design system; o que for contra eles, ou mudar o visual definido, vai ao humano antes de virar código |
 
 Sem as skills, siga as regras abaixo e o PRD do front, que já trazem o essencial.
+
+**Dúvida de como montar uma tela:** antes do código, a proposta é montada no Claude Design, no celular e no computador, e só é implementada depois da aprovação do humano. No time de agentes do front, quem monta é o supervisor.
 
 ### Conferir no navegador antes de aprovar
 
