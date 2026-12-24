@@ -1,7 +1,9 @@
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useEspera } from '@/lib/espera'
 
-export function PerfilSkeleton() {
+export function PerfilSkeleton({ comAcoes = false }: { comAcoes?: boolean }) {
+  useEspera(true)
   return (
     <div role="status" className="mx-auto w-full max-w-xl">
       <span className="sr-only">Carregando perfil…</span>
@@ -15,9 +17,15 @@ export function PerfilSkeleton() {
         </div>
         <Skeleton className="h-6 w-1/2" />
         <div className="flex gap-8">
-          <Skeleton className="h-14 w-20" />
-          <Skeleton className="h-14 w-20" />
+          <Skeleton className="h-13 w-20" />
+          <Skeleton className="h-13 w-20" />
         </div>
+        {comAcoes && (
+          <div className="flex gap-3">
+            <Skeleton className="h-12 w-40 rounded-full" />
+            <Skeleton className="h-12 w-24 rounded-full" />
+          </div>
+        )}
       </Card>
     </div>
   )

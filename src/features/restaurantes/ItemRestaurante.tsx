@@ -1,10 +1,11 @@
-import { Eye, EyeOff, LoaderCircle, Pencil } from 'lucide-react'
+import { Eye, EyeOff, Pencil } from 'lucide-react'
 import { useId, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { nomeDaCidade } from '@/lib/cidades'
 import type { Restaurante } from './api'
+import { Spinner } from '@/components/ui/spinner'
 
 type ItemRestauranteProps = {
   restaurante: Restaurante
@@ -50,7 +51,7 @@ export function ItemRestaurante({ restaurante, voltarPara, reativando, bloqueado
               </Link>
             </Button>
             <Button variant="ghost" size="sm" onClick={alternar} disabled={bloqueado} aria-label={`${oculto ? 'Reativar' : 'Ocultar'} ${restaurante.name}`}>
-              {reativando && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+              {reativando && <Spinner antes={oculto ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />} />}
               {!reativando && (oculto ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />)}
               {oculto ? 'Reativar' : 'Ocultar'}
             </Button>

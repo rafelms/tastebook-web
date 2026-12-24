@@ -1,7 +1,9 @@
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useEspera } from '@/lib/espera'
 
 export function EsqueletoDoFeed() {
+  useEspera(true)
   return (
     <div role="status" className="flex flex-col gap-4">
       <span className="sr-only">Carregando o feed…</span>
@@ -18,7 +20,7 @@ export function EsqueletoDoFeed() {
             <Skeleton className="h-5 w-48" />
           </div>
           <Skeleton className="h-5 w-28" />
-          <Skeleton className="h-12" />
+          <Skeleton className="h-7" />
           <div className="flex gap-2">
             <Skeleton className="h-8 w-40 rounded-full" />
             <Skeleton className="h-8 w-20 rounded-full" />

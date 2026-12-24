@@ -32,3 +32,9 @@ export function focarCampo(campo: HTMLElement | null) {
   campo?.focus()
   campo?.closest('[data-slot="field"]')?.scrollIntoView?.({ block: 'center' })
 }
+
+export function focarConteudo() {
+  const conteudo = document.getElementById('conteudo')
+  conteudo?.setAttribute('tabindex', '-1')
+  conteudo?.focus({ preventScroll: true })
+}

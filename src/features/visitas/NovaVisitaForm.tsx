@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { CircleAlert, LoaderCircle, Plus } from 'lucide-react'
+import { CircleAlert, Plus } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useBlocker } from 'react-router'
 import { Alert } from '@/components/ui/alert'
@@ -16,6 +16,7 @@ import { usePublicarVisita } from './hooks'
 import { LinhaDoPrato } from './LinhaDoPrato'
 import { NotaDaVisita } from './NotaDaVisita'
 import { errosDaLinha, lerNota, linhaVazia, maximoDePratos, type LinhaDePrato } from './pratos'
+import { Spinner } from '@/components/ui/spinner'
 
 const estrelasIniciais = 4
 const maximoDoComentario = 2000
@@ -325,7 +326,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
         className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:static lg:justify-end lg:border-0 lg:p-0"
       >
         <Button type="submit" size="lg" className="w-full lg:w-auto" aria-disabled={publicar.isPending || undefined}>
-          {publicar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+          {publicar.isPending && <Spinner />}
           {publicar.isPending ? 'Publicando…' : 'Publicar visita'}
         </Button>
       </div>

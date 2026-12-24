@@ -11,8 +11,10 @@ import { chaveDoFeed } from '@/lib/feed'
 import { focarSeContinuaDentro } from '@/lib/foco'
 import { useListaPorCursor } from '@/lib/useListaPorCursor'
 import { listarFeed } from './api'
+import { useAtualizarFeed } from './useAtualizarFeed'
 import { EsqueletoDoFeed } from './EsqueletoDoFeed'
 import { useErroDoBloco } from '@/lib/useErroDoBloco'
+import { Spinner } from '@/components/ui/spinner'
 
 const validade = 30_000
 const umaMeiaHora = 30 * 60_000
@@ -49,12 +51,32 @@ export function Feed() {
   )
 
   const erro = useErroDoBloco(lista)
+  const atualizacao = useAtualizarFeed(lista, tituloRef)
 
   return (
     <section ref={secaoRef} aria-labelledby={tituloId} className="flex flex-col gap-4">
-      <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-xl font-bold">
-        Da sua mesa para a galera
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-xl font-bold">
+          Da sua mesa para a galera
+        </h2>
+        <span aria-live="polite" aria-atomic="true" data-slot="sinal-de-atualizacao" className="flex size-6 shrink-0 items-center justify-center text-muted-foreground">
+          {atualizacao.atualizando && !atualizacao.erro && (
+            <>
+              <Spinner className="size-5" />
+              <span className="sr-only">Atualizando o feed…</span>
+            </>
+          )}
+        </span>
+      </div>
+      {Boolean(atualizacao.erro) && (
+        <ErroDoBloco
+          destinoRef={tituloRef}
+          erro={atualizacao.erro}
+          mensagem={mensagemDoFeed(atualizacao.erro)}
+          carregando={atualizacao.atualizando}
+          onTentarDeNovo={atualizacao.atualizar}
+        />
+      )}
       {lista.isPending && !erro && <EsqueletoDoFeed />}
       {Boolean(erro) && (
         <ErroDoBloco
@@ -94,7 +116,7 @@ export function Feed() {
         </ul>
       )}
       <MostrarMais
-        automatico={!recomecou}
+        automatico={!recomecou && !atualizacao.atualizando}
         temMais={lista.hasNextPage && (!lista.isError || lista.isFetchNextPageError)}
         carregando={lista.isFetchingNextPage}
         erro={lista.isFetchNextPageError ? mensagemDoFeed(lista.error) : undefined}

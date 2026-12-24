@@ -1,10 +1,9 @@
 import { MapPin, Plus, UtensilsCrossed } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
-import { Esqueletos } from '@/components/ui/esqueletos'
 import { Stars } from '@/components/ui/stars'
 import { Voltar } from '@/components/ui/voltar'
 import { ApiError } from '@/lib/apiError'
@@ -12,16 +11,20 @@ import { nomeDaCidade } from '@/lib/cidades'
 import { formatDecimos } from '@/lib/format'
 import type { EstadoNovaVisita } from '@/lib/novaVisita'
 import type { DetalheDoRestaurante } from '@/lib/restaurantes'
+import { cn } from '@/lib/utils'
 import { Cardapio } from './Cardapio'
+import { EsqueletoDoRestaurante } from './EsqueletoDoRestaurante'
 import { useRestaurante } from './hooks'
 import { contar } from './notas'
 import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
-function RestauranteNaoEncontrado() {
+function RestauranteNaoEncontrado({ tituloRef }: { tituloRef: RefObject<HTMLHeadingElement | null> }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
       <UtensilsCrossed aria-hidden="true" className="size-14 text-brand" />
-      <h1 className="text-3xl font-bold tracking-tight">Restaurante não encontrado</h1>
+      <h1 ref={tituloRef} tabIndex={-1} className="text-3xl font-bold tracking-tight">
+        Restaurante não encontrado
+      </h1>
       <p className="text-muted-foreground">Ele pode ter saído do Tastebook.</p>
       <Button asChild variant="outline">
         <Link to="/buscar">Buscar restaurante</Link>
@@ -60,23 +63,25 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const retomarFocoRef = useRef(false)
 
+  const naoExiste = error instanceof ApiError && (error.status === 404 || error.status === 400)
+
   useEffect(() => {
-    if (retomarFocoRef.current && restaurante) {
+    if (retomarFocoRef.current && (restaurante || naoExiste)) {
       retomarFocoRef.current = false
       if (document.activeElement === document.body) {
         tituloRef.current?.focus()
       }
     }
-  }, [restaurante])
+  }, [restaurante, naoExiste])
 
   const erroVisivel = useErroDoBloco(consulta)
 
-  if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
-    return <RestauranteNaoEncontrado />
+  if (naoExiste) {
+    return <RestauranteNaoEncontrado tituloRef={tituloRef} />
   }
   if (!restaurante) {
     return (
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+      <div className={cn('mx-auto flex w-full max-w-xl flex-col gap-6', !erroVisivel && 'xl:max-w-5xl')}>
         <Voltar padrao="/buscar" />
         {erroVisivel ? (
           <>
@@ -98,7 +103,7 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
             <h1 ref={tituloRef} tabIndex={-1} className="sr-only">
               Restaurante
             </h1>
-            <Esqueletos rotulo="Carregando restaurante…" className="h-32" />
+            <EsqueletoDoRestaurante />
           </>
         )}
       </div>

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 type ErrorScreenProps = {
   titulo: string
-  mensagem: string
+  mensagem: ReactNode
   children?: ReactNode
 }
 

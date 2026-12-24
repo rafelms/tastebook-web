@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, LoaderCircle, LogOut, Pencil } from 'lucide-react'
+import { CircleAlert, CircleCheck, LogOut, Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,7 @@ import { mensagemDoErroDeLogin } from './authApi'
 import { EditarPerfilForm } from './EditarPerfilForm'
 import { useSair } from './hooks'
 import { PerfilCabecalho } from './PerfilCabecalho'
+import { Spinner } from '@/components/ui/spinner'
 
 const tempoDoAviso = 4000
 
@@ -40,7 +41,7 @@ export function MeuPerfil({ perfil }: { perfil: Perfil }) {
               Editar perfil
             </Button>
             <Button variant="ghost" onClick={() => sair.mutate()} disabled={sair.isPending}>
-              {sair.isPending ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <LogOut aria-hidden="true" />}
+              {sair.isPending ? <Spinner antes={<LogOut aria-hidden="true" />} /> : <LogOut aria-hidden="true" />}
               {sair.isPending ? 'Saindo…' : 'Sair'}
             </Button>
           </div>

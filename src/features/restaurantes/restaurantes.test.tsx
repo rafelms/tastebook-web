@@ -748,3 +748,23 @@ describe('loading the last page', () => {
     expect(busca).toHaveFocus()
   })
 })
+
+describe('"Tentar de novo" of the team screens', () => {
+  it.each([
+    ['list', '/equipe/restaurantes', '/api/admin/restaurants', () => pagina([cantina]), () => screen.getByRole('heading', { level: 1, name: 'Restaurantes' })],
+    ['cuisines', '/equipe/restaurantes/novo', '/api/cuisines', () => pagina(cozinhas), () => screen.getByRole('combobox', { name: 'Tipo de comida' })],
+  ])('keeps the focus on the %s and shows that it is trying', async (_nome, rota, caminho, resposta, destino) => {
+    aoChamar('GET', caminho, problema(503, 'x'))
+    renderRota(rota)
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' }, { timeout: 3000 })
+    let soltar: (valor: { status: number; body?: unknown }) => void = () => {}
+    aoChamar('GET', caminho, () => new Promise((resolver) => (soltar = resolver)))
+
+    await userEvent.click(botao)
+
+    expect(botao).toHaveAccessibleName('Tentando de novo…')
+    expect(botao).toHaveFocus()
+    await act(async () => soltar(resposta()))
+    await waitFor(() => expect(destino()).toHaveFocus())
+  })
+})

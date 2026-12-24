@@ -1,4 +1,4 @@
-import { CircleAlert, LoaderCircle, MapPin } from 'lucide-react'
+import { CircleAlert, MapPin } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,7 @@ import { CorAvatarPicker } from './CorAvatarPicker'
 import { errosDoPerfil, type CampoDoPerfil, type ErrosDoPerfil } from './errosDoPerfil'
 import { useEditarPerfil } from './hooks'
 import { erroCidadePendente, erroDoNome, nomeMaximo } from './validacao'
+import { Spinner } from '@/components/ui/spinner'
 
 const removerCidade = 0
 
@@ -147,7 +148,7 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
               Cancelar
             </Button>
             <Button ref={botaoRef} className="scroll-mb-2" type="submit" aria-disabled={editar.isPending || undefined}>
-              {editar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+              {editar.isPending && <Spinner />}
               {editar.isPending ? 'Salvando…' : 'Salvar'}
             </Button>
           </div>

@@ -15,6 +15,7 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { useBuscaDeRestaurantes } from './hooks'
 import { contar } from './notas'
 import { useErroDoBloco } from '@/lib/useErroDoBloco'
+import { cn } from '@/lib/utils'
 
 const minimoDeLetras = 2
 
@@ -105,12 +106,12 @@ export function BuscaRestaurantes() {
         />
       </search>
 
-      <p aria-live="polite" className="text-sm text-muted-foreground empty:absolute">
+      <p aria-live="polite" className={cn('min-h-5 text-sm text-muted-foreground', !podeBuscar && 'empty:absolute empty:min-h-0')}>
         {podeBuscar && itens.length > 0 && contar(total, 'restaurante', 'restaurantes')}
       </p>
 
       {!podeBuscar && <p className="py-8 text-center text-muted-foreground">Digite 2 letras ou mais do nome ou do bairro.</p>}
-      {podeBuscar && lista.isPending && !erro && <Esqueletos rotulo="Buscando restaurantes…" />}
+      {podeBuscar && lista.isPending && !erro && <Esqueletos rotulo="Buscando restaurantes…" className="h-27.5" />}
       {podeBuscar && Boolean(erro) && (
         <ErroDoBloco destinoRef={tituloRef} erro={erro} carregando={lista.isFetching} onTentarDeNovo={() => void lista.refetch()} />
       )}

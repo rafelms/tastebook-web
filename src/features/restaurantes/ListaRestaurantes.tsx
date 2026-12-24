@@ -1,4 +1,4 @@
-import { CircleAlert, LoaderCircle, Plus, Search } from 'lucide-react'
+import { CircleAlert, Plus, Search } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Alert } from '@/components/ui/alert'
@@ -6,15 +6,18 @@ import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescript
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
+import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
+import { Esqueletos } from '@/components/ui/esqueletos'
 import { MostrarMais } from '@/components/ui/mostrar-mais'
 import { mensagemDoErro } from '@/lib/apiError'
 import { focoContinuaEm } from '@/lib/foco'
 import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 import type { Restaurante, Situacao } from './api'
 import { useListaDeRestaurantes, useSalvarRestaurante } from './hooks'
 import { ItemRestaurante } from './ItemRestaurante'
+import { Spinner } from '@/components/ui/spinner'
 
 const filtros: { rotulo: string; situacao?: Situacao }[] = [
   { rotulo: 'Todos' },
@@ -41,6 +44,7 @@ export function ListaRestaurantes({ onAviso, onSemPermissao }: ListaRestaurantes
   const origemRef = useRef<HTMLElement>(null)
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const listaRef = useRef<HTMLUListElement>(null)
+  const erro = useErroDoBloco(lista)
   const buscaId = useId()
   const [pedidosDeFoco, setPedidosDeFoco] = useState(0)
 
@@ -179,25 +183,10 @@ export function ListaRestaurantes({ onAviso, onSemPermissao }: ListaRestaurantes
         {itens.length > 0 && `${numero.format(total)} ${total === 1 ? 'restaurante' : 'restaurantes'}`}
       </p>
 
-      {lista.isPending && (
-        <div role="status" className="flex flex-col gap-3">
-          <span className="sr-only">Carregando restaurantes…</span>
-          <Skeleton className="h-40 lg:h-28" />
-          <Skeleton className="h-40 lg:h-28" />
-          <Skeleton className="h-40 lg:h-28" />
-        </div>
-      )}
+      {lista.isPending && !erro && <Esqueletos rotulo="Carregando restaurantes…" className="h-40 lg:h-28" />}
 
-      {lista.isError && !lista.isFetchNextPageError && (
-        <Alert role="alert" variant="destructive">
-          <CircleAlert aria-hidden="true" />
-          <div className="flex flex-col items-start gap-2">
-            <p>{mensagemDoErro(lista.error)}</p>
-            <Button variant="outline" size="sm" onClick={() => void lista.refetch()}>
-              Tentar de novo
-            </Button>
-          </div>
-        </Alert>
+      {Boolean(erro) && (
+        <ErroDoBloco destinoRef={tituloRef} erro={erro} carregando={lista.isFetching} onTentarDeNovo={() => void lista.refetch()} />
       )}
 
       {lista.isSuccess && itens.length === 0 && (
@@ -256,7 +245,7 @@ export function ListaRestaurantes({ onAviso, onSemPermissao }: ListaRestaurantes
               </Button>
             </AlertDialogCancel>
             <Button onClick={confirmarOcultacao} aria-disabled={ocultar.isPending || undefined}>
-              {ocultar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+              {ocultar.isPending && <Spinner />}
               {ocultar.isPending ? 'Ocultando…' : 'Ocultar'}
             </Button>
           </div>

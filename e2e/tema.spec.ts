@@ -91,7 +91,8 @@ for (const { caso, salvo, aparelho, tema } of aberturas) {
 
     await page.goto('/entrar')
 
-    await expect(page.locator('#root')).toBeEmpty()
+    await expect(page.locator('[data-estrutura-inicial="simples"]')).toBeVisible()
+    await expect(page.getByRole('heading')).toHaveCount(0)
     await esperarTema(page, tema)
   })
 }

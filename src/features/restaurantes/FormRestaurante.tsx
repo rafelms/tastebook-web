@@ -1,7 +1,8 @@
-import { CircleAlert, LoaderCircle, MapPin } from 'lucide-react'
+import { CircleAlert, MapPin } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Alert } from '@/components/ui/alert'
+import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
 import { Button } from '@/components/ui/button'
 import { CampoTexto } from '@/components/ui/campo-texto'
 import { Combobox } from '@/components/ui/combobox'
@@ -13,6 +14,8 @@ import { normalizarTexto } from '@/lib/texto'
 import type { MudancasRestaurante, NovoRestaurante, Restaurante } from './api'
 import { lerCoordenada, lerPar, textoDaCoordenada } from './coordenadas'
 import { useCozinhas, useSalvarRestaurante } from './hooks'
+import { Spinner } from '@/components/ui/spinner'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
 const campos = ['name', 'address', 'neighborhood', 'cityId', 'cuisineId', 'lat', 'lng'] as const
 
@@ -59,6 +62,8 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
   const salvarRef = useRef<HTMLButtonElement>(null)
   const cozinhaId = useId()
   const cozinhas = useCozinhas()
+  const erroDasCozinhas = useErroDoBloco(cozinhas)
+  const cozinhaRef = useRef<HTMLSelectElement>(null)
   const salvar = useSalvarRestaurante(onSemPermissao)
   const cidade = useCampoCidade(restaurante?.city ?? null, () => limpar('cityId'))
 
@@ -200,6 +205,7 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
       <Field>
         <FieldLabel htmlFor={cozinhaId}>Tipo de comida</FieldLabel>
         <Select
+          ref={cozinhaRef}
           id={cozinhaId}
           name="cuisineId"
           value={cozinha}
@@ -215,16 +221,8 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
           ))}
         </Select>
         <FieldError id={`${cozinhaId}-erro`}>{erroDe('cuisineId')}</FieldError>
-        {cozinhas.isError && (
-          <Alert role="alert" variant="destructive">
-            <CircleAlert aria-hidden="true" />
-            <div className="flex flex-col items-start gap-2">
-              <p>{mensagemDoErro(cozinhas.error)}</p>
-              <Button type="button" variant="outline" size="sm" onClick={() => void cozinhas.refetch()}>
-                Tentar de novo
-              </Button>
-            </div>
-          </Alert>
+        {Boolean(erroDasCozinhas) && (
+          <ErroDoBloco destinoRef={cozinhaRef} erro={erroDasCozinhas} carregando={cozinhas.isFetching} onTentarDeNovo={() => void cozinhas.refetch()} />
         )}
       </Field>
       <CampoTexto
@@ -275,7 +273,7 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
           Cancelar
         </Button>
         <Button ref={salvarRef} className="scroll-mb-2" type="submit" aria-disabled={salvar.isPending || undefined}>
-          {salvar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+          {salvar.isPending && <Spinner />}
           {salvar.isPending ? 'Salvando…' : 'Salvar'}
         </Button>
       </div>

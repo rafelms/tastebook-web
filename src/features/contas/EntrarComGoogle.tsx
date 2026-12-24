@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { CircleAlert, LoaderCircle } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import { useEffect } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { GoogleLogo } from '@/components/brand/GoogleLogo'
@@ -7,6 +7,7 @@ import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { entrarComGoogle, mensagemDoErroDeLogin } from './authApi'
 import { destinoSeguro, esquecerDestino, guardarDestino } from './destino'
+import { Spinner } from '@/components/ui/spinner'
 
 function mensagemDoRetorno(erro: string | null, semSessao: boolean) {
   if (!erro && !semSessao) {
@@ -59,7 +60,7 @@ export function EntrarComGoogle({ mostrarErro, onTentar }: EntrarComGoogleProps)
           envio.mutate()
         }}
       >
-        {carregando ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <GoogleLogo className="size-5" />}
+        {carregando ? <Spinner antes={<GoogleLogo className="size-5" />} /> : <GoogleLogo className="size-5" />}
         {carregando ? 'Abrindo o Google…' : 'Continuar com Google'}
       </Button>
       {mostrarErro && erro && (

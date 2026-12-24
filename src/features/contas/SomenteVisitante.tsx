@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router'
-import { LoadingScreen } from '@/components/layout/LoadingScreen'
+import { Navigate, useLocation } from 'react-router'
+import { EstruturaNeutra } from '@/components/layout/EstruturaNeutra'
+import { SimpleShell } from '@/components/layout/SimpleShell'
+import { CarregandoTela } from '@/components/ui/carregando-tela'
+import { temSessaoGuardada } from '@/lib/sessaoGuardada'
 import { useAuth } from './authContext'
 import { destinoAposLogin, esquecerDestino } from './destino'
 
@@ -18,11 +21,11 @@ function IrParaODestino() {
 export function SomenteVisitante() {
   const { status } = useAuth()
 
-  if (status === 'carregando') {
-    return <LoadingScreen />
-  }
   if (status === 'logado') {
     return <IrParaODestino />
   }
-  return <Outlet />
+  if (status === 'carregando' && !temSessaoGuardada()) {
+    return <EstruturaNeutra />
+  }
+  return <SimpleShell>{status === 'carregando' ? <CarregandoTela /> : undefined}</SimpleShell>
 }
