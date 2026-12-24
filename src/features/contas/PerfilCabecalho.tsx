@@ -2,8 +2,8 @@ import { MapPin } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Card } from '@/components/ui/card'
+import { nomeDaCidade } from '@/lib/cidades'
 import type { Perfil } from './api'
-import { nomeDaCidade } from './useCampoCidade'
 
 const numero = new Intl.NumberFormat('pt-BR')
 

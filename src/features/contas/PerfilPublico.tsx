@@ -29,11 +29,11 @@ export function PerfilPublico({ username }: { username: string }) {
   if (perfil.isPending) {
     return <PerfilSkeleton />
   }
-  if (perfil.isError) {
-    const naoExiste = perfil.error instanceof ApiError && (perfil.error.status === 404 || perfil.error.status === 400)
-    if (naoExiste) {
-      return <PerfilNaoEncontrado />
-    }
+  const naoExiste = perfil.error instanceof ApiError && (perfil.error.status === 404 || perfil.error.status === 400)
+  if (naoExiste) {
+    return <PerfilNaoEncontrado />
+  }
+  if (perfil.isLoadingError) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
         <h1 className="text-3xl font-bold tracking-tight">Não deu para abrir o perfil</h1>

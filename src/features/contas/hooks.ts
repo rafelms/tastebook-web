@@ -1,13 +1,13 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { ApiError } from '@/lib/apiError'
 import {
-  buscarCidades,
   buscarMeuPerfil,
   buscarPerfil,
   criarPerfil,
   editarPerfil,
   verificarUsuario,
-  type Perfil,
+  type PerfilProprio,
 } from './api'
 import { sair } from './authApi'
 
@@ -15,7 +15,6 @@ export const chavesContas = {
   me: ['contas', 'me'] as const,
   perfil: (username: string) => ['contas', 'perfil', username] as const,
   disponibilidade: (username: string) => ['contas', 'disponibilidade', username] as const,
-  cidades: (termo: string) => ['contas', 'cidades', termo] as const,
 }
 
 export function repetirSoFalhaTemporaria(tentativas: number, erro: unknown) {
@@ -45,25 +44,19 @@ export function useDisponibilidadeUsuario(username: string, habilitado: boolean)
   })
 }
 
-export function useBuscarCidades(termo: string, habilitado: boolean) {
-  return useQuery({
-    queryKey: chavesContas.cidades(termo),
-    queryFn: () => buscarCidades(termo),
-    enabled: habilitado,
-    placeholderData: keepPreviousData,
-    retry: false,
-    staleTime: 5 * 60_000,
-  })
-}
-
 function useGuardarPerfil() {
   const queryClient = useQueryClient()
-  return (perfil: Perfil) => {
+  return (perfil: PerfilProprio) => {
     queryClient.setQueryData(chavesContas.me, perfil)
     if (perfil.username) {
       queryClient.setQueryData(chavesContas.perfil(perfil.username), perfil)
     }
   }
+}
+
+export function useAtualizarMeuPerfil() {
+  const queryClient = useQueryClient()
+  return useCallback(() => queryClient.invalidateQueries({ queryKey: chavesContas.me }), [queryClient])
 }
 
 export function useCriarPerfil() {

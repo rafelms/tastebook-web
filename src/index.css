@@ -116,6 +116,17 @@
     color-scheme: dark;
   }
 
+  @media (width < 64rem) {
+    html {
+      scroll-padding-top: calc(env(safe-area-inset-top) + 0.5rem);
+      scroll-padding-bottom: calc(4rem + max(1rem, env(safe-area-inset-bottom)) + 0.75rem);
+    }
+  }
+
+  html:has([data-aviso-fixo]) {
+    scroll-padding-top: calc(max(0.5rem, env(safe-area-inset-top)) + 7rem);
+  }
+
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }

@@ -1,15 +1,16 @@
-import { Check, CircleAlert, LoaderCircle } from 'lucide-react'
+import { Check, CircleAlert, LoaderCircle, MapPin } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { CampoTexto } from './CampoTexto'
-import { CidadeCombobox } from './CidadeCombobox'
+import { CampoTexto } from '@/components/ui/campo-texto'
+import { Combobox } from '@/components/ui/combobox'
+import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
+import { normalizarTexto } from '@/lib/texto'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { CorAvatarPicker } from './CorAvatarPicker'
 import { errosDoPerfil, type CampoDoPerfil, type ErrosDoPerfil } from './errosDoPerfil'
 import { useCriarPerfil, useDisponibilidadeUsuario } from './hooks'
-import { useCampoCidade } from './useCampoCidade'
-import { useDebouncedValue } from './useDebouncedValue'
-import { erroCidadePendente, erroDoNome, erroDoUsuario, nomeMaximo, normalizarTexto, normalizarUsuario, usuarioMaximo, usuarioValido } from './validacao'
+import { erroCidadePendente, erroDoNome, erroDoUsuario, nomeMaximo, normalizarUsuario, usuarioMaximo, usuarioValido } from './validacao'
 
 function useStatusDoUsuario(usuario: string) {
   const atrasado = useDebouncedValue(usuario, 400)
@@ -37,7 +38,7 @@ export function CadastroForm() {
   const [usuario, setUsuario] = useState('')
   const [nome, setNome] = useState('')
   const [cor, setCor] = useState(0)
-  const cidade = useCampoCidade()
+  const cidade = useCampoCidade(null, () => limparErroDoServidor('cidade'))
   const [tocados, setTocados] = useState({ usuario: false, nome: false })
   const [tentouEnviar, setTentouEnviar] = useState(false)
   const [errosServidor, setErrosServidor] = useState<ErrosDoPerfil>({ campos: {} })
@@ -134,19 +135,15 @@ export function CadastroForm() {
         erro={erroDe('displayName', tocados.nome)}
       />
 
-      <CidadeCombobox
+      <Combobox
         inputRef={cidadeRef}
-        campo={{
-          ...cidade,
-          escolher: (nova) => {
-            cidade.escolher(nova)
-            limparErroDoServidor('cidade')
-          },
-          digitar: (texto) => {
-            cidade.digitar(texto)
-            limparErroDoServidor('cidade')
-          },
-        }}
+        rotulo="Cidade"
+        rotuloDaLista="Cidades encontradas"
+        rotuloLimpar="Limpar cidade"
+        icone={MapPin}
+        maxLength={maximoDeLetras}
+        placeholder="Digite 2 letras ou mais"
+        {...cidade.combobox}
         descricao="Opcional. Ajuda a achar restaurantes perto de você."
         erro={erroDe('cidade', false)}
       />

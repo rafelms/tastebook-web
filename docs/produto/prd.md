@@ -61,7 +61,7 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 | `/ranking` | Ranking | E | "Em breve" |
 | `/buscar` | Busca de restaurante por nome ou bairro, a partir de 2 letras | B | A fazer |
 | `/r/:id` | Página do restaurante: nome, cozinha, bairro, endereço, nota, estrelas, total de avaliações, cardápio da galera (tocar no prato abre as avaliações) e "Quem já foi" | B | A fazer |
-| `/equipe/restaurantes` | Cadastro de restaurantes, só para quem tem `admin` em `GET /api/me`; os outros veem a página não encontrada. Entrada pelo item "Restaurantes" no Perfil. Lista com busca e filtro Todos, Ativos e Ocultos; criar e editar no mesmo formulário (a edição abre pela lista); ocultar pede confirmação; reativar é direto | B | A fazer |
+| `/equipe/restaurantes` | Cadastro de restaurantes, só para quem tem `admin` em `GET /api/me`; os outros veem a página não encontrada. Entrada pelo item "Restaurantes" no Perfil. Lista com busca e filtro Todos, Ativos e Ocultos; criar e editar no mesmo formulário (a edição abre pela lista; recarga ou link direto volta para ela); ocultar e reativar ficam na lista: ocultar pede confirmação, reativar é direto | B | Pronto, aguardando teste com a API publicada |
 | `*` | Página não encontrada | Pronto | Pronto |
 
 Cada tela, ao ser construída, segue as seções 6 e 7.

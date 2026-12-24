@@ -1,0 +1,111 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { ApiError } from '@/lib/apiError'
+import {
+  criarRestaurante,
+  editarRestaurante,
+  listarCozinhas,
+  listarRestaurantes,
+  type MudancasRestaurante,
+  type NovoRestaurante,
+  type PaginaDeRestaurantes,
+  type Restaurante,
+  type Situacao,
+} from './api'
+
+export const chavesRestaurantes = {
+  listas: ['restaurantes', 'lista'] as const,
+  lista: (busca: string, situacao: Situacao | undefined) => ['restaurantes', 'lista', busca, situacao ?? 'todos'] as const,
+  cozinhas: ['restaurantes', 'cozinhas'] as const,
+}
+
+type Escrita =
+  | { id?: undefined; dados: NovoRestaurante }
+  | { id: string; dados: MudancasRestaurante }
+
+function semPermissao(erro: unknown) {
+  return erro instanceof ApiError && erro.status === 403
+}
+
+export function useListaDeRestaurantes(busca: string, situacao: Situacao | undefined, onSemPermissao: () => void) {
+  const lista = useInfiniteQuery({
+    queryKey: chavesRestaurantes.lista(busca, situacao),
+    queryFn: ({ pageParam }) => listarRestaurantes(busca, situacao, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (ultima) => ((ultima.page ?? 0) + 1 < (ultima.totalPages ?? 0) ? (ultima.page ?? 0) + 1 : undefined),
+    retry: false,
+  })
+
+  useEffect(() => {
+    if (semPermissao(lista.error)) {
+      onSemPermissao()
+    }
+  }, [lista.error, onSemPermissao])
+
+  return lista
+}
+
+export function useRestauranteDaLista(id: string | undefined) {
+  const queryClient = useQueryClient()
+  const [restaurante] = useState(() =>
+    queryClient
+      .getQueryCache()
+      .findAll({ queryKey: chavesRestaurantes.listas })
+      .toSorted((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
+      .flatMap((consulta) => (consulta.state.data as InfiniteData<PaginaDeRestaurantes> | undefined)?.pages ?? [])
+      .flatMap((pagina) => pagina.items ?? [])
+      .find((encontrado) => encontrado.id === id),
+  )
+  return restaurante
+}
+
+export function useCozinhas() {
+  return useQuery({ queryKey: chavesRestaurantes.cozinhas, queryFn: listarCozinhas, retry: false, staleTime: 60 * 60_000 })
+}
+
+export function useSalvarRestaurante(onSemPermissao: () => void) {
+  const queryClient = useQueryClient()
+  const enviando = useRef(false)
+
+  function trocarNasListas(salvo: Restaurante) {
+    queryClient.setQueriesData<InfiniteData<PaginaDeRestaurantes>>({ queryKey: chavesRestaurantes.listas }, (atual) =>
+      atual && {
+        ...atual,
+        pages: atual.pages.map((pagina) => ({
+          ...pagina,
+          items: pagina.items?.map((item) => (item.id === salvo.id ? salvo : item)),
+        })),
+      },
+    )
+  }
+
+  const escrita = useMutation({
+    mutationFn: (escrita: Escrita) =>
+      escrita.id === undefined ? criarRestaurante(escrita.dados) : editarRestaurante(escrita.id, escrita.dados),
+    onSuccess: (salvo) => {
+      trocarNasListas(salvo)
+      return queryClient.invalidateQueries({ queryKey: chavesRestaurantes.listas })
+    },
+    onError: (erro) => {
+      if (semPermissao(erro)) {
+        onSemPermissao()
+      }
+      if (erro instanceof ApiError && erro.status === 404) {
+        void queryClient.invalidateQueries({ queryKey: chavesRestaurantes.listas })
+      }
+    },
+    onSettled: () => {
+      enviando.current = false
+    },
+  })
+
+  const mutate: typeof escrita.mutate = (dados, opcoes) => {
+    if (enviando.current) {
+      return
+    }
+    enviando.current = true
+    escrita.mutate(dados, opcoes)
+  }
+
+  return { ...escrita, mutate }
+}

@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publicar visita
+         * @description Pratos com o mesmo nome (sem diferenciar maiúsculas e acentos) somam ao que já existe no cardápio. Limite: 10 visitas por hora por usuário.
+         */
+        post: operations["createVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -30,6 +50,130 @@ export interface paths {
          * @description Altera só os campos enviados. Campo ausente ou null fica como está; cityId 0 remove a cidade. Limite: 10 escritas de perfil por minuto por usuário.
          */
         patch: operations["update"];
+        trace?: never;
+    };
+    "/api/admin/restaurants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar restaurantes
+         * @description Inclui os ocultos, em ordem alfabética. Limite: 120 buscas por minuto por usuário.
+         */
+        get: operations["searchAdminRestaurants"];
+        put?: never;
+        /**
+         * Cadastrar restaurante
+         * @description Limite: 30 escritas de restaurante por minuto por usuário.
+         */
+        post: operations["createRestaurant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/restaurants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Editar, ocultar ou reativar restaurante
+         * @description Altera só os campos enviados. Limite: 30 escritas de restaurante por minuto por usuário.
+         */
+        patch: operations["updateRestaurant"];
+        trace?: never;
+    };
+    "/api/restaurants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buscar restaurantes
+         * @description Busca por parte do nome ou do bairro, sem diferenciar maiúsculas e acentos. Nomes que começam com o texto vêm primeiro. De 2 a 120 caracteres. Limite: 120 buscas por minuto.
+         */
+        get: operations["searchRestaurants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/restaurants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Página do restaurante
+         * @description Limite: 120 leituras por minuto.
+         */
+        get: operations["getRestaurant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/restaurants/{id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Quem já foi
+         * @description Visitas do restaurante, da mais recente para a mais antiga. Limite: 120 leituras por minuto.
+         */
+        get: operations["listRestaurantVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/restaurants/{id}/dishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cardápio do restaurante
+         * @description Da maior nota para a menor, com os pratos sem nota no fim. Com q, quem começa com o texto vem primeiro. Limite: 120 leituras por minuto.
+         */
+        get: operations["listRestaurantDishes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/profiles/{username}": {
@@ -72,6 +216,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Feed com as visitas de todos
+         * @description Da mais recente para a mais antiga, sem as de restaurantes ocultos. Limite: 120 leituras por minuto.
+         */
+        get: operations["listFeed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dishes/{id}/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Avaliações de um prato
+         * @description Só as avaliações com nota, da mais recente para a mais antiga. Limite: 120 leituras por minuto.
+         */
+        get: operations["listDishRatings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cuisines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar tipos de comida
+         * @description Em ordem alfabética.
+         */
+        get: operations["listCuisines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cities": {
         parameters: {
             query?: never;
@@ -96,6 +300,137 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Visita a publicar */
+        CreateVisitRequest: {
+            /**
+             * Format: uuid
+             * @description Restaurante visitado
+             */
+            restaurantId: string;
+            /**
+             * Format: int32
+             * @description Nota geral em estrelas
+             * @example 4
+             */
+            stars: number;
+            /** @description Comentário; em branco vira "Visita registrada." */
+            comment?: string;
+            /** @description Pratos avaliados */
+            dishes?: components["schemas"]["VisitDishRequest"][];
+        };
+        /** @description Prato avaliado na visita */
+        VisitDishRequest: {
+            /**
+             * @description Nome do prato; espaços e caracteres invisíveis são limpos, e o limite de 80 vale depois da limpeza
+             * @example Temaki de salmão
+             */
+            name: string;
+            /**
+             * Format: int32
+             * @description Nota em décimos, de 0 a 100 (95 = 9,5); opcional
+             * @example 95
+             */
+            score?: number;
+        };
+        ProblemDetail: {
+            /** Format: uri */
+            type?: string;
+            title?: string;
+            /** Format: int32 */
+            status?: number;
+            detail?: string;
+            /** Format: uri */
+            instance?: string;
+            properties?: {
+                [key: string]: unknown;
+            };
+        };
+        /** @description Quem publicou a visita */
+        VisitAuthorResponse: {
+            /**
+             * @description @usuário
+             * @example ana.silva
+             */
+            username?: string;
+            /**
+             * @description Nome exibido
+             * @example Ana Silva
+             */
+            displayName?: string;
+            /**
+             * Format: int32
+             * @description Cor do avatar, de 0 a 7
+             * @example 3
+             */
+            avatarColor?: number;
+        };
+        /** @description Prato avaliado */
+        VisitDishResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do prato
+             */
+            id?: string;
+            /**
+             * @description Nome do prato no cardápio
+             * @example Temaki de salmão
+             */
+            name?: string;
+            /**
+             * Format: int32
+             * @description Nota em décimos; nula sem nota
+             * @example 95
+             */
+            score?: number;
+        };
+        /** @description Visita publicada */
+        VisitResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador da visita
+             */
+            id?: string;
+            /** @description Autor */
+            author?: components["schemas"]["VisitAuthorResponse"];
+            /** @description Restaurante */
+            restaurant?: components["schemas"]["VisitRestaurantResponse"];
+            /**
+             * Format: int32
+             * @description Nota geral em estrelas
+             * @example 4
+             */
+            stars?: number;
+            /**
+             * @description Comentário
+             * @example Visita registrada.
+             */
+            comment?: string;
+            /** @description Pratos, na ordem enviada */
+            dishes?: components["schemas"]["VisitDishResponse"][];
+            /**
+             * Format: date-time
+             * @description Data da publicação
+             */
+            createdAt?: string;
+        };
+        /** @description Restaurante da visita */
+        VisitRestaurantResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador
+             */
+            id?: string;
+            /**
+             * @description Nome
+             * @example Sushi do Lago
+             */
+            name?: string;
+            /**
+             * @description Bairro
+             * @example Plano Diretor Sul
+             */
+            neighborhood?: string;
+        };
         /** @description Dados do cadastro do perfil */
         CreateProfileRequest: {
             /**
@@ -121,19 +456,6 @@ export interface components {
              */
             avatarColor?: number;
         };
-        ProblemDetail: {
-            /** Format: uri */
-            type?: string;
-            title?: string;
-            /** Format: int32 */
-            status?: number;
-            detail?: string;
-            /** Format: uri */
-            instance?: string;
-            properties?: {
-                [key: string]: unknown;
-            };
-        };
         /** @description Município brasileiro pela tabela do IBGE */
         CityResponse: {
             /**
@@ -152,6 +474,413 @@ export interface components {
              * @example TO
              */
             state?: string;
+        };
+        /** @description Perfil de quem está logado */
+        MyProfileResponse: {
+            /**
+             * @description @usuário
+             * @example ana.silva
+             */
+            username?: string;
+            /**
+             * @description Nome exibido
+             * @example Ana Silva
+             */
+            displayName?: string;
+            /** @description Cidade; ausente quando não informada */
+            city?: components["schemas"]["CityResponse"];
+            /**
+             * Format: int32
+             * @description Cor do avatar, de 0 a 7
+             * @example 3
+             */
+            avatarColor?: number;
+            /**
+             * Format: int64
+             * @description Quantidade de seguidores
+             * @example 12
+             */
+            followersCount?: number;
+            /**
+             * Format: int64
+             * @description Quantidade de perfis que segue
+             * @example 8
+             */
+            followingCount?: number;
+            /**
+             * @description true se a pessoa é da equipe
+             * @example false
+             */
+            admin?: boolean;
+        };
+        /** @description Dados de um restaurante novo */
+        CreateRestaurantRequest: {
+            /**
+             * @description Nome
+             * @example Sushi do Lago
+             */
+            name: string;
+            /**
+             * @description Endereço
+             * @example Quadra 104 Sul, Rua SE 1, 10
+             */
+            address: string;
+            /**
+             * @description Bairro
+             * @example Plano Diretor Sul
+             */
+            neighborhood: string;
+            /**
+             * Format: int32
+             * @description Código IBGE da cidade, vindo de GET /api/cities
+             * @example 1721000
+             */
+            cityId: number;
+            /**
+             * Format: int32
+             * @description Tipo de comida, vindo de GET /api/cuisines
+             * @example 1
+             */
+            cuisineId: number;
+            /**
+             * Format: double
+             * @description Latitude
+             * @example -10.184
+             */
+            lat: number;
+            /**
+             * Format: double
+             * @description Longitude
+             * @example -48.333
+             */
+            lng: number;
+        };
+        /** @description Tipo de comida */
+        CuisineResponse: {
+            /**
+             * Format: int32
+             * @description Identificador do tipo
+             * @example 1
+             */
+            id?: number;
+            /**
+             * @description Identificador em texto
+             * @example japonesa
+             */
+            slug?: string;
+            /**
+             * @description Nome do tipo
+             * @example Japonesa
+             */
+            name?: string;
+        };
+        /** @description Restaurante como a equipe o vê */
+        RestaurantResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do restaurante
+             */
+            id?: string;
+            /**
+             * @description Nome
+             * @example Sushi do Lago
+             */
+            name?: string;
+            /**
+             * @description Endereço
+             * @example Quadra 104 Sul, Rua SE 1, 10
+             */
+            address?: string;
+            /**
+             * @description Bairro
+             * @example Plano Diretor Sul
+             */
+            neighborhood?: string;
+            /** @description Cidade */
+            city?: components["schemas"]["CityResponse"];
+            /** @description Tipo de comida */
+            cuisine?: components["schemas"]["CuisineResponse"];
+            /**
+             * Format: double
+             * @description Latitude
+             * @example -10.184
+             */
+            lat?: number;
+            /**
+             * Format: double
+             * @description Longitude
+             * @example -48.333
+             */
+            lng?: number;
+            /**
+             * @description Situação; hidden não aparece para o público
+             * @example active
+             * @enum {string}
+             */
+            status?: "active" | "hidden";
+            /**
+             * Format: date-time
+             * @description Data do cadastro
+             */
+            createdAt?: string;
+            /**
+             * Format: date-time
+             * @description Data da última alteração
+             */
+            updatedAt?: string;
+        };
+        /** @description Campos do perfil a alterar; os ausentes ficam como estão */
+        UpdateProfileRequest: {
+            /**
+             * @description Novo nome exibido
+             * @example Ana Maria Silva
+             */
+            displayName?: string;
+            /**
+             * Format: int32
+             * @description Código IBGE da nova cidade; 0 remove a cidade
+             * @example 1721000
+             */
+            cityId?: number;
+            /**
+             * Format: int32
+             * @description Nova cor do avatar, de 0 a 7
+             * @example 5
+             */
+            avatarColor?: number;
+        };
+        /** @description Campos do restaurante a alterar; os ausentes ficam como estão */
+        UpdateRestaurantRequest: {
+            /** @description Novo nome */
+            name?: string;
+            /** @description Novo endereço */
+            address?: string;
+            /** @description Novo bairro */
+            neighborhood?: string;
+            /**
+             * Format: int32
+             * @description Código IBGE da nova cidade
+             * @example 1721000
+             */
+            cityId?: number;
+            /**
+             * Format: int32
+             * @description Novo tipo de comida
+             * @example 1
+             */
+            cuisineId?: number;
+            /**
+             * Format: double
+             * @description Nova latitude
+             */
+            lat?: number;
+            /**
+             * Format: double
+             * @description Nova longitude
+             */
+            lng?: number;
+            /**
+             * @description hidden oculta, active reativa
+             * @example hidden
+             * @enum {string}
+             */
+            status?: "active" | "hidden";
+        };
+        /** @description Página de resultados numerada */
+        PageResponseRestaurantSummaryResponse: {
+            /** @description Itens da página */
+            items?: components["schemas"]["RestaurantSummaryResponse"][];
+            /**
+             * Format: int32
+             * @description Número da página, a partir de 0
+             * @example 0
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Tamanho da página
+             * @example 20
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total de itens em todas as páginas
+             * @example 2
+             */
+            totalItems?: number;
+            /**
+             * Format: int32
+             * @description Total de páginas
+             * @example 1
+             */
+            totalPages?: number;
+        };
+        /** @description Restaurante na busca */
+        RestaurantSummaryResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do restaurante
+             */
+            id?: string;
+            /**
+             * @description Nome
+             * @example Sushi do Lago
+             */
+            name?: string;
+            /**
+             * @description Bairro
+             * @example Plano Diretor Sul
+             */
+            neighborhood?: string;
+            /** @description Cidade */
+            city?: components["schemas"]["CityResponse"];
+            /** @description Tipo de comida */
+            cuisine?: components["schemas"]["CuisineResponse"];
+            /**
+             * Format: int32
+             * @description Média em décimos, de 0 a 100 (95 = 9,5); nula sem avaliações
+             * @example 95
+             */
+            rating?: number;
+            /**
+             * Format: int64
+             * @description Número de avaliações de pratos com nota
+             * @example 12
+             */
+            ratingCount?: number;
+        };
+        /** @description Página do restaurante */
+        RestaurantDetailResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do restaurante
+             */
+            id?: string;
+            /**
+             * @description Nome
+             * @example Sushi do Lago
+             */
+            name?: string;
+            /**
+             * @description Endereço
+             * @example Quadra 104 Sul, Rua SE 1, 10
+             */
+            address?: string;
+            /**
+             * @description Bairro
+             * @example Plano Diretor Sul
+             */
+            neighborhood?: string;
+            /** @description Cidade */
+            city?: components["schemas"]["CityResponse"];
+            /** @description Tipo de comida */
+            cuisine?: components["schemas"]["CuisineResponse"];
+            /**
+             * Format: double
+             * @description Latitude
+             * @example -10.184
+             */
+            lat?: number;
+            /**
+             * Format: double
+             * @description Longitude
+             * @example -48.333
+             */
+            lng?: number;
+            /**
+             * Format: int32
+             * @description Média em décimos, de 0 a 100 (95 = 9,5); nula sem avaliações
+             * @example 95
+             */
+            rating?: number;
+            /**
+             * Format: int64
+             * @description Número de avaliações de pratos com nota
+             * @example 12
+             */
+            ratingCount?: number;
+        };
+        /** @description Página de resultados por cursor */
+        CursorPageVisitResponse: {
+            /** @description Itens da página */
+            items?: components["schemas"]["VisitResponse"][];
+            /** @description Cursor da próxima página; nulo no fim */
+            nextCursor?: string;
+        };
+        /** @description Quem avaliou o prato primeiro */
+        DishAuthorResponse: {
+            /**
+             * @description @usuário
+             * @example ana.silva
+             */
+            username?: string;
+            /**
+             * @description Nome exibido
+             * @example Ana Silva
+             */
+            displayName?: string;
+            /**
+             * Format: int32
+             * @description Cor do avatar, de 0 a 7
+             * @example 3
+             */
+            avatarColor?: number;
+        };
+        /** @description Prato do cardápio */
+        DishResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do prato
+             */
+            id?: string;
+            /**
+             * @description Nome
+             * @example Temaki de salmão
+             */
+            name?: string;
+            /**
+             * Format: int32
+             * @description Média em décimos (95 = 9,5); nula sem nota
+             * @example 95
+             */
+            rating?: number;
+            /**
+             * Format: int64
+             * @description Quantidade de notas
+             * @example 12
+             */
+            ratingCount?: number;
+            /** @description Quem avaliou primeiro; nulo se a conta não existe mais */
+            addedBy?: components["schemas"]["DishAuthorResponse"];
+        };
+        /** @description Página de resultados numerada */
+        PageResponseDishResponse: {
+            /** @description Itens da página */
+            items?: components["schemas"]["DishResponse"][];
+            /**
+             * Format: int32
+             * @description Número da página, a partir de 0
+             * @example 0
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Tamanho da página
+             * @example 20
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total de itens em todas as páginas
+             * @example 2
+             */
+            totalItems?: number;
+            /**
+             * Format: int32
+             * @description Total de páginas
+             * @example 1
+             */
+            totalPages?: number;
         };
         /** @description Perfil público */
         ProfileResponse: {
@@ -186,26 +915,6 @@ export interface components {
              */
             followingCount?: number;
         };
-        /** @description Campos do perfil a alterar; os ausentes ficam como estão */
-        UpdateProfileRequest: {
-            /**
-             * @description Novo nome exibido
-             * @example Ana Maria Silva
-             */
-            displayName?: string;
-            /**
-             * Format: int32
-             * @description Código IBGE da nova cidade; 0 remove a cidade
-             * @example 1721000
-             */
-            cityId?: number;
-            /**
-             * Format: int32
-             * @description Nova cor do avatar, de 0 a 7
-             * @example 5
-             */
-            avatarColor?: number;
-        };
         /** @description Resultado da verificação de @usuário */
         UsernameAvailabilityResponse: {
             /**
@@ -214,10 +923,199 @@ export interface components {
              */
             available?: boolean;
         };
+        /** @description Página de resultados por cursor */
+        CursorPageFeedItemResponse: {
+            /** @description Itens da página */
+            items?: components["schemas"]["FeedItemResponse"][];
+            /** @description Cursor da próxima página; nulo no fim */
+            nextCursor?: string;
+        };
+        /** @description Quem publicou a visita */
+        FeedAuthorResponse: {
+            /**
+             * @description @usuário
+             * @example ana.silva
+             */
+            username?: string;
+            /**
+             * @description Nome exibido
+             * @example Ana Silva
+             */
+            displayName?: string;
+            /**
+             * Format: int32
+             * @description Cor do avatar, de 0 a 7
+             * @example 3
+             */
+            avatarColor?: number;
+        };
+        /** @description Prato avaliado */
+        FeedDishResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do prato
+             */
+            id?: string;
+            /**
+             * @description Nome do prato no cardápio
+             * @example Temaki de salmão
+             */
+            name?: string;
+            /**
+             * Format: int32
+             * @description Nota em décimos; nula sem nota
+             * @example 95
+             */
+            score?: number;
+        };
+        /** @description Visita no feed */
+        FeedItemResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador da visita
+             */
+            id?: string;
+            /** @description Autor */
+            author?: components["schemas"]["FeedAuthorResponse"];
+            /** @description Restaurante */
+            restaurant?: components["schemas"]["FeedRestaurantResponse"];
+            /**
+             * Format: int32
+             * @description Nota geral em estrelas
+             * @example 4
+             */
+            stars?: number;
+            /**
+             * @description Comentário
+             * @example Visita registrada.
+             */
+            comment?: string;
+            /** @description Pratos, na ordem enviada */
+            dishes?: components["schemas"]["FeedDishResponse"][];
+            /**
+             * Format: date-time
+             * @description Data da publicação
+             */
+            createdAt?: string;
+        };
+        /** @description Restaurante da visita */
+        FeedRestaurantResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador
+             */
+            id?: string;
+            /**
+             * @description Nome
+             * @example Sushi do Lago
+             */
+            name?: string;
+            /**
+             * @description Bairro
+             * @example Plano Diretor Sul
+             */
+            neighborhood?: string;
+        };
+        /** @description Página de resultados por cursor */
+        CursorPageDishRatingResponse: {
+            /** @description Itens da página */
+            items?: components["schemas"]["DishRatingResponse"][];
+            /** @description Cursor da próxima página; nulo no fim */
+            nextCursor?: string;
+        };
+        /** @description Avaliação de um prato */
+        DishRatingResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador da avaliação
+             */
+            id?: string;
+            /**
+             * Format: uuid
+             * @description Visita em que a nota foi dada
+             */
+            visitId?: string;
+            /** @description Autor */
+            author?: components["schemas"]["VisitAuthorResponse"];
+            /**
+             * Format: int32
+             * @description Nota em décimos (95 = 9,5)
+             * @example 95
+             */
+            score?: number;
+            /**
+             * @description Comentário da visita
+             * @example Visita registrada.
+             */
+            comment?: string;
+            /**
+             * Format: date-time
+             * @description Data da avaliação
+             */
+            createdAt?: string;
+        };
+        /** @description Página de resultados numerada */
+        PageResponseCuisineResponse: {
+            /** @description Itens da página */
+            items?: components["schemas"]["CuisineResponse"][];
+            /**
+             * Format: int32
+             * @description Número da página, a partir de 0
+             * @example 0
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Tamanho da página
+             * @example 20
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total de itens em todas as páginas
+             * @example 2
+             */
+            totalItems?: number;
+            /**
+             * Format: int32
+             * @description Total de páginas
+             * @example 1
+             */
+            totalPages?: number;
+        };
         /** @description Página de resultados numerada */
         PageResponseCityResponse: {
             /** @description Itens da página */
             items?: components["schemas"]["CityResponse"][];
+            /**
+             * Format: int32
+             * @description Número da página, a partir de 0
+             * @example 0
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Tamanho da página
+             * @example 20
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total de itens em todas as páginas
+             * @example 2
+             */
+            totalItems?: number;
+            /**
+             * Format: int32
+             * @description Total de páginas
+             * @example 1
+             */
+            totalPages?: number;
+        };
+        /** @description Página de resultados numerada */
+        PageResponseRestaurantResponse: {
+            /** @description Itens da página */
+            items?: components["schemas"]["RestaurantResponse"][];
             /**
              * Format: int32
              * @description Número da página, a partir de 0
@@ -252,6 +1150,75 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    createVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVisitRequest"];
+            };
+        };
+        responses: {
+            /** @description Visita publicada */
+            201: {
+                headers: {
+                    /** @description Endereço da visita */
+                    Location?: unknown;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VisitResponse"];
+                };
+            };
+            /** @description Campos inválidos, com o motivo em errors; acima de 20 pratos ou com JSON inválido, só detail */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Corpo acima de 16 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem perfil, restaurante inexistente ou oculto, ou prato repetido */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de visitas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     getMine: {
         parameters: {
             query?: never;
@@ -267,7 +1234,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProfileResponse"];
+                    "*/*": components["schemas"]["MyProfileResponse"];
                 };
             };
             /** @description Sem token ou token inválido */
@@ -318,7 +1285,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProfileResponse"];
+                    "*/*": components["schemas"]["MyProfileResponse"];
                 };
             };
             /** @description Campos inválidos, com o motivo em errors */
@@ -385,7 +1352,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ProfileResponse"];
+                    "*/*": components["schemas"]["MyProfileResponse"];
                 };
             };
             /** @description Campos inválidos, com o motivo em errors */
@@ -423,6 +1390,500 @@ export interface operations {
                 };
             };
             /** @description Limite de escritas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    searchAdminRestaurants: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Parte do nome ou do bairro
+                 * @example sushi
+                 */
+                q?: string;
+                /** @description Filtra pela situação */
+                status?: "active" | "hidden";
+                /**
+                 * @description Número da página, a partir de 0
+                 * @example 0
+                 */
+                page?: number;
+                /**
+                 * @description Itens por página, até 50
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de restaurantes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseRestaurantResponse"];
+                };
+            };
+            /** @description Parâmetro inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de buscas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    createRestaurant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRestaurantRequest"];
+            };
+        };
+        responses: {
+            /** @description Restaurante cadastrado */
+            201: {
+                headers: {
+                    /** @description Endereço do recurso criado */
+                    Location?: unknown;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestaurantResponse"];
+                };
+            };
+            /** @description Campos inválidos, com o motivo em errors */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Restaurante repetido */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Cidade ou tipo de comida inexistente */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de escritas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    updateRestaurant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do restaurante */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRestaurantRequest"];
+            };
+        };
+        responses: {
+            /** @description Restaurante alterado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestaurantResponse"];
+                };
+            };
+            /** @description Campos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Restaurante não encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Restaurante repetido */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Cidade ou tipo de comida inexistente */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de escritas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    searchRestaurants: {
+        parameters: {
+            query: {
+                /**
+                 * @description Parte do nome ou do bairro
+                 * @example sushi
+                 */
+                q: string;
+                /**
+                 * @description Número da página, a partir de 0
+                 * @example 0
+                 */
+                page?: number;
+                /**
+                 * @description Itens por página, até 50
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de restaurantes ativos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseRestaurantSummaryResponse"];
+                };
+            };
+            /** @description Texto curto ou longo demais, ou página inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Limite de buscas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getRestaurant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do restaurante */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Restaurante encontrado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RestaurantDetailResponse"];
+                };
+            };
+            /** @description Identificador inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Restaurante não encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de leituras atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listRestaurantVisits: {
+        parameters: {
+            query?: {
+                /** @description nextCursor da página anterior; vazio para o começo */
+                cursor?: string;
+                /**
+                 * @description Itens por página, até 50
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador do restaurante */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Visitas do restaurante */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPageVisitResponse"];
+                };
+            };
+            /** @description Cursor, tamanho ou identificador inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Restaurante não encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de leituras atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listRestaurantDishes: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Parte do nome do prato
+                 * @example temaki
+                 */
+                q?: string;
+                /**
+                 * @description Número da página, a partir de 0
+                 * @example 0
+                 */
+                page?: number;
+                /**
+                 * @description Itens por página, até 50
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador do restaurante */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de pratos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDishResponse"];
+                };
+            };
+            /** @description Texto sem letras, longo demais, ou página inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Restaurante não encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de leituras atingido */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -509,6 +1970,171 @@ export interface operations {
                 };
             };
             /** @description Formato de @usuário inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listFeed: {
+        parameters: {
+            query?: {
+                /** @description nextCursor da página anterior; vazio para o começo */
+                cursor?: string;
+                /**
+                 * @description Itens por página, até 50
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Visitas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPageFeedItemResponse"];
+                };
+            };
+            /** @description Cursor ou tamanho inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Limite de leituras atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listDishRatings: {
+        parameters: {
+            query?: {
+                /** @description nextCursor da página anterior; vazio para o começo */
+                cursor?: string;
+                /**
+                 * @description Itens por página, até 50
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador do prato */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Avaliações do prato */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CursorPageDishRatingResponse"];
+                };
+            };
+            /** @description Cursor, tamanho ou identificador inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Prato não encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de leituras atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listCuisines: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Número da página, a partir de 0
+                 * @example 0
+                 */
+                page?: number;
+                /**
+                 * @description Itens por página, até 50
+                 * @example 20
+                 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de tipos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseCuisineResponse"];
+                };
+            };
+            /** @description Página inválida */
             400: {
                 headers: {
                     [name: string]: unknown;

@@ -1,16 +1,17 @@
-import { CircleAlert, LoaderCircle } from 'lucide-react'
+import { CircleAlert, LoaderCircle, MapPin } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { CampoTexto } from '@/components/ui/campo-texto'
+import { Combobox } from '@/components/ui/combobox'
+import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
+import { normalizarTexto } from '@/lib/texto'
 import { Card } from '@/components/ui/card'
 import type { MudancasPerfil, Perfil } from './api'
-import { CampoTexto } from './CampoTexto'
-import { CidadeCombobox } from './CidadeCombobox'
 import { CorAvatarPicker } from './CorAvatarPicker'
 import { errosDoPerfil, type CampoDoPerfil, type ErrosDoPerfil } from './errosDoPerfil'
 import { useEditarPerfil } from './hooks'
-import { useCampoCidade, type CampoCidade } from './useCampoCidade'
-import { erroCidadePendente, erroDoNome, nomeMaximo, normalizarTexto } from './validacao'
+import { erroCidadePendente, erroDoNome, nomeMaximo } from './validacao'
 
 const removerCidade = 0
 
@@ -20,13 +21,13 @@ type EditarPerfilFormProps = {
   onSalvo: () => void
 }
 
-function mudancasDo(perfil: Perfil, nome: string, cidade: CampoCidade, cor: number): MudancasPerfil {
+function mudancasDo(perfil: Perfil, nome: string, cidadeId: number | undefined, cor: number): MudancasPerfil {
   const mudancas: MudancasPerfil = {}
   if (nome.trim() !== perfil.displayName) {
     mudancas.displayName = nome.trim()
   }
-  if ((cidade.cidade?.id ?? null) !== (perfil.city?.id ?? null)) {
-    mudancas.cityId = cidade.cidade?.id ?? removerCidade
+  if ((cidadeId ?? null) !== (perfil.city?.id ?? null)) {
+    mudancas.cityId = cidadeId ?? removerCidade
   }
   if (cor !== (perfil.avatarColor ?? 0)) {
     mudancas.avatarColor = cor
@@ -37,7 +38,7 @@ function mudancasDo(perfil: Perfil, nome: string, cidade: CampoCidade, cor: numb
 export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFormProps) {
   const [nome, setNome] = useState(perfil.displayName ?? '')
   const [cor, setCor] = useState(perfil.avatarColor ?? 0)
-  const cidade = useCampoCidade(perfil.city ?? null)
+  const cidade = useCampoCidade(perfil.city ?? null, () => limparErroDoServidor('cidade'))
   const [tentouEnviar, setTentouEnviar] = useState(false)
   const [errosServidor, setErrosServidor] = useState<ErrosDoPerfil>({ campos: {} })
   const tituloRef = useRef<HTMLHeadingElement>(null)
@@ -73,7 +74,7 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
       cidadeRef.current?.focus()
       return
     }
-    const mudancas = mudancasDo(perfil, nome, cidade, cor)
+    const mudancas = mudancasDo(perfil, nome, cidade.cidade?.id, cor)
     if (Object.keys(mudancas).length === 0) {
       onCancelar()
       return
@@ -104,22 +105,19 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
             }}
             erro={erroDe('displayName')}
           />
-          <CidadeCombobox
+          <Combobox
             inputRef={cidadeRef}
-            campo={{
-              ...cidade,
-              escolher: (nova) => {
-                cidade.escolher(nova)
-                limparErroDoServidor('cidade')
-              },
-              digitar: (texto) => {
-                cidade.digitar(texto)
-                limparErroDoServidor('cidade')
-              },
-            }}
+            rotulo="Cidade"
+            rotuloDaLista="Cidades encontradas"
+            rotuloLimpar="Limpar cidade"
+            icone={MapPin}
+            maxLength={maximoDeLetras}
+            placeholder="Digite 2 letras ou mais"
+            {...cidade.combobox}
             descricao="Opcional. Apague o texto para tirar a cidade do perfil."
             erro={erroDe('cidade')}
           />
+
           <CorAvatarPicker valor={cor} onChange={setCor} nome={nome} erro={errosServidor.campos.avatarColor} />
 
           {errosServidor.geral && (

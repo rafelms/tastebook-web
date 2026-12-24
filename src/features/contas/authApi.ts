@@ -37,6 +37,9 @@ function exigirArmazenamento() {
 
 export async function entrarComGoogle() {
   exigirArmazenamento()
+  if (!navigator.onLine) {
+    throw new TypeError('sem conexão')
+  }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: `${window.location.origin}/entrar` },
