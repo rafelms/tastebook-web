@@ -191,3 +191,98 @@ test('the skip link does not jump back to the position of the first screen', asy
   await page.waitForTimeout(500)
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
 })
+
+for (const altura of [812, 500]) {
+  test(`sending the profile with Enter shows the error and keeps the field focused at ${altura}px`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: altura })
+    await entrarNoPerfil(page)
+    await page.route(`${apiUrl}/api/me`, (route) =>
+      route.request().method() === 'PATCH' ? responder(route, 503, { status: 503 }) : responder(route, 200, perfilDaAna),
+    )
+    await page.getByRole('button', { name: 'Editar perfil' }).click()
+    const nome = page.getByLabel('Nome')
+    await nome.fill('Ana Souza')
+
+    await nome.press('Enter')
+
+    await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+    await expect(nome).toBeFocused()
+  })
+
+  test(`creating the profile with Enter shows the error and keeps the field focused at ${altura}px`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: altura })
+    await simularLogin(page)
+    await page.route(`${apiUrl}/api/me`, (route) =>
+      route.request().method() === 'POST' ? responder(route, 503, { status: 503 }) : responder(route, 404, { status: 404 }),
+    )
+    await page.route(`${apiUrl}/api/profiles/username-availability**`, (route) => responder(route, 200, { available: true }))
+    await page.goto('/cadastro')
+    await entrar(page)
+    await page.getByLabel('@usuário').fill('ana.silva')
+    const nome = page.getByLabel('Nome')
+    await nome.fill('Ana Silva')
+    await expect(page.getByText('está livre')).toBeVisible()
+
+    await nome.press('Enter')
+
+    await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+    await expect(nome).toBeFocused()
+  })
+}
+
+async function percorrer(page: Page, passos: number) {
+  const cortados: string[] = []
+  for (const tecla of ['Tab', 'Shift+Tab']) {
+    for (let passo = 0; passo < passos; passo++) {
+      await page.keyboard.press(tecla)
+      const cortado = await focoCoberto(page)
+      if (cortado) {
+        cortados.push(cortado)
+      }
+    }
+  }
+  return cortados
+}
+
+for (const [largura, altura] of [
+  [1024, 600],
+  [1024, 768],
+  [1440, 600],
+  [1440, 900],
+]) {
+  test(`the focus ring is never cut by the window edge at ${largura}x${altura}`, async ({ page }) => {
+    await page.setViewportSize({ width: largura ?? 0, height: altura ?? 0 })
+    await entrarNoPerfil(page)
+    await page.getByRole('button', { name: 'Editar perfil' }).click()
+    await expect(page.getByLabel('Nome')).toBeVisible()
+    const noPerfil = await percorrer(page, 20)
+    await page.getByRole('link', { name: 'Restaurantes' }).click()
+    await expect(page.getByRole('article')).toHaveCount(20)
+
+    expect([...noPerfil, ...(await percorrer(page, 60))]).toEqual([])
+  })
+}
+
+for (const altura of [812, 500]) {
+  test(`a city error in the sign-up shows the label and the message at ${altura}px`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: altura })
+    await simularLogin(page)
+    await page.route(`${apiUrl}/api/me`, (route) => responder(route, 404, { status: 404 }))
+    await page.route(`${apiUrl}/api/profiles/username-availability**`, (route) => responder(route, 200, { available: true }))
+    await page.route(/brasilapi|ibge|\/api\/cities/, (route) => responder(route, 200, []))
+    await page.goto('/cadastro')
+    await entrar(page)
+    await page.getByLabel('@usuário').fill('ana.silva')
+    await page.getByLabel('Nome').fill('Ana Silva')
+    const cidade = page.getByRole('combobox', { name: 'Cidade' })
+    await cidade.fill('pal')
+    await page.getByLabel('Nome').focus()
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+
+    await page.getByRole('button', { name: /Criar perfil|Começar|Salvar|Continuar/ }).click()
+
+    await expect(cidade).toBeFocused()
+    await expect(page.locator('[data-slot="field-error"]')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('label').filter({ hasText: /^Cidade$/ })).toBeInViewport({ ratio: 1 })
+  })
+}

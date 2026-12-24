@@ -3,9 +3,12 @@ import { useEffect, useState } from 'react'
 import { ApiError } from '@/lib/apiError'
 import { useMutationUnica } from '@/lib/useMutationUnica'
 import {
+  buscarRestaurante,
+  buscarRestaurantes,
   criarRestaurante,
   editarRestaurante,
   listarCozinhas,
+  listarPratos,
   listarRestaurantes,
   type MudancasRestaurante,
   type NovoRestaurante,
@@ -94,5 +97,35 @@ export function useSalvarRestaurante(onSemPermissao: () => void) {
         void queryClient.invalidateQueries({ queryKey: chavesRestaurantes.listas })
       }
     },
+  })
+}
+
+function proximaPagina(ultima: { page?: number; totalPages?: number }) {
+  const seguinte = (ultima.page ?? 0) + 1
+  return seguinte < (ultima.totalPages ?? 0) ? seguinte : undefined
+}
+
+export function useBuscaDeRestaurantes(termo: string, habilitada: boolean) {
+  return useInfiniteQuery({
+    queryKey: ['restaurantes', 'busca', termo],
+    queryFn: ({ pageParam }) => buscarRestaurantes(termo, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: proximaPagina,
+    enabled: habilitada,
+    retry: false,
+  })
+}
+
+export function useRestaurante(id: string) {
+  return useQuery({ queryKey: ['restaurantes', 'detalhe', id], queryFn: () => buscarRestaurante(id), retry: false })
+}
+
+export function usePratos(id: string) {
+  return useInfiniteQuery({
+    queryKey: ['restaurantes', 'pratos', id],
+    queryFn: ({ pageParam }) => listarPratos(id, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: proximaPagina,
+    retry: false,
   })
 }

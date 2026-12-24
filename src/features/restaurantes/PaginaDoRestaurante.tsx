@@ -1,0 +1,131 @@
+import { ChevronLeft, MapPin, Plus, UtensilsCrossed } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
+import { Esqueletos } from '@/components/ui/esqueletos'
+import { Stars } from '@/components/ui/stars'
+import { ApiError } from '@/lib/apiError'
+import { nomeDaCidade } from '@/lib/cidades'
+import { formatDecimos } from '@/lib/format'
+import type { EstadoNovaVisita } from '@/lib/novaVisita'
+import type { DetalheDoRestaurante } from './api'
+import { Cardapio } from './Cardapio'
+import { useRestaurante } from './hooks'
+import { contar } from './notas'
+
+function Voltar() {
+  const navigate = useNavigate()
+
+  function voltar() {
+    const historico = window.history.state as { idx?: number } | null
+    if (historico?.idx) {
+      void navigate(-1)
+    } else {
+      void navigate('/buscar')
+    }
+  }
+
+  return (
+    <Button variant="ghost" size="sm" onClick={voltar} className="-ml-2 self-start pr-4 pl-2 text-base">
+      <ChevronLeft aria-hidden="true" />
+      Voltar
+    </Button>
+  )
+}
+
+function RestauranteNaoEncontrado() {
+  return (
+    <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
+      <UtensilsCrossed aria-hidden="true" className="size-14 text-brand" />
+      <h1 className="text-3xl font-bold tracking-tight">Restaurante não encontrado</h1>
+      <p className="text-muted-foreground">Ele pode ter saído do cardápio.</p>
+      <Button asChild variant="outline">
+        <Link to="/buscar">Buscar restaurante</Link>
+      </Button>
+    </div>
+  )
+}
+
+function NotaDoRestaurante({ restaurante }: { restaurante: DetalheDoRestaurante }) {
+  const nota = restaurante.rating
+
+  return (
+    <Card asChild>
+      <section aria-label="Nota do restaurante" className="flex items-center gap-5 p-5">
+        {nota == null ? (
+          <p className="text-muted-foreground">Sem avaliações ainda.</p>
+        ) : (
+          <>
+            <p className="text-6xl leading-none font-extrabold tracking-tight">{formatDecimos(nota)}</p>
+            <div className="flex flex-col gap-1.5">
+              <Stars nota={Math.round(nota / 20)} semNumero />
+              <p className="text-sm text-muted-foreground">
+                Média de {contar(restaurante.ratingCount ?? 0, 'avaliação de prato', 'avaliações de pratos')}
+              </p>
+            </div>
+          </>
+        )}
+      </section>
+    </Card>
+  )
+}
+
+export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactNode }) {
+  const consulta = useRestaurante(id)
+  const { data: restaurante, error } = consulta
+
+  if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
+    return <RestauranteNaoEncontrado />
+  }
+  if (!restaurante) {
+    return (
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+        <Voltar />
+        {consulta.isError ? (
+          <>
+            <h1 className="text-3xl font-bold tracking-tight">Restaurante</h1>
+            <ErroDoBloco erro={error} onTentarDeNovo={() => void consulta.refetch()} />
+          </>
+        ) : (
+          <>
+            <h1 className="sr-only">Restaurante</h1>
+            <Esqueletos rotulo="Carregando restaurante…" className="h-32" />
+          </>
+        )}
+      </div>
+    )
+  }
+
+  const resumo = { id, nome: restaurante.name ?? '' }
+  const estado: EstadoNovaVisita = { restaurante: resumo }
+  const endereco = [restaurante.address, restaurante.city && nomeDaCidade(restaurante.city)]
+
+  return (
+    <div className="mx-auto grid w-full max-w-xl grid-cols-1 gap-6 xl:max-w-5xl xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr] xl:gap-x-10">
+      <div className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-start-1">
+        <Voltar />
+        <header className="flex flex-col gap-1.5">
+          <h1 className="text-3xl leading-tight font-bold tracking-tight break-words">{restaurante.name}</h1>
+          <p>{[restaurante.cuisine?.name, restaurante.neighborhood].filter(Boolean).join(' · ')}</p>
+          <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
+            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span className="break-words">{endereco.filter(Boolean).join(', ')}</span>
+          </p>
+        </header>
+        <NotaDoRestaurante restaurante={restaurante} />
+      </div>
+      <Button asChild size="lg" className="xl:col-start-2 xl:row-start-1 xl:mt-17 xl:self-start">
+        <Link to="/nova-visita" state={estado}>
+          <Plus aria-hidden="true" />
+          Registrar visita
+        </Link>
+      </Button>
+      <div className="min-w-0 xl:col-start-1 xl:row-start-2">
+        <Cardapio restaurante={resumo} />
+      </div>
+      <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mt-39">{aoLado}</div>
+    </div>
+  )
+}

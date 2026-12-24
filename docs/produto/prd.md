@@ -44,7 +44,7 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 | Computador largo (1280 px ou mais) | Terceira coluna à direita com destaques (Top 5 da semana; depois "Seu Quero ir" e "Quem seguir") |
 
 - Toda tela tem URL própria, e o botão voltar do navegador funciona.
-- Abrir uma tela começa no topo; o botão voltar devolve à posição anterior, com as páginas já carregadas das listas enquanto elas seguem na memória (depois de recarregar ou de alguns minutos fora, a posição pode não voltar). Filtrar ou buscar na mesma tela não rola.
+- Abrir uma tela começa no topo; o botão voltar devolve à posição anterior, com as páginas já carregadas das listas enquanto elas seguem na memória (depois de recarregar ou de alguns minutos fora, a posição pode não voltar). Filtrar ou buscar na mesma tela não volta ao topo.
 - A página do restaurante abre por cima e volta para a aba de origem.
 - Link "Pular para o conteúdo" como primeiro item focável.
 - Rotas protegidas: sem sessão, a pessoa vai para `/entrar` e volta para a página que pediu depois de entrar; com sessão e sem perfil (`GET /api/me` devolve 404), vai para `/cadastro`. `/entrar` leva para o início quem já entrou. No login com o Google, a página pedida fica guardada na aba (`sessionStorage`) enquanto a pessoa está no Google, e o retorno é para `/entrar`, que leva até ela. Se o Google voltar com erro, ou com `?code=` sem abrir a sessão, `/entrar` mostra um aviso e a página pedida vale para a nova tentativa. Sem `sessionStorage`, a volta do Google leva ao início. Sem `localStorage`, o login com o Google não funciona: a tela avisa antes de sair e sugere o e-mail, e a sessão por e-mail dura até recarregar.
@@ -60,8 +60,8 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 | `/nova-visita` | Registrar visita: restaurante pela busca (ou já escolhido, quando aberta pela página dele), estrelas começando em 4, até 20 pratos com nota e sugestão dos que o restaurante já tem, comentário; sem fotos até a etapa D | B | "Em breve" |
 | `/mapa` | Meu mapa | E | "Em breve" |
 | `/ranking` | Ranking | E | "Em breve" |
-| `/buscar` | Busca de restaurante por nome ou bairro, a partir de 2 letras | B | A fazer |
-| `/r/:id` | Página do restaurante: nome, cozinha, bairro, endereço, nota, estrelas, total de avaliações, cardápio da galera (tocar no prato abre as avaliações) e "Quem já foi" | B | A fazer |
+| `/buscar` | Busca de restaurante por nome ou bairro, a partir de 2 letras. Aberta pelo campo do início, o foco vai para o campo; o termo fica no endereço; "Mostrar mais" traz a página seguinte | B | Pronta |
+| `/r/:id` | Página do restaurante: nome, cozinha, bairro, endereço, nota, estrelas, total de avaliações, cardápio da galera e "Quem já foi". O primeiro prato abre sozinho, um fica aberto por vez e tocar no aberto fecha; o prato aberto fica no endereço, para o voltar do navegador reabri-lo. "Registrar visita", "Avaliar este prato" e "Adicionar um prato ao cardápio" levam a `/nova-visita` com o restaurante (e o prato) já escolhidos. "Voltar" leva à tela anterior, ou à busca em um link direto | B | Pronta, sem mapa, fotos, curtir e "Quero ir" |
 | `/equipe/restaurantes` | Cadastro de restaurantes, só para quem tem `admin` em `GET /api/me`; os outros veem a página não encontrada. Entrada pelo item "Restaurantes" no Perfil. Lista com busca e filtro Todos, Ativos e Ocultos; criar e editar no mesmo formulário (a edição abre pela lista; recarga ou link direto volta para ela); ocultar e reativar ficam na lista: ocultar pede confirmação, reativar é direto | B | Pronto, aguardando teste com a API publicada |
 | `*` | Página não encontrada | Pronto | Pronto |
 

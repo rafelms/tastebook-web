@@ -123,6 +123,12 @@
     }
   }
 
+  @media (width >= 64rem) {
+    html {
+      scroll-padding-block: 0.5rem;
+    }
+  }
+
   html:has([data-aviso-fixo]) {
     scroll-padding-top: calc(max(0.5rem, env(safe-area-inset-top)) + 7rem);
   }

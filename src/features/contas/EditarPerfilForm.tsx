@@ -46,8 +46,9 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
   const nomeRef = useRef<HTMLInputElement>(null)
   const cidadeRef = useRef<HTMLInputElement>(null)
   const botaoRef = useRef<HTMLButtonElement>(null)
+  const avisoRef = useRef<HTMLDivElement>(null)
   const editar = useEditarPerfil()
-  useManterVisivel(botaoRef, Boolean(errosServidor.geral), errosServidor)
+  useManterVisivel(botaoRef, Boolean(errosServidor.geral), errosServidor, avisoRef)
 
   useEffect(() => {
     tituloRef.current?.focus()
@@ -135,7 +136,7 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
           <CorAvatarPicker valor={cor} onChange={setCor} nome={nome} erro={errosServidor.campos.avatarColor} />
 
           {errosServidor.geral && (
-            <Alert role="alert" variant="destructive">
+            <Alert ref={avisoRef} className="scroll-my-2" role="alert" variant="destructive">
               <CircleAlert aria-hidden="true" />
               <p>{errosServidor.geral}</p>
             </Alert>

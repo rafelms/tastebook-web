@@ -3,10 +3,11 @@ import { cn } from '@/lib/utils'
 
 type StarsProps = {
   nota: number
+  semNumero?: boolean
   className?: string
 }
 
-export function Stars({ nota, className }: StarsProps) {
+export function Stars({ nota, semNumero = false, className }: StarsProps) {
   return (
     <span className={cn('inline-flex items-center gap-1', className)}>
       <span className="sr-only">{`Nota ${nota} de 5`}</span>
@@ -18,9 +19,11 @@ export function Stars({ nota, className }: StarsProps) {
           />
         ))}
       </span>
-      <span aria-hidden="true" className="text-sm font-semibold">
-        {nota}
-      </span>
+      {!semNumero && (
+        <span aria-hidden="true" className="text-sm font-semibold">
+          {nota}
+        </span>
+      )}
     </span>
   )
 }

@@ -4,10 +4,31 @@ export function focoContinuaEm(elemento: HTMLElement | null) {
   return document.activeElement === elemento || document.activeElement === document.body
 }
 
-export function useManterVisivel(ref: RefObject<HTMLElement | null>, ativo: boolean, ocorrencia: unknown) {
+export function useManterVisivel(
+  ref: RefObject<HTMLElement | null>,
+  ativo: boolean,
+  ocorrencia: unknown,
+  avisoRef?: RefObject<HTMLElement | null>,
+) {
   useEffect(() => {
-    if (ativo && focoContinuaEm(ref.current)) {
-      ref.current?.scrollIntoView?.({ block: 'nearest' })
+    if (!ativo) {
+      return
     }
-  }, [ref, ativo, ocorrencia])
+    if (focoContinuaEm(ref.current)) {
+      ref.current?.scrollIntoView?.({ block: 'nearest' })
+    } else if (avisoRef?.current?.closest('form')?.contains(document.activeElement)) {
+      avisoRef.current.scrollIntoView?.({ block: 'nearest' })
+    }
+  }, [ref, ativo, ocorrencia, avisoRef])
+}
+
+export function focarSeContinuaDentro(area: HTMLElement | null, destino: HTMLElement | null) {
+  if (area?.contains(document.activeElement) || document.activeElement === document.body) {
+    destino?.focus()
+  }
+}
+
+export function focarCampo(campo: HTMLElement | null) {
+  campo?.focus()
+  campo?.closest('[data-slot="field"]')?.scrollIntoView?.({ block: 'center' })
 }

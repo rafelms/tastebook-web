@@ -30,3 +30,23 @@ export async function listarCozinhas() {
   const pagina = dadosOuErro(await api.GET('/api/cuisines'))
   return pagina.items ?? []
 }
+
+export type ResumoDoRestaurante = components['schemas']['RestaurantSummaryResponse']
+export type DetalheDoRestaurante = components['schemas']['RestaurantDetailResponse']
+export type Prato = components['schemas']['DishResponse']
+
+export async function buscarRestaurantes(q: string, page: number) {
+  return dadosOuErro(await api.GET('/api/restaurants', { params: { query: { q, page, size: 20 } } }))
+}
+
+export async function buscarRestaurante(id: string) {
+  return dadosOuErro(await api.GET('/api/restaurants/{id}', { params: { path: { id } } }))
+}
+
+export async function listarPratos(id: string, page: number) {
+  return dadosOuErro(await api.GET('/api/restaurants/{id}/dishes', { params: { path: { id }, query: { page, size: 20 } } }))
+}
+
+export async function listarAvaliacoes(id: string, cursor: string | undefined) {
+  return dadosOuErro(await api.GET('/api/dishes/{id}/ratings', { params: { path: { id }, query: { cursor, size: 20 } } }))
+}

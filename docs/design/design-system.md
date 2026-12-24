@@ -79,13 +79,17 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `MostrarMais` | `ui/mostrar-mais.tsx` | Carrega a próxima página, com estado de carregando e erro no fim da lista; ao chegar a última, leva o foco ao primeiro item novo se a pessoa ainda estava no botão |
 | `Alert` | `ui/alert.tsx` | Aviso em cartão: `default`, `destructive` (erro) e `success`; o papel (`alert` ou `status`) é dado por quem usa |
 | `Skeleton` | `ui/skeleton.tsx` | Bloco pulsante em `secondary` para o estado de carregando |
-| `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela |
+| `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela; `semNumero` esconde o número quando a nota já aparece ao lado |
+| `CartaoDeVisita` | `ui/cartao-de-visita.tsx` | Uma visita: pessoa, tempo relativo (`lib/tempo.ts`), estrelas, comentário e pratos com nota |
+| `LinkDePessoa` | `ui/link-de-pessoa.tsx` | Nome que leva a `/u/:username`; sem conta, vira "Conta apagada" sem link |
+| `ErroDoBloco` | `ui/erro-do-bloco.tsx` | Erro de um trecho da tela, com "Tentar de novo" |
+| `Esqueletos` | `ui/esqueletos.tsx` | Três `Skeleton` com o texto anunciado para leitor de tela |
 | `BrandMark`, `Logo` | `brand/` | Marcador mordido (máscara com `useId`) e logo com o nome |
 | `GoogleLogo` | `brand/` | "G" do Google no botão "Continuar com Google". Única exceção à regra de não usar hexadecimal em componente: as cores são as da marca Google, que não podem mudar |
 | `AppShell`, `BottomNav`, `SideNav` | `layout/` | Casca com navegação do celular e do computador |
 | `SeletorDeTema` | `layout/SeletorDeTema.tsx` | Seção "Aparência": `fieldset` com três radios em pílulas de 48 px, ícone Lucide e `Check` na escolhida (não depende só da cor) |
 
-Abaixo de 1024 px o `html` reserva, com `scroll-padding-bottom` (`index.css`), a altura da barra inferior, a área segura e o anel de foco, para o campo focado nunca ficar escondido. Um aviso fixo no topo leva `data-aviso-fixo`, que reserva espaço em cima em qualquer largura.
+Abaixo de 1024 px o `html` reserva, com `scroll-padding-bottom` (`index.css`), a altura da barra inferior, a área segura e o anel de foco, para o campo focado nunca ficar escondido. A partir de 1024 px a reserva é de 8 px em cima e embaixo, para o anel de foco não ser cortado pela borda da janela. Um aviso fixo no topo leva `data-aviso-fixo`, que reserva espaço em cima em qualquer largura.
 
 Para um componente novo, primeiro veja se o [catálogo do shadcn/ui](https://ui.shadcn.com/docs/components) tem um equivalente e adapte o código dele aos tokens daqui (o `npx shadcn add` pode ser usado; o `components.json` já aponta para as pastas certas). Componentes com comportamento complexo (diálogo, folha inferior, menu, abas) usam as primitivas do Radix para herdar teclado e ARIA.
 
