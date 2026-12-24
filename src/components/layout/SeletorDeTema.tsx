@@ -1,6 +1,7 @@
 import { Check, Monitor, Moon, Sun } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { escolherTema, temaAtual, type Tema } from '@/lib/tema'
 
 const opcoes = [
@@ -8,6 +9,19 @@ const opcoes = [
   { valor: 'escuro', rotulo: 'Escuro', icone: Moon },
   { valor: 'sistema', rotulo: 'Seguir o sistema', icone: Monitor },
 ] satisfies { valor: Tema; rotulo: string; icone: typeof Sun }[]
+
+export function EsqueletoDoSeletorDeTema() {
+  return (
+    <Card aria-hidden="true" className="p-6">
+      <Skeleton className="mb-3 h-7 w-32" />
+      <div className="flex flex-col gap-2">
+        {opcoes.map(({ valor }) => (
+          <Skeleton key={valor} className="h-12 rounded-full" />
+        ))}
+      </div>
+    </Card>
+  )
+}
 
 export function SeletorDeTema() {
   const nomeDoGrupo = useId()

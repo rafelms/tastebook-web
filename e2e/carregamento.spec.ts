@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { apiUrl, responder, sessaoFalsa, simularMeuPerfil, visitaDoFeed } from './simulacao.ts'
+import { apiUrl, perfilDaAna, responder, sessaoFalsa, simularMeuPerfil, supabaseUrl, visitaDoFeed } from './simulacao.ts'
 
 const aviso = 'Estamos acordando a cozinha. Pode levar um minutinho.'
 const restaurante = {
@@ -19,7 +19,7 @@ function segurador() {
   return { espera, soltar: () => soltar() }
 }
 
-async function preparar(page: Page, { comSessao = true } = {}) {
+async function preparar(page: Page, { comSessao = true, meuPerfil = perfilDaAna as unknown } = {}) {
   const app = segurador()
   const perfil = segurador()
   const dados = segurador()
@@ -31,7 +31,7 @@ async function preparar(page: Page, { comSessao = true } = {}) {
     await app.espera
     await route.continue()
   })
-  await simularMeuPerfil(page)
+  await simularMeuPerfil(page, meuPerfil)
   await page.route(`${apiUrl}/api/**`, async (route) => {
     const url = new URL(route.request().url())
     if (route.request().method() !== 'OPTIONS') {
@@ -99,8 +99,8 @@ const rotas = [
     rota: '/perfil',
     esqueleto: 'Carregando perfil…',
     pronto: (page: Page) => page.getByRole('button', { name: 'Editar perfil' }),
-    antes: (page: Page) => [page.getByRole('main').locator('[data-slot="card"]').first(), page.getByText('Aparência', { exact: true })],
-    depois: (page: Page) => [page.getByRole('region', { name: 'Ana Silva' }), page.getByText('Aparência', { exact: true })],
+    antes: (page: Page) => [page.getByRole('main').locator('[data-slot="card"]').nth(0), page.getByRole('main').locator('[data-slot="card"]').nth(1)],
+    depois: (page: Page) => [page.getByRole('region', { name: 'Ana Silva' }), page.getByRole('main').locator('[data-slot="card"]').nth(1)],
   },
   {
     rota: '/u/bia',
@@ -302,3 +302,87 @@ test('"Início" with several pages and the screen scrolled goes to the top and a
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   expect(estado.pedidos.filter((busca) => !busca.includes('cursor'))).toHaveLength(1)
 })
+
+for (const [quem, meuPerfil] of [
+  ['an admin', { ...perfilDaAna, admin: true }],
+  ['a person without city', { ...perfilDaAna, city: undefined }],
+  ['a person with city', perfilDaAna],
+] as const) {
+  test(`nothing that can be touched on /perfil changes place for ${quem}`, async ({ page }, info) => {
+    const rede = await preparar(page, { meuPerfil })
+    rede.app.soltar()
+    rede.dados.soltar()
+    await page.goto('/perfil')
+    await expect(page.getByText('Carregando perfil…')).toBeAttached()
+    await page.evaluate(() => {
+      const janela = window as unknown as { lugares: Record<string, number[]> }
+      janela.lugares = {}
+      const anotar = () => {
+        for (const controle of Array.from(document.querySelectorAll<HTMLElement>('main a, main button, main label'))) {
+          const nome = controle.textContent!.trim()
+          const y = Math.round(controle.getBoundingClientRect().top + window.scrollY)
+          const vistos = (janela.lugares[nome] ??= [])
+          if (!vistos.includes(y)) {
+            vistos.push(y)
+          }
+        }
+        requestAnimationFrame(anotar)
+      }
+      anotar()
+    })
+    await page.waitForTimeout(100)
+
+    rede.perfil.soltar()
+    await expect(page.getByRole('button', { name: 'Editar perfil' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'Escuro' })).toBeAttached()
+    await page.waitForTimeout(100)
+
+    const lugares = await page.evaluate(() => (window as unknown as { lugares: Record<string, number[]> }).lugares)
+    console.log(`MEDIDA ${info.project.name} /perfil ${quem} ${JSON.stringify(lugares)}`)
+    expect(Object.keys(lugares)).toContain('Escuro')
+    expect(Object.entries(lugares).filter(([, vistos]) => vistos.length > 1)).toEqual([])
+  })
+}
+
+test('the region of the long wait warning is there before it, taking no space and no touch', async ({ page }) => {
+  const rede = await preparar(page)
+  rede.app.soltar()
+  await page.goto('/')
+  await expect(page.getByRole('main')).toBeVisible()
+  const regiao = page.locator('[data-slot="espera-longa"]')
+
+  await expect(regiao).not.toHaveCSS('display', 'none')
+  await expect(regiao).toHaveCSS('visibility', 'visible')
+  await expect(regiao).toHaveCSS('height', '0px')
+  await expect(regiao).toHaveCSS('pointer-events', 'none')
+})
+
+for (const rota of ['/', '/entrar', '/cadastro']) {
+  test(`the long wait warning on ${rota} is centred on the content`, async ({ page }) => {
+    await page.clock.install()
+    if (rota === '/entrar') {
+      const vencida = { ...sessaoFalsa(), expires_at: Math.floor(Date.now() / 1000) - 60 }
+      await page.addInitScript((sessao) => localStorage.setItem('sb-127-auth-token', sessao), JSON.stringify(vencida))
+      await page.route(`${supabaseUrl}/auth/v1/token**`, () => new Promise(() => {}))
+    }
+    const rede = await preparar(page, { comSessao: rota !== '/entrar' })
+    rede.app.soltar()
+    await page.goto(rota)
+    await expect(page.getByRole('main')).toBeVisible()
+    await page.clock.runFor(5500)
+    const texto = page.getByText(aviso)
+    await expect(texto).toBeVisible()
+
+    const centro = await texto.evaluate((elemento) => {
+      const caixa = elemento.getBoundingClientRect()
+      return caixa.left + caixa.width / 2
+    })
+    const doConteudo = await page.getByRole('main').evaluate((elemento) => {
+      const caixa = elemento.getBoundingClientRect()
+      const { paddingLeft, paddingRight } = getComputedStyle(elemento)
+      return (caixa.left + parseFloat(paddingLeft) + caixa.right - parseFloat(paddingRight)) / 2
+    })
+
+    expect(Math.abs(centro - doConteudo)).toBeLessThanOrEqual(1)
+  })
+}

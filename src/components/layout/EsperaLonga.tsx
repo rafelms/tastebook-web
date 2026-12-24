@@ -49,7 +49,7 @@ export function EsperaLonga({ children }: { children: ReactNode }) {
         data-slot="espera-longa"
         aria-live="polite"
         aria-atomic="true"
-        className="pointer-events-none fixed inset-x-4 top-[max(0.5rem,env(safe-area-inset-top))] z-30 mx-auto max-w-md empty:hidden lg:top-1 lg:left-68"
+        className="pointer-events-none fixed inset-x-4 top-[max(0.5rem,env(safe-area-inset-top))] z-30 mx-auto max-w-md lg:top-1 lg:[body:has([data-slot=menu-lateral])_&]:left-68"
       >
         {esperando && demorou === rodada && (
           <p className="rounded-2xl border border-border bg-popover px-4 py-3 text-center text-sm font-medium text-popover-foreground shadow-lg shadow-ink/10 lg:py-2">

@@ -312,3 +312,44 @@ describe('a second failure is written again in the alert', () => {
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBe(botao)
   })
 })
+
+describe('focus after "Tentar de novo"', () => {
+  it.each([
+    ['the profile arrives', ok({ username: 'bia', displayName: 'Bia Lopes' }), 'Bia Lopes'],
+    ['the profile does not exist', naoEncontrado, 'Perfil não encontrado'],
+  ])('stays in the menu the person went to when %s', async (_nome, resposta, titulo) => {
+    aoChamar('GET', '/api/profiles/{username}', falha)
+    renderRota('/u/bia')
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' }, { timeout: 3000 })
+    const soltar = segurar('/api/profiles/{username}')
+    await userEvent.click(botao)
+    const inicio = screen.getAllByRole('link', { name: 'Início' })[0]!
+    act(() => inicio.focus())
+
+    await soltar(resposta)
+
+    expect(await screen.findByRole('heading', { level: 1, name: titulo })).toBeInTheDocument()
+    expect(inicio).toHaveFocus()
+  })
+})
+
+describe('the wait that starts on /entrar', () => {
+  it('keeps counting when it goes on to the home', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: false })
+    let entrar: () => void = () => {}
+    supabase.auth.getSession.mockImplementationOnce(
+      () => new Promise((resolver) => (entrar = () => resolver({ data: { session: sessaoFalsa }, error: null }))),
+    )
+    segurar('/api/me')
+    const { router } = renderRota('/entrar')
+    await passar(3000)
+
+    await act(async () => entrar())
+    await passar(1900)
+    expect(router.state.location.pathname).toBe('/')
+    expect(screen.queryByText(aviso)).not.toBeInTheDocument()
+    await passar(200)
+
+    expect(screen.getByText(aviso)).toBeInTheDocument()
+  })
+})

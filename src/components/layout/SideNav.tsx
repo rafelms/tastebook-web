@@ -8,7 +8,7 @@ export function SideNav() {
   const principal = navItems.filter((item) => !item.destaque)
   const acao = navItems.find((item) => item.destaque)
   return (
-    <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-8 border-r border-border px-5 py-8 lg:flex">
+    <aside data-slot="menu-lateral" className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-8 border-r border-border px-5 py-8 lg:flex">
       <Link to="/" aria-label="Tastebook, início" className="rounded-full px-3">
         <Logo />
       </Link>

@@ -4,7 +4,7 @@ import { Link, Navigate } from 'react-router'
 import { BotaoTentarDeNovo } from '@/components/ui/botao-tentar-de-novo'
 import { Button } from '@/components/ui/button'
 import { ApiError, mensagemDoErro } from '@/lib/apiError'
-import { focarConteudo } from '@/lib/foco'
+import { focarConteudo, focoContinuaEm } from '@/lib/foco'
 import { useErroDoBloco } from '@/lib/useErroDoBloco'
 import { useMeuPerfil, usePerfil } from './hooks'
 import { PerfilCabecalho } from './PerfilCabecalho'
@@ -38,10 +38,10 @@ export function PerfilPublico({ username }: { username: string }) {
   useEffect(() => {
     if (tentouDeNovoRef.current && (perfil.data || naoExiste)) {
       tentouDeNovoRef.current = false
-      if (tituloRef.current) {
-        tituloRef.current.focus()
-      } else {
+      if (!tituloRef.current) {
         focarConteudo()
+      } else if (focoContinuaEm(null)) {
+        tituloRef.current.focus()
       }
     }
   }, [perfil.data, naoExiste])

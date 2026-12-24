@@ -34,6 +34,9 @@ export function focarCampo(campo: HTMLElement | null) {
 }
 
 export function focarConteudo() {
+  if (!focoContinuaEm(null)) {
+    return
+  }
   const conteudo = document.getElementById('conteudo')
   conteudo?.setAttribute('tabindex', '-1')
   conteudo?.focus({ preventScroll: true })
