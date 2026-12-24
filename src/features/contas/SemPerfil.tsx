@@ -18,7 +18,7 @@ export function SemPerfil() {
   if (meuPerfil.isPending) {
     return <LoadingScreen />
   }
-  if (meuPerfil.isError) {
+  if (meuPerfil.isLoadingError) {
     return <ErroAoCarregarPerfil erro={meuPerfil.error} tentarDeNovo={() => void meuPerfil.refetch()} />
   }
   if (meuPerfil.data) {

@@ -18,7 +18,12 @@ function mensagemDoRetorno(erro: string | null, semSessao: boolean) {
   return 'Não foi possível entrar com o Google. Tente de novo.'
 }
 
-export function EntrarComGoogle() {
+type EntrarComGoogleProps = {
+  mostrarErro: boolean
+  onTentar: () => void
+}
+
+export function EntrarComGoogle({ mostrarErro, onTentar }: EntrarComGoogleProps) {
   const location = useLocation()
   const [parametros] = useSearchParams()
   const erroDoRetorno = mensagemDoRetorno(parametros.get('error'), parametros.has('code'))
@@ -44,11 +49,20 @@ export function EntrarComGoogle() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Button type="button" variant="outline" size="lg" disabled={carregando} onClick={() => envio.mutate()}>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        disabled={carregando}
+        onClick={() => {
+          onTentar()
+          envio.mutate()
+        }}
+      >
         {carregando ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <GoogleLogo className="size-5" />}
         {carregando ? 'Abrindo o Google…' : 'Continuar com Google'}
       </Button>
-      {erro && (
+      {mostrarErro && erro && (
         <Alert role="alert" variant="destructive">
           <CircleAlert aria-hidden="true" />
           <p>{erro}</p>

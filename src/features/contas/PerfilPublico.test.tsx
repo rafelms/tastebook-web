@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, limparApi, type Chamada } from '@/test/apiMock'
 import { perfilDaAna, perfilDoBruno } from '@/test/perfis'
@@ -41,5 +41,19 @@ describe('PerfilPublico', () => {
 
     expect(await screen.findByRole('button', { name: 'Editar perfil' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/perfil')
+  })
+
+  it.each([
+    [404, 'Perfil não encontrado'],
+    [503, 'Bruno Costa'],
+  ])('after a %s on refresh shows "%s"', async (status, titulo) => {
+    const { queryClient } = renderRota('/u/bruno')
+    await screen.findByRole('heading', { level: 1, name: 'Bruno Costa' })
+    aoChamar('GET', '/api/profiles/{username}', { status, body: { title: 'Erro', status } })
+
+    await act(() => queryClient.refetchQueries({ queryKey: ['contas', 'perfil', 'bruno'] }))
+
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(titulo))
+    expect(queryClient.getQueryState(['contas', 'perfil', 'bruno'])?.status).toBe('error')
   })
 })

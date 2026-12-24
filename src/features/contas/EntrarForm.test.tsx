@@ -1,7 +1,7 @@
 import { AuthApiError } from '@supabase/supabase-js'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { limparApi } from '@/test/apiMock'
 import { renderRota } from '@/test/renderRota'
 import { prepararSessao, supabase } from '@/test/supabaseMock'
@@ -123,5 +123,60 @@ describe('EntrarForm', () => {
     await user.click(alternar)
     expect(alternar).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByLabelText('Senha')).toHaveAttribute('type', 'text')
+  })
+})
+
+describe('only the last attempt', () => {
+  const semRede = () => new TypeError('Failed to fetch')
+
+  beforeEach(() => {
+    limparApi()
+    prepararSessao(null)
+  })
+
+  afterEach(() => vi.restoreAllMocks())
+
+  async function entrarPorEmail() {
+    supabase.auth.signInWithPassword.mockResolvedValueOnce({
+      data: {},
+      error: new AuthApiError('Invalid login credentials', 400, 'invalid_credentials'),
+    })
+    await userEvent.type(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
+    await userEvent.type(screen.getByLabelText('Senha'), 'errada')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    await screen.findByText(/E-mail ou senha incorretos/)
+  }
+
+  async function entrarPeloGoogle() {
+    supabase.auth.signInWithOAuth.mockRejectedValueOnce(semRede())
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar com Google' }))
+    await screen.findByText(/Confira sua conexão/)
+  }
+
+  it('replaces the e-mail error with the Google one', async () => {
+    await abrirEntrar()
+    await entrarPorEmail()
+
+    await entrarPeloGoogle()
+
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+  })
+
+  it('replaces the Google error with the e-mail one', async () => {
+    await abrirEntrar()
+    await entrarPeloGoogle()
+
+    await entrarPorEmail()
+
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+  })
+
+  it('shows the notice of the return from Google until another attempt', async () => {
+    renderRota('/entrar?error=access_denied')
+    expect(await screen.findByRole('alert')).toHaveTextContent('foi cancelado')
+
+    await entrarPorEmail()
+
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
   })
 })

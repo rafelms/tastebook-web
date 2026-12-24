@@ -61,3 +61,12 @@ export function mensagemDoErro(erro: unknown): string {
 export function errosDosCampos(erro: unknown): Record<string, string> {
   return erro instanceof ApiError ? (erro.problem.errors ?? {}) : {}
 }
+
+type Resposta<T> = { data?: T; error?: unknown; response: Response }
+
+export function dadosOuErro<T>({ data, error, response }: Resposta<T>): T {
+  if (!response.ok || data === undefined) {
+    throw new ApiError(response.status, lerProblemDetail(error))
+  }
+  return data
+}

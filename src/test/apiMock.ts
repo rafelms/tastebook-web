@@ -8,7 +8,7 @@ export type Chamada = {
 }
 
 type Resposta = { status: number; body?: unknown }
-type Tratador = Resposta | ((chamada: Chamada) => Resposta)
+type Tratador = Resposta | ((chamada: Chamada) => Resposta | Promise<Resposta>)
 
 const tratadores = new Map<string, Tratador>()
 
@@ -25,9 +25,10 @@ function responder(metodo: Metodo, caminho: string, chamada: Chamada = {}) {
   if (!tratador) {
     throw new Error(`Chamada sem simulação: ${metodo} ${caminho}`)
   }
-  const { status, body } = typeof tratador === 'function' ? tratador(chamada) : tratador
-  const response = { status, ok: status >= 200 && status < 300 } as Response
-  return Promise.resolve(response.ok ? { data: body, response } : { error: body, response })
+  return Promise.resolve(typeof tratador === 'function' ? tratador(chamada) : tratador).then(({ status, body }) => {
+    const response = { status, ok: status >= 200 && status < 300 } as Response
+    return response.ok ? { data: body, response } : { error: body, response }
+  })
 }
 
 export const api = {

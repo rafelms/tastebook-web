@@ -26,7 +26,7 @@
 | `components/ui/` | Componentes base no padrão shadcn (botão, campo, cartão, chip) | Regras de um assunto |
 | `components/brand/`, `components/layout/` | Logo e casca do app com a navegação | Regras de um assunto |
 | `mocks/` | Dados provisórios de uma tela, importados só por `pages/` | Qualquer coisa que fique depois de a API existir |
-| `lib/` | `api.ts`, `supabase.ts`, `env.ts`, utilitários puros | Componentes |
+| `lib/` | `api.ts`, `supabase.ts`, `env.ts`, utilitários e o que mais de um assunto usa, inclusive hooks e chamadas à API (`cidades.ts`) | Componentes e código de um assunto só |
 | `api/schema.d.ts` | Tipos gerados do OpenAPI | Edição à mão |
 
 Os assuntos espelham os módulos da API: `contas`, `social`, `restaurantes`, `visitas`, `feed`, `ranking`, `moderacao`. Um assunto não importa o interior de outro; o que for compartilhado sobe para `components/` ou `lib/`.

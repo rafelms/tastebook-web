@@ -72,6 +72,10 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `Card` | `ui/card.tsx` | `asChild` para virar `article` ou `section` |
 | `Avatar` | `ui/avatar.tsx` | Iniciais em círculo na cor escolhida pela pessoa (`cor` de 0 a 7, tabela abaixo); sem cor, escolhe uma das quatro primeiras pelo nome |
 | `Field`, `FieldLabel`, `FieldDescription`, `FieldError` | `ui/field.tsx` | Rótulo visível, texto de ajuda e erro embaixo do campo, ligados ao campo por `aria-describedby` |
+| `CampoTexto` | `ui/campo-texto.tsx` | `Input` com rótulo, ajuda, status anunciado e erro, já ligados ao campo |
+| `Combobox` | `ui/combobox.tsx` | Campo com lista de sugestões navegável por teclado, sem saber de onde vêm as opções. Usado na busca de cidade (`lib/cidades.ts`) |
+| `Select` | `ui/select.tsx` | `select` nativo com a forma do `Input`; o celular abre o seletor do sistema |
+| `AlertDialog` | `ui/alert-dialog.tsx` | Confirmação sobre a tela (primitiva do Radix): foco preso, Esc cancela. Fundo `ink` a 60% |
 | `Alert` | `ui/alert.tsx` | Aviso em cartão: `default`, `destructive` (erro) e `success`; o papel (`alert` ou `status`) é dado por quem usa |
 | `Skeleton` | `ui/skeleton.tsx` | Bloco pulsante em `secondary` para o estado de carregando |
 | `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela |
@@ -79,6 +83,8 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `GoogleLogo` | `brand/` | "G" do Google no botão "Continuar com Google". Única exceção à regra de não usar hexadecimal em componente: as cores são as da marca Google, que não podem mudar |
 | `AppShell`, `BottomNav`, `SideNav` | `layout/` | Casca com navegação do celular e do computador |
 | `SeletorDeTema` | `layout/SeletorDeTema.tsx` | Seção "Aparência": `fieldset` com três radios em pílulas de 48 px, ícone Lucide e `Check` na escolhida (não depende só da cor) |
+
+Abaixo de 1024 px o `html` reserva, com `scroll-padding-bottom` (`index.css`), a altura da barra inferior, a área segura e o anel de foco, para o campo focado nunca ficar escondido. Um aviso fixo no topo leva `data-aviso-fixo`, que reserva espaço em cima em qualquer largura.
 
 Para um componente novo, primeiro veja se o [catálogo do shadcn/ui](https://ui.shadcn.com/docs/components) tem um equivalente e adapte o código dele aos tokens daqui (o `npx shadcn add` pode ser usado; o `components.json` já aponta para as pastas certas). Componentes com comportamento complexo (diálogo, folha inferior, menu, abas) usam as primitivas do Radix para herdar teclado e ARIA.
 

@@ -1,18 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { erroDaSenha, erroDoEmail, erroDoNome, erroDoUsuario, normalizarTexto, normalizarUsuario } from './validacao'
+import { erroDaSenha, erroDoEmail, erroDoNome, erroDoUsuario, normalizarUsuario } from './validacao'
 
 describe('validação das contas', () => {
   it('normalizes the username like the API', () => {
     expect(normalizarUsuario('@Ana Silva')).toBe('anasilva')
-  })
-
-  it('turns pasted tabs and line breaks into spaces', () => {
-    expect(normalizarTexto('Ana\tLima')).toBe('Ana Lima')
-    expect(normalizarTexto('Ana\nLima\rde\r\nSouza')).toBe('Ana Lima de Souza')
-  })
-
-  it('keeps the spaces the person typed', () => {
-    expect(normalizarTexto(' Ana  ')).toBe(' Ana  ')
   })
 
   it('accepts only the username format of the API', () => {

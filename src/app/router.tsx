@@ -4,14 +4,18 @@ import { SimpleShell } from '@/components/layout/SimpleShell'
 import { PerfilObrigatorio } from '@/features/contas/PerfilObrigatorio'
 import { RotaProtegida } from '@/features/contas/RotaProtegida'
 import { SemPerfil } from '@/features/contas/SemPerfil'
+import { SomenteAdmin } from '@/features/contas/SomenteAdmin'
 import { SomenteVisitante } from '@/features/contas/SomenteVisitante'
 import { CadastroPage } from '@/pages/CadastroPage'
 import { EmBrevePage } from '@/pages/EmBrevePage'
+import { EquipeLayout } from '@/pages/EquipeLayout'
 import { EntrarPage } from '@/pages/EntrarPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PerfilPage } from '@/pages/PerfilPage'
 import { PerfilPublicoPage } from '@/pages/PerfilPublicoPage'
+import { EditarRestaurantePage, NovoRestaurantePage } from '@/pages/RestauranteFormPage'
+import { RestaurantesPage } from '@/pages/RestaurantesPage'
 
 export const routes: RouteObject[] = [
   {
@@ -37,6 +41,24 @@ export const routes: RouteObject[] = [
               { path: '/ranking', element: <EmBrevePage titulo="Ranking" /> },
               { path: '/perfil', element: <PerfilPage /> },
               { path: '/u/:username', element: <PerfilPublicoPage /> },
+            ],
+          },
+          {
+            element: <SomenteAdmin naoAutorizado={<NotFoundPage />} />,
+            children: [
+              {
+                element: <AppShell />,
+                children: [
+                  {
+                    element: <EquipeLayout />,
+                    children: [
+                      { path: '/equipe/restaurantes', element: <RestaurantesPage /> },
+                      { path: '/equipe/restaurantes/novo', element: <NovoRestaurantePage /> },
+                      { path: '/equipe/restaurantes/:id', element: <EditarRestaurantePage /> },
+                    ],
+                  },
+                ],
+              },
             ],
           },
         ],

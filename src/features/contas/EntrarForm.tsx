@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { criarConta, entrar, mensagemDoErroDeLogin } from './authApi'
-import { CampoTexto } from './CampoTexto'
+import { CampoTexto } from '@/components/ui/campo-texto'
 import { EntrarComGoogle } from './EntrarComGoogle'
 import { emailMaximo, erroDaSenha, erroDoEmail, senhaMaxima, senhaMinima } from './validacao'
 
@@ -39,6 +39,7 @@ export function EntrarForm() {
   const [tocados, setTocados] = useState({ email: false, senha: false })
   const [tentouEnviar, setTentouEnviar] = useState(false)
   const [contaCriadaPara, setContaCriadaPara] = useState<string | null>(null)
+  const [ultimaTentativa, setUltimaTentativa] = useState<'email' | 'google' | null>(null)
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const senhaRef = useRef<HTMLInputElement>(null)
@@ -80,6 +81,7 @@ export function EntrarForm() {
       senhaRef.current?.focus()
       return
     }
+    setUltimaTentativa('email')
     envio.mutate({ modo, email: email.trim(), senha })
   }
 
@@ -115,7 +117,7 @@ export function EntrarForm() {
         <p className="text-muted-foreground">{texto.subtitulo}</p>
       </div>
 
-      <EntrarComGoogle />
+      <EntrarComGoogle mostrarErro={ultimaTentativa !== 'email'} onTentar={() => setUltimaTentativa('google')} />
 
       <div className="flex items-center gap-3 text-sm text-muted-foreground" aria-hidden="true">
         <span className="h-px flex-1 bg-border" />
@@ -165,7 +167,7 @@ export function EntrarForm() {
           }
         />
 
-        {envio.isError && (
+        {envio.isError && ultimaTentativa === 'email' && (
           <Alert role="alert" variant="destructive">
             <CircleAlert aria-hidden="true" />
             <p>{mensagemDoErroDeLogin(envio.error)}</p>
