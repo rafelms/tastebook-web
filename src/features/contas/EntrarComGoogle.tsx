@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/button'
 import { entrarComGoogle, mensagemDoErroDeLogin } from './authApi'
 import { destinoSeguro, esquecerDestino, guardarDestino } from './destino'
 
-function mensagemDoRetorno(erro: string | null) {
-  if (!erro) {
+function mensagemDoRetorno(erro: string | null, semSessao: boolean) {
+  if (!erro && !semSessao) {
     return null
   }
   if (erro === 'access_denied') {
@@ -21,7 +21,7 @@ function mensagemDoRetorno(erro: string | null) {
 export function EntrarComGoogle() {
   const location = useLocation()
   const [parametros] = useSearchParams()
-  const erroDoRetorno = mensagemDoRetorno(parametros.get('error'))
+  const erroDoRetorno = mensagemDoRetorno(parametros.get('error'), parametros.has('code'))
   const destinoPedido = destinoSeguro(location.state, '')
   const manterGuardado = !destinoPedido && erroDoRetorno !== null
 
