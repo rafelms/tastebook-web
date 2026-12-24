@@ -22,6 +22,7 @@ Guia para qualquer agente de IA que trabalhe neste repositório, o front web do 
 | Padrões de código do front | [docs/padroes/codigo.md](docs/padroes/codigo.md) |
 | Testes | [docs/padroes/testes.md](docs/padroes/testes.md) |
 | Segurança e segredos | [docs/padroes/seguranca.md](docs/padroes/seguranca.md) |
+| Canvas com todas as telas, em produção e em teste | [desenvolvimento/telas/README.md](desenvolvimento/telas/README.md) |
 | Etapas e relatórios de sessão do front | [desenvolvimento/README.md](desenvolvimento/README.md) |
 
 ## 3. Git e GitHub
@@ -94,6 +95,8 @@ Quando o agente tiver estas skills disponíveis, ele as usa em todo trabalho que
 Sem as skills, siga as regras abaixo e o PRD do front, que já trazem o essencial.
 
 **Dúvida de como montar uma tela:** antes do código, a proposta é montada no Claude Design, no celular e no computador, e só é implementada depois da aprovação do humano. No time de agentes do front, quem monta é o supervisor.
+
+**Canvas das telas:** as propostas e as fotos das telas publicadas ficam num canvas só, separadas em Em produção, Em teste e Desenhos aprovados. O link, as regras e como atualizar estão em [desenvolvimento/telas/README.md](desenvolvimento/telas/README.md).
 
 ### Conferir no navegador antes de aprovar
 

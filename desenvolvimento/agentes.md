@@ -33,6 +33,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 - Pede buscas ao buscador (`BUSCA B-xx`) para localizar algo sem gastar contexto.
 - Pode usar a skill `impeccable` (`/impeccable`) para avaliar as páginas e buscar melhorias. Leva as ponderações ao humano, e as aprovadas viram tarefas `F-xx`.
 - Na dúvida de como montar uma tela, monta a proposta no Claude Design, sempre no celular e no computador, com os tokens do design system e dados fictícios, e espera a aprovação do humano antes de mandar implementar.
+- Mantém o [canvas das telas](telas/README.md): propostas em Em teste e, depois de cada merge que muda uma tela, fotos novas em Em produção. Os outros agentes só consultam.
 - Não implementa código. Leva ao humano toda inconsistência entre documentos ou entre código e documentação, e toda decisão não prevista.
 - Mantém o relatório da sessão em [sessoes/](sessoes/) e este arquivo atualizado. Só ele escreve em `desenvolvimento/`.
 
@@ -93,7 +94,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 5. O QA valida e reporta ao supervisor.
 6. Se reprovado, o supervisor confere com a documentação e devolve as correções ao Agente Frontend; volta ao passo 3. Dúvida que a documentação não resolve vai ao humano.
 7. Com o QA aprovado, o humano autoriza commit, push e PR. O PR entra com a CI verde; merge só com autorização do humano.
-8. Depois do merge, a `main` local é atualizada e o branch local apagado (AGENTS.md seção 3).
+8. Depois do merge, a `main` local é atualizada, o branch local apagado (AGENTS.md seção 3) e, se alguma tela mudou, o [canvas das telas](telas/README.md) atualizado.
 9. O supervisor registra a sessão em `sessoes/AAAA-MM-DD.md`.
 
 ## Comunicação com o backend
