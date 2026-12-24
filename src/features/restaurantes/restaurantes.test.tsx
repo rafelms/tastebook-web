@@ -714,3 +714,37 @@ describe('a slow answer after the person moved elsewhere', () => {
     expect(mais.scrollIntoView).not.toHaveBeenCalled()
   })
 })
+
+describe('loading the last page', () => {
+  const duasPaginas = ({ params }: Chamada) =>
+    params?.query?.page === 0
+      ? pagina([cantina], { totalItems: 2, totalPages: 2 })
+      : pagina([forno], { page: 1, totalItems: 2, totalPages: 2 })
+
+  const item = (nome: string) => screen.getByRole('article', { name: nome }).closest('li')
+
+  it('moves the focus to the first new item', async () => {
+    aoChamar('GET', '/api/admin/restaurants', duasPaginas)
+    await abrirLista()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Mostrar mais' }))
+
+    await waitFor(() => expect(item('Forno de Pedra')).toHaveFocus())
+  })
+
+  it('leaves the focus alone when the person moved elsewhere', async () => {
+    const resposta = respostaSegurada(pagina([forno], { page: 1, totalItems: 2, totalPages: 2 }))
+    aoChamar('GET', '/api/admin/restaurants', (chamada: Chamada) =>
+      chamada.params?.query?.page === 0 ? duasPaginas(chamada) : resposta.tratador(),
+    )
+    await abrirLista()
+    await userEvent.click(await screen.findByRole('button', { name: 'Mostrar mais' }))
+    const busca = screen.getByRole('searchbox')
+    act(() => busca.focus())
+
+    await resposta.liberar()
+    await screen.findByRole('article', { name: 'Forno de Pedra' })
+
+    expect(busca).toHaveFocus()
+  })
+})

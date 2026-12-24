@@ -77,3 +77,21 @@ export async function bloquearArmazenamento(page: Page, nomes: string[]) {
     )
   }, nomes)
 }
+
+export async function focoCoberto(page: Page) {
+  return page.evaluate(() => {
+    const alvo = document.activeElement
+    if (!alvo || alvo === document.body || alvo.closest('nav')) {
+      return null
+    }
+    const anel = 5
+    const caixa = (alvo instanceof HTMLInputElement && alvo.type === 'radio' ? (alvo.labels?.[0] ?? alvo) : alvo).getBoundingClientRect()
+    const barra = Array.from(document.querySelectorAll('nav[aria-label="Principal"] ul'))
+      .map((lista) => lista.getBoundingClientRect())
+      .find((retangulo) => retangulo.height > 0 && retangulo.bottom > innerHeight - 40)
+    const limite = barra?.top ?? innerHeight
+    const teto = Math.max(0, ...Array.from(document.querySelectorAll('[data-aviso-fixo]'), (fixo) => fixo.getBoundingClientRect().bottom))
+    const coberto = caixa.bottom + anel > limite + 0.5 || caixa.top - anel < teto - 0.5
+    return coberto ? `${alvo.getAttribute('aria-label') ?? alvo.getAttribute('name') ?? alvo.textContent}: ${Math.round(caixa.top)}-${Math.round(caixa.bottom)} de ${Math.round(teto)}-${Math.round(limite)}` : null
+  })
+}

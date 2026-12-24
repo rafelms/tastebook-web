@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CampoTexto } from '@/components/ui/campo-texto'
 import { Combobox } from '@/components/ui/combobox'
 import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
+import { useManterVisivel } from '@/lib/foco'
 import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { CorAvatarPicker } from './CorAvatarPicker'
@@ -45,7 +46,9 @@ export function CadastroForm() {
   const usuarioRef = useRef<HTMLInputElement>(null)
   const nomeRef = useRef<HTMLInputElement>(null)
   const cidadeRef = useRef<HTMLInputElement>(null)
+  const botaoRef = useRef<HTMLButtonElement>(null)
   const criar = useCriarPerfil()
+  useManterVisivel(botaoRef, Boolean(errosServidor.geral), errosServidor)
   const { status: statusDoUsuario, ocupado } = useStatusDoUsuario(usuario)
 
   const errosLocais = {
@@ -66,6 +69,9 @@ export function CadastroForm() {
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (criar.isPending) {
+      return
+    }
     setTentouEnviar(true)
     if (errosLocais.username) {
       usuarioRef.current?.focus()
@@ -87,6 +93,10 @@ export function CadastroForm() {
           setErrosServidor(erros)
           if (erros.campos.username) {
             usuarioRef.current?.focus()
+          } else if (erros.campos.displayName) {
+            nomeRef.current?.focus()
+          } else if (erros.campos.cidade) {
+            cidadeRef.current?.focus()
           }
         },
       },
@@ -157,7 +167,7 @@ export function CadastroForm() {
         </Alert>
       )}
 
-      <Button type="submit" size="lg" disabled={criar.isPending}>
+      <Button ref={botaoRef} className="scroll-mb-2" type="submit" size="lg" aria-disabled={criar.isPending || undefined}>
         {criar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
         {criar.isPending ? 'Criando perfil…' : 'Criar perfil'}
       </Button>

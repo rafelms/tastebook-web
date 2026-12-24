@@ -1,6 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { SimpleShell } from '@/components/layout/SimpleShell'
+import { Raiz } from '@/app/Raiz'
 import { PerfilObrigatorio } from '@/features/contas/PerfilObrigatorio'
 import { RotaProtegida } from '@/features/contas/RotaProtegida'
 import { SemPerfil } from '@/features/contas/SemPerfil'
@@ -19,42 +20,47 @@ import { RestaurantesPage } from '@/pages/RestaurantesPage'
 
 export const routes: RouteObject[] = [
   {
-    element: <SomenteVisitante />,
-    children: [{ element: <SimpleShell />, children: [{ path: '/entrar', element: <EntrarPage /> }] }],
-  },
-  {
-    element: <RotaProtegida />,
+    element: <Raiz />,
     children: [
       {
-        element: <SemPerfil />,
-        children: [{ element: <SimpleShell />, children: [{ path: '/cadastro', element: <CadastroPage /> }] }],
+        element: <SomenteVisitante />,
+        children: [{ element: <SimpleShell />, children: [{ path: '/entrar', element: <EntrarPage /> }] }],
       },
       {
-        element: <PerfilObrigatorio />,
+        element: <RotaProtegida />,
         children: [
           {
-            element: <AppShell />,
-            children: [
-              { path: '/', element: <HomePage /> },
-              { path: '/mapa', element: <EmBrevePage titulo="Meu mapa" /> },
-              { path: '/nova-visita', element: <EmBrevePage titulo="Nova visita" /> },
-              { path: '/ranking', element: <EmBrevePage titulo="Ranking" /> },
-              { path: '/perfil', element: <PerfilPage /> },
-              { path: '/u/:username', element: <PerfilPublicoPage /> },
-            ],
+            element: <SemPerfil />,
+            children: [{ element: <SimpleShell />, children: [{ path: '/cadastro', element: <CadastroPage /> }] }],
           },
           {
-            element: <SomenteAdmin naoAutorizado={<NotFoundPage />} />,
+            element: <PerfilObrigatorio />,
             children: [
               {
                 element: <AppShell />,
                 children: [
+                  { path: '/', element: <HomePage /> },
+                  { path: '/mapa', element: <EmBrevePage titulo="Meu mapa" /> },
+                  { path: '/nova-visita', element: <EmBrevePage titulo="Nova visita" /> },
+                  { path: '/ranking', element: <EmBrevePage titulo="Ranking" /> },
+                  { path: '/perfil', element: <PerfilPage /> },
+                  { path: '/u/:username', element: <PerfilPublicoPage /> },
+                ],
+              },
+              {
+                element: <SomenteAdmin naoAutorizado={<NotFoundPage />} />,
+                children: [
                   {
-                    element: <EquipeLayout />,
+                    element: <AppShell />,
                     children: [
-                      { path: '/equipe/restaurantes', element: <RestaurantesPage /> },
-                      { path: '/equipe/restaurantes/novo', element: <NovoRestaurantePage /> },
-                      { path: '/equipe/restaurantes/:id', element: <EditarRestaurantePage /> },
+                      {
+                        element: <EquipeLayout />,
+                        children: [
+                          { path: '/equipe/restaurantes', element: <RestaurantesPage /> },
+                          { path: '/equipe/restaurantes/novo', element: <NovoRestaurantePage /> },
+                          { path: '/equipe/restaurantes/:id', element: <EditarRestaurantePage /> },
+                        ],
+                      },
                     ],
                   },
                 ],
@@ -63,9 +69,9 @@ export const routes: RouteObject[] = [
           },
         ],
       },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: '*', element: <NotFoundPage /> },
 ]
 
 export const router = createBrowserRouter(routes)

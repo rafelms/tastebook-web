@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CampoTexto } from '@/components/ui/campo-texto'
 import { Combobox } from '@/components/ui/combobox'
 import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
+import { useManterVisivel } from '@/lib/foco'
 import { normalizarTexto } from '@/lib/texto'
 import { Card } from '@/components/ui/card'
 import type { MudancasPerfil, Perfil } from './api'
@@ -44,7 +45,9 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const nomeRef = useRef<HTMLInputElement>(null)
   const cidadeRef = useRef<HTMLInputElement>(null)
+  const botaoRef = useRef<HTMLButtonElement>(null)
   const editar = useEditarPerfil()
+  useManterVisivel(botaoRef, Boolean(errosServidor.geral), errosServidor)
 
   useEffect(() => {
     tituloRef.current?.focus()
@@ -65,6 +68,9 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (editar.isPending) {
+      return
+    }
     setTentouEnviar(true)
     if (errosLocais.displayName) {
       nomeRef.current?.focus()
@@ -81,7 +87,15 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
     }
     editar.mutate(mudancas, {
       onSuccess: onSalvo,
-      onError: (erro) => setErrosServidor(errosDoPerfil(erro)),
+      onError: (erro) => {
+        const erros = errosDoPerfil(erro)
+        setErrosServidor(erros)
+        if (erros.campos.displayName) {
+          nomeRef.current?.focus()
+        } else if (erros.campos.cidade) {
+          cidadeRef.current?.focus()
+        }
+      },
     })
   }
 
@@ -131,7 +145,7 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
             <Button type="button" variant="outline" onClick={onCancelar} disabled={editar.isPending}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={editar.isPending}>
+            <Button ref={botaoRef} className="scroll-mb-2" type="submit" aria-disabled={editar.isPending || undefined}>
               {editar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
               {editar.isPending ? 'Salvando…' : 'Salvar'}
             </Button>

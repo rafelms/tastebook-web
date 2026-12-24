@@ -44,6 +44,7 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 | Computador largo (1280 px ou mais) | Terceira coluna à direita com destaques (Top 5 da semana; depois "Seu Quero ir" e "Quem seguir") |
 
 - Toda tela tem URL própria, e o botão voltar do navegador funciona.
+- Abrir uma tela começa no topo; o botão voltar devolve à posição anterior, com as páginas já carregadas das listas enquanto elas seguem na memória (depois de recarregar ou de alguns minutos fora, a posição pode não voltar). Filtrar ou buscar na mesma tela não rola.
 - A página do restaurante abre por cima e volta para a aba de origem.
 - Link "Pular para o conteúdo" como primeiro item focável.
 - Rotas protegidas: sem sessão, a pessoa vai para `/entrar` e volta para a página que pediu depois de entrar; com sessão e sem perfil (`GET /api/me` devolve 404), vai para `/cadastro`. `/entrar` leva para o início quem já entrou. No login com o Google, a página pedida fica guardada na aba (`sessionStorage`) enquanto a pessoa está no Google, e o retorno é para `/entrar`, que leva até ela. Se o Google voltar com erro, ou com `?code=` sem abrir a sessão, `/entrar` mostra um aviso e a página pedida vale para a nova tentativa. Sem `sessionStorage`, a volta do Google leva ao início. Sem `localStorage`, o login com o Google não funciona: a tela avisa antes de sair e sugere o e-mail, e a sessão por e-mail dura até recarregar.

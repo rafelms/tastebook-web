@@ -1,6 +1,7 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { ApiError } from '@/lib/apiError'
+import { useMutationUnica } from '@/lib/useMutationUnica'
 import {
   criarRestaurante,
   editarRestaurante,
@@ -65,7 +66,6 @@ export function useCozinhas() {
 
 export function useSalvarRestaurante(onSemPermissao: () => void) {
   const queryClient = useQueryClient()
-  const enviando = useRef(false)
 
   function trocarNasListas(salvo: Restaurante) {
     queryClient.setQueriesData<InfiniteData<PaginaDeRestaurantes>>({ queryKey: chavesRestaurantes.listas }, (atual) =>
@@ -79,7 +79,7 @@ export function useSalvarRestaurante(onSemPermissao: () => void) {
     )
   }
 
-  const escrita = useMutation({
+  return useMutationUnica({
     mutationFn: (escrita: Escrita) =>
       escrita.id === undefined ? criarRestaurante(escrita.dados) : editarRestaurante(escrita.id, escrita.dados),
     onSuccess: (salvo) => {
@@ -94,18 +94,5 @@ export function useSalvarRestaurante(onSemPermissao: () => void) {
         void queryClient.invalidateQueries({ queryKey: chavesRestaurantes.listas })
       }
     },
-    onSettled: () => {
-      enviando.current = false
-    },
   })
-
-  const mutate: typeof escrita.mutate = (dados, opcoes) => {
-    if (enviando.current) {
-      return
-    }
-    enviando.current = true
-    escrita.mutate(dados, opcoes)
-  }
-
-  return { ...escrita, mutate }
 }

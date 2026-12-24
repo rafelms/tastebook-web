@@ -76,6 +76,7 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `Combobox` | `ui/combobox.tsx` | Campo com lista de sugestões navegável por teclado, sem saber de onde vêm as opções. Usado na busca de cidade (`lib/cidades.ts`) |
 | `Select` | `ui/select.tsx` | `select` nativo com a forma do `Input`; o celular abre o seletor do sistema |
 | `AlertDialog` | `ui/alert-dialog.tsx` | Confirmação sobre a tela (primitiva do Radix): foco preso, Esc cancela. Fundo `ink` a 60% |
+| `MostrarMais` | `ui/mostrar-mais.tsx` | Carrega a próxima página, com estado de carregando e erro no fim da lista; ao chegar a última, leva o foco ao primeiro item novo se a pessoa ainda estava no botão |
 | `Alert` | `ui/alert.tsx` | Aviso em cartão: `default`, `destructive` (erro) e `success`; o papel (`alert` ou `status`) é dado por quem usa |
 | `Skeleton` | `ui/skeleton.tsx` | Bloco pulsante em `secondary` para o estado de carregando |
 | `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela |

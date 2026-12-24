@@ -26,7 +26,7 @@ export function ItemRestaurante({ restaurante, voltarPara, reativando, bloqueado
   }
 
   return (
-    <li>
+    <li className="rounded-2xl">
       <Card asChild>
         <article aria-labelledby={tituloId} className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:py-4">
           <div className="flex min-w-0 flex-1 flex-col gap-1">

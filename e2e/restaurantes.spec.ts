@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { apiUrl, entrar, perfilDaAna, responder, simularLogin, simularMeuPerfil } from './simulacao.ts'
+import { apiUrl, entrar, focoCoberto, perfilDaAna, responder, simularLogin, simularMeuPerfil } from './simulacao.ts'
 
 const palmas = { id: 1721000, name: 'Palmas', state: 'TO' }
 const cozinhas = [{ id: 2, slug: 'peixes', name: 'Peixes' }]
@@ -252,24 +252,6 @@ test('without connection, the list says so and loads by itself when it returns',
   await mudarRede(false)
   await expect(page.getByRole('article', { name: 'Restaurante 1' })).toBeVisible()
 })
-
-async function focoCoberto(page: Page) {
-  return page.evaluate(() => {
-    const alvo = document.activeElement
-    if (!alvo || alvo === document.body || alvo.closest('nav')) {
-      return null
-    }
-    const anel = 5
-    const caixa = (alvo instanceof HTMLInputElement && alvo.type === 'radio' ? (alvo.labels?.[0] ?? alvo) : alvo).getBoundingClientRect()
-    const barra = Array.from(document.querySelectorAll('nav[aria-label="Principal"] ul'))
-      .map((lista) => lista.getBoundingClientRect())
-      .find((retangulo) => retangulo.height > 0 && retangulo.bottom > innerHeight - 40)
-    const limite = barra?.top ?? innerHeight
-    const teto = Math.max(0, ...Array.from(document.querySelectorAll('[data-aviso-fixo]'), (fixo) => fixo.getBoundingClientRect().bottom))
-    const coberto = caixa.bottom + anel > limite + 0.5 || caixa.top - anel < teto - 0.5
-    return coberto ? `${alvo.getAttribute('aria-label') ?? alvo.getAttribute('name') ?? alvo.textContent}: ${Math.round(caixa.top)}-${Math.round(caixa.bottom)} de ${Math.round(teto)}-${Math.round(limite)}` : null
-  })
-}
 
 async function percorrer(page: Page, tecla: 'Tab' | 'Shift+Tab' | 'ArrowDown', passos: number) {
   const cobertos: string[] = []

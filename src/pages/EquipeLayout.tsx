@@ -1,5 +1,5 @@
 import { CircleCheck } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { useAtualizarMeuPerfil } from '@/features/contas/hooks'
@@ -14,10 +14,6 @@ export function EquipeLayout() {
   const onSemPermissao = useCallback(() => void atualizarPerfil(), [atualizarPerfil])
   const { pathname } = useLocation()
   const [rota, setRota] = useState(pathname)
-
-  useLayoutEffect(() => {
-    document.documentElement.scrollTop = 0
-  }, [pathname])
 
   if (rota !== pathname) {
     setRota(pathname)

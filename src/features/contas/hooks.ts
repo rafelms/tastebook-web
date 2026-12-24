@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { ApiError } from '@/lib/apiError'
+import { useMutationUnica } from '@/lib/useMutationUnica'
 import {
   buscarMeuPerfil,
   buscarPerfil,
@@ -62,7 +63,7 @@ export function useAtualizarMeuPerfil() {
 export function useCriarPerfil() {
   const guardar = useGuardarPerfil()
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutationUnica({
     mutationFn: criarPerfil,
     onSuccess: guardar,
     onError: (erro) => {
@@ -75,7 +76,7 @@ export function useCriarPerfil() {
 
 export function useEditarPerfil() {
   const guardar = useGuardarPerfil()
-  return useMutation({ mutationFn: editarPerfil, onSuccess: guardar })
+  return useMutationUnica({ mutationFn: editarPerfil, onSuccess: guardar })
 }
 
 export function useSair() {
