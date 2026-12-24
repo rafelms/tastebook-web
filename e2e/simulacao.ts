@@ -89,7 +89,10 @@ export async function focoCoberto(page: Page) {
     const barra = Array.from(document.querySelectorAll('nav[aria-label="Principal"] ul'))
       .map((lista) => lista.getBoundingClientRect())
       .find((retangulo) => retangulo.height > 0 && retangulo.bottom > innerHeight - 40)
-    const limite = barra?.top ?? innerHeight
+    const acao = Array.from(document.querySelectorAll('[data-acao-fixa]')).find(
+      (fixa) => getComputedStyle(fixa).position === 'fixed' && !fixa.contains(alvo),
+    )
+    const limite = Math.min(barra?.top ?? innerHeight, acao?.getBoundingClientRect().top ?? innerHeight)
     const teto = Math.max(0, ...Array.from(document.querySelectorAll('[data-aviso-fixo]'), (fixo) => fixo.getBoundingClientRect().bottom))
     const coberto = caixa.bottom + anel > limite + 0.5 || caixa.top - anel < teto - 0.5
     return coberto ? `${alvo.getAttribute('aria-label') ?? alvo.getAttribute('name') ?? alvo.textContent}: ${Math.round(caixa.top)}-${Math.round(caixa.bottom)} de ${Math.round(teto)}-${Math.round(limite)}` : null

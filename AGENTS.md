@@ -42,6 +42,7 @@ Guia para qualquer agente de IA que trabalhe neste repositório, o front web do 
   - `chore`: manutenção que não cabe nos outros.
 - Não pedir review de PR a ninguém por enquanto.
 - Nada de `push --force` ou merge direto na `main`; tudo entra por PR com a CI verde.
+- **Trabalho em paralelo, um worktree por tarefa.** Quando dois ou mais agentes alteram o front ao mesmo tempo, mesmo que em pastas ou funcionalidades diferentes de uma mesma tela, cada tarefa tem o próprio worktree (`git worktree add`) e o próprio branch, criados a partir da `main` atualizada. Vale só para funcionalidades diferentes: tarefas da mesma funcionalidade não correm em paralelo, são feitas uma depois da outra, no mesmo branch ou depois do merge da anterior. O primeiro PR mesclado manda: o outro branch traz a `main` nova e roda os testes de novo antes do merge. O worktree é removido depois do merge, se não tiver mudança sem commit.
 - **Limpeza de branches:** depois do merge, a `main` local é atualizada e o branch local é apagado (`git branch -d`; se o merge foi squash, `git branch -D` só depois de conferir que `git diff main <branch>` não mostra diferença). Branches remotos não são apagados.
 - Nunca commitar chaves, tokens, senhas ou arquivos `.env`.
 

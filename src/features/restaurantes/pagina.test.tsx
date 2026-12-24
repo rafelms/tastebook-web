@@ -153,7 +153,7 @@ describe('restaurant page', () => {
     await userEvent.click(await screen.findByRole('link', { name: nome }))
 
     expect(router.state.location.pathname).toBe('/nova-visita')
-    expect(router.state.location.state).toEqual({ restaurante: { id: 'r1', nome: 'Cantina Aurora' }, ...(prato && { prato }) })
+    expect(router.state.location.state).toEqual({ restaurante: { id: 'r1', nome: 'Cantina Aurora' }, veioDaPagina: true, ...(prato && { prato }) })
   })
 
   it('shows who has been there, leading to the person', async () => {

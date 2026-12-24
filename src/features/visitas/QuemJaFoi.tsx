@@ -7,13 +7,14 @@ import { mensagemDoErro } from '@/lib/apiError'
 import { focarSeContinuaDentro } from '@/lib/foco'
 import { useListaPorCursor } from '@/lib/useListaPorCursor'
 import { listarVisitasDoRestaurante } from './api'
+import { chavesVisitas } from './hooks'
 
 export function QuemJaFoi({ restauranteId }: { restauranteId: string }) {
   const tituloId = useId()
   const secaoRef = useRef<HTMLElement>(null)
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const lista = useListaPorCursor(
-    ['visitas', 'restaurante', restauranteId],
+    chavesVisitas.doRestaurante(restauranteId),
     (cursor) => listarVisitasDoRestaurante(restauranteId, cursor),
     () => focarSeContinuaDentro(secaoRef.current, tituloRef.current),
   )

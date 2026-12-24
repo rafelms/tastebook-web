@@ -136,6 +136,13 @@ O supervisor, o Agente Frontend, o QA e o buscador trabalham no mesmo worktree (
 - `npm run test:e2e` e `npm run build` rodam um de cada vez, combinados pelo supervisor, porque usam as mesmas pastas de saída;
 - servidores locais em portas diferentes (QA na 5180).
 
+Esse arranjo vale para uma tarefa de cada vez. Com duas tarefas de código em paralelo, cada uma vai para um worktree próprio, pela regra "Trabalho em paralelo" do [AGENTS.md](../AGENTS.md), seção 3. O supervisor:
+
+- confere antes se são funcionalidades diferentes; se forem a mesma, põe uma depois da outra;
+- cria o worktree e o branch de cada tarefa e informa a pasta ao agente, que só altera arquivos dela;
+- combina quem mexe em arquivo comum (`src/app/router.tsx`, `src/index.css`, `components/ui/`, `package.json`, PRD do front e design system) e a ordem dos merges;
+- define portas diferentes para os servidores e os testes ponta a ponta de cada worktree.
+
 ## Como retomar depois que as sessões forem encerradas
 
 1. Abra as sessões no worktree do front e dê a cada uma o nome da tabela "Quem é quem" (`/rename <nome>`), com a instrução: "Você é o <papel> do time de agentes do frontend do Tastebook. Leia `desenvolvimento/agentes.md` e o AGENTS.md e se apresente ao Agente Supervisor do Frontend."

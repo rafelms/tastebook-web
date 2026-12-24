@@ -9,9 +9,9 @@ import { MostrarMais } from '@/components/ui/mostrar-mais'
 import { mensagemDoErro } from '@/lib/apiError'
 import { nomeDaCidade } from '@/lib/cidades'
 import { formatDecimos } from '@/lib/format'
+import type { ResumoDoRestaurante } from '@/lib/restaurantes'
 import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
-import type { ResumoDoRestaurante } from './api'
 import { useBuscaDeRestaurantes } from './hooks'
 import { contar } from './notas'
 
@@ -24,12 +24,12 @@ function ResultadoDaBusca({ restaurante }: { restaurante: ResumoDoRestaurante })
     <Card asChild>
       <article className="relative flex items-center gap-3 p-4 transition-colors duration-200 hover:bg-secondary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 className="text-lg font-bold break-words">
+          <h2 className="text-lg font-bold wrap-anywhere">
             <Link to={`/r/${restaurante.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
               {restaurante.name}
             </Link>
           </h2>
-          <p className="text-sm break-words text-muted-foreground">{detalhes.filter(Boolean).join(' · ')}</p>
+          <p className="text-sm wrap-anywhere text-muted-foreground">{detalhes.filter(Boolean).join(' · ')}</p>
           <p className="text-sm text-muted-foreground">
             {restaurante.rating == null ? 'Sem avaliações' : contar(restaurante.ratingCount ?? 0, 'avaliação', 'avaliações')}
           </p>

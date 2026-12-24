@@ -258,3 +258,45 @@ test('line breaks in comments are kept', async ({ page }) => {
     expect(await texto.innerText()).toBe(comentario)
   }
 })
+
+test('"Voltar" still goes to the search after skipping to the content', async ({ page }) => {
+  await simular(page)
+  await buscarEAbrir(page)
+  await page.getByRole('link', { name: 'Pular para o conteúdo' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeFocused()
+
+  await page.getByRole('button', { name: 'Voltar' }).click()
+
+  await expect(titulo(page, 'Buscar')).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveValue('cant')
+})
+
+test('long words without spaces never widen the search or the page', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 })
+  await simular(page)
+  const palavra = 'Pneumoultramicroscopicossilicovulcanocon'.padEnd(45, 'x')
+  const longo = { ...restaurante, name: palavra, address: palavra, neighborhood: palavra, cuisine: { id: 1, name: palavra } }
+  await page.route(/\/api\/restaurants\?/, (route) => responder(route, 200, { items: [longo], page: 0, size: 20, totalItems: 1, totalPages: 1 }))
+  await page.route(/\/api\/restaurants\/r1$/, (route) => responder(route, 200, longo))
+  await page.route(/\/api\/restaurants\/r1\/dishes/, (route) =>
+    responder(route, 200, { items: [{ ...pratos[0], name: palavra, addedBy: { ...bia, displayName: palavra } }], page: 0, size: 20, totalItems: 1, totalPages: 1 }),
+  )
+  await page.route(/\/api\/dishes\/p1\/ratings/, (route) =>
+    responder(route, 200, { items: [{ id: 'a1', author: bia, score: 95, comment: palavra }], nextCursor: null }),
+  )
+  await page.route(/\/api\/restaurants\/r1\/visits/, (route) =>
+    responder(route, 200, { items: [{ ...visita(1), comment: palavra, dishes: [{ id: 'p1', name: palavra, score: 95 }] }], nextCursor: null }),
+  )
+  const largura = () => page.evaluate(() => document.documentElement.scrollWidth)
+  await page.getByRole('link', { name: 'Buscar restaurante' }).click()
+  await page.getByRole('searchbox').fill('pne')
+  await expect(page.getByRole('link', { name: palavra })).toBeVisible()
+  expect(await largura()).toBe(375)
+
+  await page.getByRole('link', { name: palavra }).click()
+  await expect(page.getByRole('region', { name: 'Quem já foi' }).getByRole('article')).toBeVisible()
+  await expect(page.getByRole('list', { name: /Avaliações de/ })).toBeVisible()
+
+  expect(await largura()).toBe(375)
+})

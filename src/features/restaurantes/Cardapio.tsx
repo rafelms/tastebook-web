@@ -13,9 +13,10 @@ import { focarSeContinuaDentro } from '@/lib/foco'
 import { formatDecimos } from '@/lib/format'
 import type { EstadoNovaVisita } from '@/lib/novaVisita'
 import { nomeDaPessoa } from '@/lib/pessoa'
+import { chavesDoRestaurante, type Prato } from '@/lib/restaurantes'
 import { useListaPorCursor } from '@/lib/useListaPorCursor'
 import { cn } from '@/lib/utils'
-import { listarAvaliacoes, type Prato } from './api'
+import { listarAvaliacoes } from './api'
 import { usePratos } from './hooks'
 import { contar } from './notas'
 
@@ -34,11 +35,11 @@ function Avaliacoes({ prato, restaurante }: { prato: Prato; restaurante: Restaur
   const listaRef = useRef<HTMLUListElement>(null)
   const linkRef = useRef<HTMLAnchorElement>(null)
   const lista = useListaPorCursor(
-    ['restaurantes', 'avaliacoes', id],
+    chavesDoRestaurante.avaliacoes(id),
     (cursor) => listarAvaliacoes(id, cursor),
     () => focarSeContinuaDentro(painelRef.current, linkRef.current),
   )
-  const estado: EstadoNovaVisita = { restaurante, prato: { id, nome: prato.name ?? '' } }
+  const estado: EstadoNovaVisita = { restaurante, prato: { id, nome: prato.name ?? '' }, veioDaPagina: true }
 
   return (
     <div ref={painelRef} className="flex flex-col gap-4 px-4 pt-1 pb-4">
@@ -57,7 +58,7 @@ function Avaliacoes({ prato, restaurante }: { prato: Prato; restaurante: Restaur
                   <LinkDePessoa pessoa={avaliacao.author} />
                   {avaliacao.score != null && <span className="text-sage-text">{formatDecimos(avaliacao.score)}</span>}
                 </p>
-                {avaliacao.comment && <p className="mt-0.5 leading-6 break-words whitespace-pre-line">{avaliacao.comment}</p>}
+                {avaliacao.comment && <p className="mt-0.5 leading-6 wrap-anywhere whitespace-pre-line">{avaliacao.comment}</p>}
               </div>
             </li>
           ))}
@@ -119,8 +120,8 @@ function ItemDoCardapio({ prato, restaurante, aberto, onAlternar }: ItemDoCardap
           >
             <span className="flex w-full items-center gap-3">
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="leading-6 font-semibold break-words">{prato.name}</span>
-                <span className="text-sm break-words text-muted-foreground">{resumoDoPrato(prato)}</span>
+                <span className="leading-6 font-semibold wrap-anywhere">{prato.name}</span>
+                <span className="text-sm wrap-anywhere text-muted-foreground">{resumoDoPrato(prato)}</span>
               </span>
               {prato.rating != null && (
                 <span className="text-2xl font-bold text-sage-text">
@@ -156,7 +157,7 @@ export function Cardapio({ restaurante }: { restaurante: Restaurante }) {
   const tituloId = useId()
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const listaRef = useRef<HTMLUListElement>(null)
-  const estado: EstadoNovaVisita = { restaurante }
+  const estado: EstadoNovaVisita = { restaurante, veioDaPagina: true }
 
   function alternar(id: string) {
     const novos = new URLSearchParams(parametros)

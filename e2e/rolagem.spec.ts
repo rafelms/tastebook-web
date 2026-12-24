@@ -91,12 +91,15 @@ test('changing the filter or the search does not scroll', async ({ page }) => {
 test('the skip link still moves to the content', async ({ page }) => {
   await entrarNoPerfil(page)
   await navegar(page, 'Início')
+  await expect(page.locator('main')).not.toHaveAttribute('tabindex')
   const pular = page.getByRole('link', { name: 'Pular para o conteúdo' })
   await pular.focus()
 
   await page.keyboard.press('Enter')
 
-  await expect(page).toHaveURL(/#conteudo$/)
+  await expect(page.locator('main')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('main')).not.toHaveAttribute('tabindex')
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
 })
 

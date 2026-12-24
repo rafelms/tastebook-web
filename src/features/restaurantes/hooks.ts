@@ -3,12 +3,9 @@ import { useEffect, useState } from 'react'
 import { ApiError } from '@/lib/apiError'
 import { useMutationUnica } from '@/lib/useMutationUnica'
 import {
-  buscarRestaurante,
-  buscarRestaurantes,
   criarRestaurante,
   editarRestaurante,
   listarCozinhas,
-  listarPratos,
   listarRestaurantes,
   type MudancasRestaurante,
   type NovoRestaurante,
@@ -16,6 +13,7 @@ import {
   type Restaurante,
   type Situacao,
 } from './api'
+import { buscarRestaurante, buscarRestaurantes, chavesDoRestaurante, listarPratos } from '@/lib/restaurantes'
 
 export const chavesRestaurantes = {
   listas: ['restaurantes', 'lista'] as const,
@@ -107,7 +105,7 @@ function proximaPagina(ultima: { page?: number; totalPages?: number }) {
 
 export function useBuscaDeRestaurantes(termo: string, habilitada: boolean) {
   return useInfiniteQuery({
-    queryKey: ['restaurantes', 'busca', termo],
+    queryKey: chavesDoRestaurante.busca(termo),
     queryFn: ({ pageParam }) => buscarRestaurantes(termo, pageParam),
     initialPageParam: 0,
     getNextPageParam: proximaPagina,
@@ -117,12 +115,12 @@ export function useBuscaDeRestaurantes(termo: string, habilitada: boolean) {
 }
 
 export function useRestaurante(id: string) {
-  return useQuery({ queryKey: ['restaurantes', 'detalhe', id], queryFn: () => buscarRestaurante(id), retry: false })
+  return useQuery({ queryKey: chavesDoRestaurante.detalhe(id), queryFn: () => buscarRestaurante(id), retry: false })
 }
 
 export function usePratos(id: string) {
   return useInfiniteQuery({
-    queryKey: ['restaurantes', 'pratos', id],
+    queryKey: chavesDoRestaurante.pratos(id),
     queryFn: ({ pageParam }) => listarPratos(id, pageParam),
     initialPageParam: 0,
     getNextPageParam: proximaPagina,

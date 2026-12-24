@@ -35,11 +35,11 @@ export function CartaoDeVisita({ autor, estrelas, comentario, pratos, criadaEm }
           </div>
         </div>
         {estrelas != null && <Stars nota={estrelas} />}
-        {comentario && <p className="leading-6 break-words whitespace-pre-line">{comentario}</p>}
+        {comentario && <p className="leading-6 wrap-anywhere whitespace-pre-line">{comentario}</p>}
         {pratos && pratos.length > 0 && (
           <ul aria-label="Pratos avaliados" className="flex flex-wrap gap-2">
             {pratos.map((prato) => (
-              <li key={prato.id} className="max-w-full rounded-full bg-secondary px-3 py-1.5 text-sm break-words">
+              <li key={prato.id} className="max-w-full rounded-full bg-secondary px-3 py-1.5 text-sm wrap-anywhere">
                 {prato.name}
                 {prato.score != null && <strong className="ml-1">{formatDecimos(prato.score)}</strong>}
               </li>
