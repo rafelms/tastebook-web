@@ -16,10 +16,13 @@ export function guardarDestino(destino: string) {
 
 export function destinoAposLogin(estado: unknown, padrao: string): string {
   const guardado = sessionStorage.getItem(chaveDoDestino)
-  sessionStorage.removeItem(chaveDoDestino)
   const origem = destinoSeguro(estado, '')
   if (origem) {
     return origem
   }
   return destinoSeguro({ from: guardado }, padrao)
+}
+
+export function esquecerDestino() {
+  sessionStorage.removeItem(chaveDoDestino)
 }

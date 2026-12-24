@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { destinoAposLogin, destinoSeguro, guardarDestino } from './destino'
+import { destinoAposLogin, destinoSeguro, esquecerDestino, guardarDestino } from './destino'
 
 describe('destinoSeguro', () => {
   it('returns the saved internal path', () => {
@@ -10,6 +10,7 @@ describe('destinoSeguro', () => {
     expect(destinoSeguro(null, '/')).toBe('/')
     expect(destinoSeguro({ from: 'https://exemplo.com' }, '/')).toBe('/')
     expect(destinoSeguro({ from: '//exemplo.com' }, '/')).toBe('/')
+    expect(destinoSeguro({ from: '/\\exemplo.com' }, '/')).toBe('/')
     expect(destinoSeguro({ from: '/entrar' }, '/perfil')).toBe('/perfil')
   })
 })
@@ -22,9 +23,11 @@ describe('destinoAposLogin', () => {
     expect(destinoAposLogin({ from: '/ranking' }, '/')).toBe('/ranking')
   })
 
-  it('uses the path saved before leaving for Google once', () => {
+  it('uses the path saved before leaving for Google until it is forgotten', () => {
     guardarDestino('/u/bia')
     expect(destinoAposLogin(null, '/')).toBe('/u/bia')
+    expect(destinoAposLogin(null, '/')).toBe('/u/bia')
+    esquecerDestino()
     expect(destinoAposLogin(null, '/')).toBe('/')
   })
 
