@@ -31,6 +31,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 - Recebe o relatório do QA, confere os problemas contra a documentação e devolve as correções ao Agente Frontend.
 - Transforma os avisos do backend, vindos pelo mensageiro, em tarefas; quando o contrato muda, a primeira tarefa é rodar `npm run api:types`.
 - Pede buscas ao buscador (`BUSCA B-xx`) para localizar algo sem gastar contexto.
+- Pode usar a skill `impeccable` (`/impeccable`) para avaliar as páginas e buscar melhorias. Leva as ponderações ao humano, e as aprovadas viram tarefas `F-xx`.
 - Não implementa código. Leva ao humano toda inconsistência entre documentos ou entre código e documentação, e toda decisão não prevista.
 - Mantém o relatório da sessão em [sessoes/](sessoes/) e este arquivo atualizado. Só ele escreve em `desenvolvimento/`.
 

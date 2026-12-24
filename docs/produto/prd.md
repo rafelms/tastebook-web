@@ -52,17 +52,26 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 
 | Rota | Tela | Etapa do MVP | Estado no front |
 |---|---|---|---|
-| `/` | Início: saudação, busca, cartões "Registrar visita" e "Ver ranking", filtros e feed | B a D | Exige login; feed e Top 5 com dados provisórios (`src/mocks/`) |
+| `/` | Início: saudação, "Buscar restaurante", cartões "Registrar visita" e "Ver ranking" e feed "Todos" com rolagem infinita | B a E | Exige login; feed e Top 5 com dados provisórios (`src/mocks/`) até a tarefa do feed |
 | `/entrar` | Entrar e criar conta com o Google ou com e-mail e senha (Supabase); criar conta por e-mail avisa para conferir a caixa de entrada; volta do Google com erro ou cancelamento mostra o aviso | A | Pronto; Google depende do provedor ligado no Supabase |
 | `/cadastro` | Completar perfil: @usuário com checagem de disponibilidade, nome, cidade (busca do IBGE) e cor do avatar | A | Pronto, aguardando teste com a API publicada |
 | `/perfil`, `/u/:username` | Meu perfil (editar nome, cidade e cor; sair) e perfil de outra pessoa | A | Pronto, aguardando teste com a API publicada |
-| `/nova-visita` | Registrar visita | C | "Em breve" |
-| `/mapa` | Meu mapa | D | "Em breve" |
-| `/ranking` | Ranking | D | "Em breve" |
-| `/r/:id` | Página do restaurante | B | A fazer |
+| `/nova-visita` | Registrar visita: restaurante pela busca (ou já escolhido, quando aberta pela página dele), estrelas começando em 4, até 20 pratos com nota e sugestão dos que o restaurante já tem, comentário; sem fotos até a etapa D | B | "Em breve" |
+| `/mapa` | Meu mapa | E | "Em breve" |
+| `/ranking` | Ranking | E | "Em breve" |
+| `/buscar` | Busca de restaurante por nome ou bairro, a partir de 2 letras | B | A fazer |
+| `/r/:id` | Página do restaurante: nome, cozinha, bairro, endereço, nota, estrelas, total de avaliações, cardápio da galera (tocar no prato abre as avaliações) e "Quem já foi" | B | A fazer |
+| `/equipe/restaurantes` | Cadastro de restaurantes, só para quem tem `admin` em `GET /api/me`; os outros veem a página não encontrada. Entrada pelo item "Restaurantes" no Perfil. Lista com busca e filtro Todos, Ativos e Ocultos; criar e editar no mesmo formulário (a edição abre pela lista); ocultar pede confirmação; reativar é direto | B | A fazer |
 | `*` | Página não encontrada | Pronto | Pronto |
 
 Cada tela, ao ser construída, segue as seções 6 e 7.
+
+Decisões do humano para a etapa B, em 23/12/2026:
+
+- O feed real sai sem curtir, "Quero ir", espaço de foto e filtros; cada um entra na etapa em que a API existir.
+- O Top 5 da semana, com dados provisórios, sai do início quando o feed for real e volta com o ranking.
+- Enquanto não há seguir amigos (etapa C), "Quem já foi" vazio diz "Seja o primeiro a ir.".
+- Enquanto não há mapa (etapa E), o aviso ao publicar é "Visita publicada!".
 
 ## 6. Estados obrigatórios de cada tela
 
