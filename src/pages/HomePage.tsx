@@ -1,7 +1,6 @@
 import { PenLine, Search, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Input } from '@/components/ui/input'
 import { FeedFilters } from '@/features/feed/FeedFilters'
 import { FeedPostCard } from '@/features/feed/FeedPostCard'
 import type { FiltroFeed } from '@/features/feed/types'
@@ -19,13 +18,13 @@ export function HomePage() {
           O que vamos <em className="font-bold text-brand-text">provar hoje?</em>
         </h1>
 
-        <search className="relative">
-          <label htmlFor="busca" className="sr-only">
-            Buscar restaurante, prato ou pessoa
-          </label>
-          <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground" />
-          <Input id="busca" type="search" placeholder="Restaurante, prato ou pessoa" className="h-14 pl-13" />
-        </search>
+        <Link
+          to="/buscar"
+          className="flex h-14 items-center gap-3 rounded-full border border-input bg-card px-5 text-muted-foreground transition-colors duration-200 hover:bg-secondary"
+        >
+          <Search aria-hidden="true" className="size-5" />
+          Buscar restaurante
+        </Link>
 
         <div className="grid grid-cols-2 gap-3">
           <Link

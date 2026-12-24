@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, api, limparApi, type Chamada } from '@/test/apiMock'
@@ -156,5 +156,43 @@ describe('MeuPerfil', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Bom te ver de novo' })).toBeInTheDocument()
     expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
     expect(router.state.location.pathname).toBe('/entrar')
+  })
+})
+
+describe('MeuPerfil while saving', () => {
+  beforeEach(() => {
+    limparApi()
+    prepararSessao(sessaoFalsa)
+    aoChamar('GET', '/api/me', { status: 200, body: perfilDaAna })
+  })
+
+  it('sends only once and keeps the focus on "Salvar" after an error', async () => {
+    let liberar = () => {}
+    aoChamar(
+      'PATCH',
+      '/api/me',
+      () =>
+        new Promise((resolver) => {
+          liberar = () => resolver({ status: 503, body: {} })
+        }),
+    )
+    await abrirPerfil()
+    await userEvent.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Oliva' }))
+    const salvar = screen.getByRole('button', { name: 'Salvar' })
+
+    act(() => {
+      salvar.focus()
+      salvar.click()
+      salvar.click()
+    })
+    await waitFor(() => expect(salvar).toHaveAttribute('aria-disabled', 'true'))
+    expect(salvar).not.toBeDisabled()
+    await userEvent.click(salvar)
+    await act(async () => liberar())
+
+    await screen.findByRole('alert')
+    expect(api.PATCH).toHaveBeenCalledTimes(1)
+    expect(salvar).toHaveFocus()
   })
 })

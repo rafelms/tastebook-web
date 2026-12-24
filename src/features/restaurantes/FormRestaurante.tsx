@@ -274,7 +274,7 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
         <Button type="button" variant="outline" onClick={onCancelar} disabled={salvar.isPending}>
           Cancelar
         </Button>
-        <Button ref={salvarRef} type="submit" aria-disabled={salvar.isPending || undefined}>
+        <Button ref={salvarRef} className="scroll-mb-2" type="submit" aria-disabled={salvar.isPending || undefined}>
           {salvar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
           {salvar.isPending ? 'Salvando…' : 'Salvar'}
         </Button>

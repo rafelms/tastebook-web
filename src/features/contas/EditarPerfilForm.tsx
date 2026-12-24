@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CampoTexto } from '@/components/ui/campo-texto'
 import { Combobox } from '@/components/ui/combobox'
 import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
+import { focarCampo, useManterVisivel } from '@/lib/foco'
 import { normalizarTexto } from '@/lib/texto'
 import { Card } from '@/components/ui/card'
 import type { MudancasPerfil, Perfil } from './api'
@@ -44,7 +45,10 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const nomeRef = useRef<HTMLInputElement>(null)
   const cidadeRef = useRef<HTMLInputElement>(null)
+  const botaoRef = useRef<HTMLButtonElement>(null)
+  const avisoRef = useRef<HTMLDivElement>(null)
   const editar = useEditarPerfil()
+  useManterVisivel(botaoRef, Boolean(errosServidor.geral), errosServidor, avisoRef)
 
   useEffect(() => {
     tituloRef.current?.focus()
@@ -65,13 +69,16 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (editar.isPending) {
+      return
+    }
     setTentouEnviar(true)
     if (errosLocais.displayName) {
-      nomeRef.current?.focus()
+      focarCampo(nomeRef.current)
       return
     }
     if (errosLocais.cidade) {
-      cidadeRef.current?.focus()
+      focarCampo(cidadeRef.current)
       return
     }
     const mudancas = mudancasDo(perfil, nome, cidade.cidade?.id, cor)
@@ -81,7 +88,15 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
     }
     editar.mutate(mudancas, {
       onSuccess: onSalvo,
-      onError: (erro) => setErrosServidor(errosDoPerfil(erro)),
+      onError: (erro) => {
+        const erros = errosDoPerfil(erro)
+        setErrosServidor(erros)
+        if (erros.campos.displayName) {
+          focarCampo(nomeRef.current)
+        } else if (erros.campos.cidade) {
+          focarCampo(cidadeRef.current)
+        }
+      },
     })
   }
 
@@ -121,7 +136,7 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
           <CorAvatarPicker valor={cor} onChange={setCor} nome={nome} erro={errosServidor.campos.avatarColor} />
 
           {errosServidor.geral && (
-            <Alert role="alert" variant="destructive">
+            <Alert ref={avisoRef} className="scroll-my-2" role="alert" variant="destructive">
               <CircleAlert aria-hidden="true" />
               <p>{errosServidor.geral}</p>
             </Alert>
@@ -131,7 +146,7 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
             <Button type="button" variant="outline" onClick={onCancelar} disabled={editar.isPending}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={editar.isPending}>
+            <Button ref={botaoRef} className="scroll-mb-2" type="submit" aria-disabled={editar.isPending || undefined}>
               {editar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
               {editar.isPending ? 'Salvando…' : 'Salvar'}
             </Button>

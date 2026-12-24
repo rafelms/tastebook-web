@@ -1,10 +1,14 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { ApiError } from '@/lib/apiError'
+import { useMutationUnica } from '@/lib/useMutationUnica'
 import {
+  buscarRestaurante,
+  buscarRestaurantes,
   criarRestaurante,
   editarRestaurante,
   listarCozinhas,
+  listarPratos,
   listarRestaurantes,
   type MudancasRestaurante,
   type NovoRestaurante,
@@ -65,7 +69,6 @@ export function useCozinhas() {
 
 export function useSalvarRestaurante(onSemPermissao: () => void) {
   const queryClient = useQueryClient()
-  const enviando = useRef(false)
 
   function trocarNasListas(salvo: Restaurante) {
     queryClient.setQueriesData<InfiniteData<PaginaDeRestaurantes>>({ queryKey: chavesRestaurantes.listas }, (atual) =>
@@ -79,7 +82,7 @@ export function useSalvarRestaurante(onSemPermissao: () => void) {
     )
   }
 
-  const escrita = useMutation({
+  return useMutationUnica({
     mutationFn: (escrita: Escrita) =>
       escrita.id === undefined ? criarRestaurante(escrita.dados) : editarRestaurante(escrita.id, escrita.dados),
     onSuccess: (salvo) => {
@@ -94,18 +97,35 @@ export function useSalvarRestaurante(onSemPermissao: () => void) {
         void queryClient.invalidateQueries({ queryKey: chavesRestaurantes.listas })
       }
     },
-    onSettled: () => {
-      enviando.current = false
-    },
   })
+}
 
-  const mutate: typeof escrita.mutate = (dados, opcoes) => {
-    if (enviando.current) {
-      return
-    }
-    enviando.current = true
-    escrita.mutate(dados, opcoes)
-  }
+function proximaPagina(ultima: { page?: number; totalPages?: number }) {
+  const seguinte = (ultima.page ?? 0) + 1
+  return seguinte < (ultima.totalPages ?? 0) ? seguinte : undefined
+}
 
-  return { ...escrita, mutate }
+export function useBuscaDeRestaurantes(termo: string, habilitada: boolean) {
+  return useInfiniteQuery({
+    queryKey: ['restaurantes', 'busca', termo],
+    queryFn: ({ pageParam }) => buscarRestaurantes(termo, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: proximaPagina,
+    enabled: habilitada,
+    retry: false,
+  })
+}
+
+export function useRestaurante(id: string) {
+  return useQuery({ queryKey: ['restaurantes', 'detalhe', id], queryFn: () => buscarRestaurante(id), retry: false })
+}
+
+export function usePratos(id: string) {
+  return useInfiniteQuery({
+    queryKey: ['restaurantes', 'pratos', id],
+    queryFn: ({ pageParam }) => listarPratos(id, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: proximaPagina,
+    retry: false,
+  })
 }

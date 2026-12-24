@@ -34,7 +34,7 @@ export function SeletorDeTema() {
                 value={valor}
                 checked={escolhido === valor}
                 onChange={() => escolher(valor)}
-                className="peer sr-only"
+                className="peer sr-only lg:scroll-mt-2 lg:scroll-mb-14"
               />
               <Icone aria-hidden="true" className="size-5" />
               <span className="flex-1">{rotulo}</span>

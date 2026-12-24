@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CampoTexto } from '@/components/ui/campo-texto'
 import { Combobox } from '@/components/ui/combobox'
 import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
+import { focarCampo, useManterVisivel } from '@/lib/foco'
 import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { CorAvatarPicker } from './CorAvatarPicker'
@@ -45,7 +46,10 @@ export function CadastroForm() {
   const usuarioRef = useRef<HTMLInputElement>(null)
   const nomeRef = useRef<HTMLInputElement>(null)
   const cidadeRef = useRef<HTMLInputElement>(null)
+  const botaoRef = useRef<HTMLButtonElement>(null)
+  const avisoRef = useRef<HTMLDivElement>(null)
   const criar = useCriarPerfil()
+  useManterVisivel(botaoRef, Boolean(errosServidor.geral), errosServidor, avisoRef)
   const { status: statusDoUsuario, ocupado } = useStatusDoUsuario(usuario)
 
   const errosLocais = {
@@ -66,17 +70,20 @@ export function CadastroForm() {
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    if (criar.isPending) {
+      return
+    }
     setTentouEnviar(true)
     if (errosLocais.username) {
-      usuarioRef.current?.focus()
+      focarCampo(usuarioRef.current)
       return
     }
     if (errosLocais.displayName) {
-      nomeRef.current?.focus()
+      focarCampo(nomeRef.current)
       return
     }
     if (errosLocais.cidade) {
-      cidadeRef.current?.focus()
+      focarCampo(cidadeRef.current)
       return
     }
     criar.mutate(
@@ -86,7 +93,11 @@ export function CadastroForm() {
           const erros = errosDoPerfil(erro)
           setErrosServidor(erros)
           if (erros.campos.username) {
-            usuarioRef.current?.focus()
+            focarCampo(usuarioRef.current)
+          } else if (erros.campos.displayName) {
+            focarCampo(nomeRef.current)
+          } else if (erros.campos.cidade) {
+            focarCampo(cidadeRef.current)
           }
         },
       },
@@ -151,13 +162,13 @@ export function CadastroForm() {
       <CorAvatarPicker valor={cor} onChange={setCor} nome={nome} erro={errosServidor.campos.avatarColor} />
 
       {errosServidor.geral && (
-        <Alert role="alert" variant="destructive">
+        <Alert ref={avisoRef} className="scroll-my-2" role="alert" variant="destructive">
           <CircleAlert aria-hidden="true" />
           <p>{errosServidor.geral}</p>
         </Alert>
       )}
 
-      <Button type="submit" size="lg" disabled={criar.isPending}>
+      <Button ref={botaoRef} className="scroll-mb-2" type="submit" size="lg" aria-disabled={criar.isPending || undefined}>
         {criar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
         {criar.isPending ? 'Criando perfil…' : 'Criar perfil'}
       </Button>

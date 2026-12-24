@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MostrarMais } from '@/components/ui/mostrar-mais'
 import { mensagemDoErro } from '@/lib/apiError'
+import { focoContinuaEm } from '@/lib/foco'
 import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import type { Restaurante, Situacao } from './api'
@@ -21,10 +23,6 @@ const filtros: { rotulo: string; situacao?: Situacao }[] = [
 ]
 
 const numero = new Intl.NumberFormat('pt-BR')
-
-function focoContinuaEm(elemento: HTMLElement | null) {
-  return document.activeElement === elemento || document.activeElement === document.body
-}
 
 type ListaRestaurantesProps = {
   onAviso: (aviso: string) => void
@@ -42,17 +40,12 @@ export function ListaRestaurantes({ onAviso, onSemPermissao }: ListaRestaurantes
   const [paraOcultar, setParaOcultar] = useState<Restaurante>()
   const origemRef = useRef<HTMLElement>(null)
   const tituloRef = useRef<HTMLHeadingElement>(null)
-  const maisRef = useRef<HTMLButtonElement>(null)
+  const listaRef = useRef<HTMLUListElement>(null)
   const buscaId = useId()
   const [pedidosDeFoco, setPedidosDeFoco] = useState(0)
 
   const itens = lista.data?.pages.flatMap((pagina) => pagina.items ?? []) ?? []
   const total = lista.data?.pages.at(-1)?.totalItems ?? 0
-
-  let rotuloDeMais = lista.isFetchNextPageError ? 'Tentar de novo' : 'Mostrar mais'
-  if (lista.isFetchingNextPage) {
-    rotuloDeMais = 'Carregando…'
-  }
 
   const devolverFoco = useCallback(() => {
     const origem = origemRef.current
@@ -80,20 +73,8 @@ export function ListaRestaurantes({ onAviso, onSemPermissao }: ListaRestaurantes
     } else {
       novos.delete('q')
     }
-    setParametros(novos, { replace: true })
+    setParametros(novos, { replace: true, preventScrollReset: true })
   }, [busca, parametros, setParametros])
-
-  function carregarMais() {
-    if (!lista.isFetchingNextPage) {
-      void lista.fetchNextPage()
-    }
-  }
-
-  useEffect(() => {
-    if (lista.isFetchNextPageError && focoContinuaEm(maisRef.current)) {
-      maisRef.current?.scrollIntoView?.({ block: 'nearest' })
-    }
-  }, [lista.isFetchNextPageError, lista.errorUpdatedAt])
 
   function filtrar(nova: Situacao | undefined) {
     const novos = new URLSearchParams(parametros)
@@ -102,7 +83,7 @@ export function ListaRestaurantes({ onAviso, onSemPermissao }: ListaRestaurantes
     } else {
       novos.delete('status')
     }
-    setParametros(novos, { replace: true })
+    setParametros(novos, { replace: true, preventScrollReset: true })
   }
 
   function pedirOcultacao(restaurante: Restaurante, origem: HTMLElement) {
@@ -226,7 +207,7 @@ export function ListaRestaurantes({ onAviso, onSemPermissao }: ListaRestaurantes
       )}
 
       {itens.length > 0 && (
-        <ul className="flex flex-col gap-3">
+        <ul ref={listaRef} className="flex flex-col gap-3">
           {itens.map((restaurante) => (
             <ItemRestaurante
               key={restaurante.id}
@@ -241,19 +222,17 @@ export function ListaRestaurantes({ onAviso, onSemPermissao }: ListaRestaurantes
         </ul>
       )}
 
-      {lista.isFetchNextPageError && (
-        <Alert role="alert" variant="destructive">
-          <CircleAlert aria-hidden="true" />
-          <p>{mensagemDoErro(lista.error)}</p>
-        </Alert>
-      )}
-
-      {lista.hasNextPage && (!lista.isError || lista.isFetchNextPageError) && (
-        <Button ref={maisRef} variant="outline" onClick={carregarMais} aria-disabled={lista.isFetchingNextPage || undefined}>
-          {lista.isFetchingNextPage && <LoaderCircle aria-hidden="true" className="animate-spin" />}
-          {rotuloDeMais}
-        </Button>
-      )}
+      <MostrarMais
+        key={`${busca}|${situacao}`}
+        temMais={lista.hasNextPage && (!lista.isError || lista.isFetchNextPageError)}
+        carregando={lista.isFetchingNextPage}
+        erro={lista.isFetchNextPageError ? mensagemDoErro(lista.error) : undefined}
+        ocorrenciaDoErro={lista.errorUpdatedAt}
+        quantidade={itens.length}
+        listaRef={listaRef}
+        tituloRef={tituloRef}
+        onCarregar={() => void lista.fetchNextPage()}
+      />
 
       <AlertDialog open={paraOcultar !== undefined} onOpenChange={(aberto) => !aberto && !ocultar.isPending && setParaOcultar(undefined)}>
         <AlertDialogContent

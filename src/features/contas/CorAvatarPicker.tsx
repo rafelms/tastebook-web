@@ -32,7 +32,7 @@ export function CorAvatarPicker({ valor, onChange, nome, erro }: CorAvatarPicker
               value={indice}
               checked={valor === indice}
               onChange={() => onChange(indice)}
-              className="peer sr-only"
+              className="peer sr-only lg:scroll-mt-2 lg:scroll-mb-14"
             />
             <span
               aria-hidden="true"

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, api, limparApi, type Chamada } from '@/test/apiMock'
@@ -251,5 +251,41 @@ describe('CadastroForm', () => {
     await user.click(screen.getByRole('button', { name: 'Criar perfil' }))
 
     await waitFor(() => expect(queryClient.getQueryData(['contas', 'me'])).toEqual(perfilDaAna))
+  })
+})
+
+describe('CadastroForm while creating', () => {
+  beforeEach(() => {
+    limparApi()
+    prepararSessao(sessaoFalsa)
+    aoChamar('GET', '/api/me', naoEncontrado)
+    aoChamar('GET', '/api/profiles/username-availability', { status: 200, body: { available: true } })
+  })
+
+  it('sends only once and takes the focus to the field the API refused', async () => {
+    let liberar = () => {}
+    aoChamar(
+      'POST',
+      '/api/me',
+      () =>
+        new Promise((resolver) => {
+          liberar = () => resolver({ status: 400, body: { errors: { displayName: 'Nome não aceito' } } })
+        }),
+    )
+    await abrirCadastro()
+    await userEvent.type(screen.getByLabelText('@usuário'), 'nova.pessoa')
+    await userEvent.type(screen.getByLabelText('Nome'), 'Nova Pessoa')
+    const criar = screen.getByRole('button', { name: 'Criar perfil' })
+
+    act(() => {
+      criar.click()
+      criar.click()
+    })
+    await waitFor(() => expect(criar).toHaveAttribute('aria-disabled', 'true'))
+    await userEvent.click(criar)
+    await act(async () => liberar())
+
+    await waitFor(() => expect(screen.getByLabelText('Nome')).toHaveFocus())
+    expect(api.POST).toHaveBeenCalledTimes(1)
   })
 })
