@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Cidade } from './api'
+import { normalizarTexto } from './validacao'
 
 export function nomeDaCidade(cidade: Cidade) {
   return [cidade.name, cidade.state].filter(Boolean).join(', ')
@@ -27,7 +28,7 @@ export function useCampoCidade(inicial: Cidade | null = null): CampoCidade {
     },
     digitar(novoTexto) {
       setCidade(null)
-      setTexto(novoTexto)
+      setTexto(normalizarTexto(novoTexto))
     },
   }
 }

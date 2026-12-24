@@ -109,6 +109,57 @@ describe('CadastroForm', () => {
     expect(enviado).toEqual({ username: 'ana.silva', displayName: 'Ana Silva', cityId: palmas.id, avatarColor: 2 })
   })
 
+  it('sends a pasted tab in the name as a space', async () => {
+    let enviado: unknown
+    aoChamar('POST', '/api/me', ({ body }: Chamada) => {
+      enviado = body
+      return { status: 201, body: perfilDaAna }
+    })
+    const user = userEvent.setup()
+    await abrirCadastro()
+
+    await user.type(screen.getByLabelText('@usuário'), 'ana.silva')
+    await user.click(screen.getByLabelText('Nome'))
+    await user.paste('Ana\tLima')
+    await user.click(screen.getByRole('button', { name: 'Criar perfil' }))
+
+    await waitFor(() => expect(enviado).toMatchObject({ displayName: 'Ana Lima' }))
+  })
+
+  it('keeps a typed space so the person can go on to the surname', async () => {
+    const user = userEvent.setup()
+    await abrirCadastro()
+
+    const nome = screen.getByLabelText('Nome')
+    await user.type(nome, 'Ana ')
+    expect(nome).toHaveValue('Ana ')
+    await user.type(nome, 'Lima')
+    expect(nome).toHaveValue('Ana Lima')
+  })
+
+  it('asks for the name when only a tab was pasted', async () => {
+    const user = userEvent.setup()
+    await abrirCadastro()
+
+    await user.type(screen.getByLabelText('@usuário'), 'ana.silva')
+    await user.click(screen.getByLabelText('Nome'))
+    await user.paste('\t')
+    await user.click(screen.getByRole('button', { name: 'Criar perfil' }))
+
+    expect(screen.getByLabelText('Nome')).toHaveAccessibleDescription(expect.stringContaining('Digite seu nome.'))
+    expect(api.POST).not.toHaveBeenCalled()
+  })
+
+  it('searches the city with a pasted tab as a space', async () => {
+    const user = userEvent.setup()
+    await abrirCadastro()
+
+    await user.click(screen.getByRole('combobox', { name: 'Cidade' }))
+    await user.paste('São\tPaulo')
+
+    await waitFor(() => expect(api.GET).toHaveBeenCalledWith('/api/cities', { params: { query: expect.objectContaining({ q: 'São Paulo' }) } }))
+  })
+
   it('blocks sending while a typed city was not picked', async () => {
     const user = userEvent.setup()
     await abrirCadastro()
@@ -139,6 +190,28 @@ describe('CadastroForm', () => {
     await waitFor(() =>
       expect(screen.getByLabelText('Nome')).toHaveAccessibleDescription(expect.stringContaining('tamanho deve ser entre 0 e 60')),
     )
+  })
+
+  it('shows the API message in the city field when the search is refused without field errors', async () => {
+    aoChamar('GET', '/api/cities', { status: 400, body: { title: 'Requisição inválida', detail: 'Texto com caractere não permitido' } })
+    const user = userEvent.setup()
+    await abrirCadastro()
+
+    await user.type(screen.getByRole('combobox', { name: 'Cidade' }), 'pal')
+
+    expect((await screen.findAllByText('Texto com caractere não permitido')).length).toBeGreaterThan(0)
+  })
+
+  it('shows the API message in the form when saving is refused without field errors', async () => {
+    aoChamar('POST', '/api/me', { status: 400, body: { title: 'Requisição inválida', detail: 'Texto com caractere não permitido' } })
+    const user = userEvent.setup()
+    await abrirCadastro()
+
+    await user.type(screen.getByLabelText('@usuário'), 'ana.silva')
+    await user.type(screen.getByLabelText('Nome'), 'Ana Silva')
+    await user.click(screen.getByRole('button', { name: 'Criar perfil' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Texto com caractere não permitido')
   })
 
   it('puts a username conflict on the username field', async () => {

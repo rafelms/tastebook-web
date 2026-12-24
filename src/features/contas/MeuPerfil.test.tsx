@@ -56,6 +56,47 @@ describe('MeuPerfil', () => {
     expect(screen.queryByText('Palmas, TO')).not.toBeInTheDocument()
   })
 
+  it('sends a pasted tab in the name as a space when editing', async () => {
+    let enviado: unknown
+    aoChamar('PATCH', '/api/me', ({ body }: Chamada) => {
+      enviado = body
+      return { status: 200, body: { ...perfilDaAna, displayName: 'Ana Lima' } }
+    })
+    const user = userEvent.setup()
+    await abrirPerfil()
+
+    await user.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    const nome = screen.getByLabelText('Nome')
+    await user.clear(nome)
+    await user.paste('Ana\tLima')
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(enviado).toEqual({ displayName: 'Ana Lima' }))
+  })
+
+  it('searches the city with a pasted tab as a space when editing', async () => {
+    const user = userEvent.setup()
+    await abrirPerfil()
+
+    await user.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    const cidade = screen.getByRole('combobox', { name: 'Cidade' })
+    await user.clear(cidade)
+    await user.paste('São\tPaulo')
+
+    await waitFor(() => expect(api.GET).toHaveBeenCalledWith('/api/cities', { params: { query: expect.objectContaining({ q: 'São Paulo' }) } }))
+  })
+
+  it('saves nothing when the form is sent unchanged', async () => {
+    const user = userEvent.setup()
+    await abrirPerfil()
+
+    await user.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(screen.queryByRole('heading', { name: 'Editar perfil' })).not.toBeInTheDocument()
+    expect(api.PATCH).not.toHaveBeenCalled()
+  })
+
   it('changes the city and the avatar color', async () => {
     let enviado: unknown
     aoChamar('PATCH', '/api/me', ({ body }: Chamada) => {

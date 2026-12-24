@@ -10,7 +10,7 @@ import { CorAvatarPicker } from './CorAvatarPicker'
 import { errosDoPerfil, type CampoDoPerfil, type ErrosDoPerfil } from './errosDoPerfil'
 import { useEditarPerfil } from './hooks'
 import { useCampoCidade, type CampoCidade } from './useCampoCidade'
-import { erroCidadePendente, erroDoNome, nomeMaximo } from './validacao'
+import { erroCidadePendente, erroDoNome, nomeMaximo, normalizarTexto } from './validacao'
 
 const removerCidade = 0
 
@@ -99,7 +99,7 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
             maxLength={nomeMaximo}
             value={nome}
             onChange={(evento) => {
-              setNome(evento.target.value)
+              setNome(normalizarTexto(evento.target.value))
               limparErroDoServidor('displayName')
             }}
             erro={erroDe('displayName')}
