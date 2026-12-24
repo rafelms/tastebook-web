@@ -4,7 +4,7 @@ Base visual do Tastebook web: tokens em `src/index.css`, componentes no padrão 
 
 ## 1. Tokens de cor
 
-Os componentes usam só os nomes semânticos (`bg-primary`, `text-muted-foreground`), nunca um hexadecimal. O tema escuro troca os valores das mesmas variáveis pela preferência do sistema (`prefers-color-scheme`), e o prefixo `dark:` segue a mesma preferência.
+Os componentes usam só os nomes semânticos (`bg-primary`, `text-muted-foreground`), nunca um hexadecimal. O tema claro é o padrão. O escuro troca os valores das mesmas variáveis quando o `<html>` tem a classe `dark`, e o prefixo `dark:` segue a mesma classe. A classe vem da escolha da pessoa (Claro, Escuro ou Seguir o sistema), aplicada antes da primeira pintura por `public/tema.js` e, com o site aberto, por `lib/tema.ts`; os dois também ajustam o `theme-color`.
 
 | Token | Claro | Escuro | Uso |
 |---|---|---|---|
@@ -44,6 +44,8 @@ Texto branco sobre o laranja brasa do PRD dá contraste 3,48:1, abaixo dos 4,5:1
 | `primary-foreground` sobre `primary` (escuro) | 6,93:1 |
 | `input` sobre `background` | 3,48:1 (borda, mínimo 3:1) |
 
+Pares do `SeletorDeTema`: borda `primary` sobre `card` 4,47:1 (claro) e 6,14:1 (escuro); borda `input` sobre `card` 3,72:1 e 3,81:1 (mínimo 3:1).
+
 Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabela.
 
 ## 2. Tipografia
@@ -76,6 +78,7 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `BrandMark`, `Logo` | `brand/` | Marcador mordido (máscara com `useId`) e logo com o nome |
 | `GoogleLogo` | `brand/` | "G" do Google no botão "Continuar com Google". Única exceção à regra de não usar hexadecimal em componente: as cores são as da marca Google, que não podem mudar |
 | `AppShell`, `BottomNav`, `SideNav` | `layout/` | Casca com navegação do celular e do computador |
+| `SeletorDeTema` | `layout/SeletorDeTema.tsx` | Seção "Aparência": `fieldset` com três radios em pílulas de 48 px, ícone Lucide e `Check` na escolhida (não depende só da cor) |
 
 Para um componente novo, primeiro veja se o [catálogo do shadcn/ui](https://ui.shadcn.com/docs/components) tem um equivalente e adapte o código dele aos tokens daqui (o `npx shadcn add` pode ser usado; o `components.json` já aponta para as pastas certas). Componentes com comportamento complexo (diálogo, folha inferior, menu, abas) usam as primitivas do Radix para herdar teclado e ARIA.
 

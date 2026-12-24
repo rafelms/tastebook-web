@@ -55,7 +55,7 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 | `/` | Início: saudação, "Buscar restaurante", cartões "Registrar visita" e "Ver ranking" e feed "Todos" com rolagem infinita | B a E | Exige login; feed e Top 5 com dados provisórios (`src/mocks/`) até a tarefa do feed |
 | `/entrar` | Entrar e criar conta com o Google ou com e-mail e senha (Supabase); criar conta por e-mail avisa para conferir a caixa de entrada; volta do Google com erro ou cancelamento mostra o aviso | A | Pronto; Google depende do provedor ligado no Supabase |
 | `/cadastro` | Completar perfil: @usuário com checagem de disponibilidade, nome, cidade (busca do IBGE) e cor do avatar | A | Pronto, aguardando teste com a API publicada |
-| `/perfil`, `/u/:username` | Meu perfil (editar nome, cidade e cor; sair) e perfil de outra pessoa | A | Pronto, aguardando teste com a API publicada |
+| `/perfil`, `/u/:username` | Meu perfil (editar nome, cidade e cor; escolher a aparência; sair) e perfil de outra pessoa | A | Pronto, aguardando teste com a API publicada |
 | `/nova-visita` | Registrar visita: restaurante pela busca (ou já escolhido, quando aberta pela página dele), estrelas começando em 4, até 20 pratos com nota e sugestão dos que o restaurante já tem, comentário; sem fotos até a etapa D | B | "Em breve" |
 | `/mapa` | Meu mapa | E | "Em breve" |
 | `/ranking` | Ranking | E | "Em breve" |
@@ -96,7 +96,7 @@ Decisões do humano para a etapa B, em 23/12/2026:
 | UX-07 | Animações de 150 a 300 ms, só em `transform` e `opacity`, e desligadas com `prefers-reduced-motion` |
 | UX-08 | Texto do corpo com 16 px ou mais; zoom do navegador nunca bloqueado; nenhuma rolagem horizontal da página |
 | UX-09 | Respeita as áreas seguras do celular (entalhe e barra de gestos) |
-| UX-10 | Tema claro e escuro pela preferência do sistema |
+| UX-10 | Tema claro por padrão, mesmo com o aparelho no escuro. Em `/perfil`, na seção Aparência, a pessoa escolhe Claro, Escuro ou Seguir o sistema. A escolha vale na hora, em todas as telas, e fica no aparelho (`localStorage`), inclusive depois de sair da conta |
 | UX-11 | Imagens com `alt` descritivo (prato e restaurante), tamanho reservado antes de carregar e carregamento sob demanda |
 | UX-12 | Feed carrega em até 2 s no 4G (PRD do produto); listas longas paginadas |
 
@@ -111,4 +111,4 @@ Enquanto a API de uma tela não existe, a tela pode mostrar dados falsos de `src
 
 ## 9. Fora do escopo do front no MVP
 
-Notificações push, modo offline com escrita, temas escolhidos à mão (só segue o sistema), animações de transição entre telas e apps nativos.
+Notificações push, modo offline com escrita, animações de transição entre telas e apps nativos.

@@ -2,7 +2,7 @@
 @import 'tw-animate-css';
 @import '@fontsource-variable/inter';
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --radius: 1.25rem;
@@ -37,32 +37,30 @@
   --nav-foreground: #f6efe6;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1f1b18;
-    --foreground: #f6efe6;
-    --card: #2a2521;
-    --card-foreground: #f6efe6;
-    --popover: #2a2521;
-    --popover-foreground: #f6efe6;
-    --primary: #f08a60;
-    --primary-foreground: #1f1b18;
-    --secondary: #3a332d;
-    --secondary-foreground: #f6efe6;
-    --muted: #3a332d;
-    --muted-foreground: #b3a89c;
-    --accent: #40331a;
-    --accent-foreground: #f6efe6;
-    --destructive: #f2867d;
-    --border: #3a332d;
-    --input: #8c7d70;
-    --ring: #f08a60;
+:root.dark {
+  --background: #1f1b18;
+  --foreground: #f6efe6;
+  --card: #2a2521;
+  --card-foreground: #f6efe6;
+  --popover: #2a2521;
+  --popover-foreground: #f6efe6;
+  --primary: #f08a60;
+  --primary-foreground: #1f1b18;
+  --secondary: #3a332d;
+  --secondary-foreground: #f6efe6;
+  --muted: #3a332d;
+  --muted-foreground: #b3a89c;
+  --accent: #40331a;
+  --accent-foreground: #f6efe6;
+  --destructive: #f2867d;
+  --border: #3a332d;
+  --input: #8c7d70;
+  --ring: #f08a60;
 
-    --brand-text: #f08a60;
-    --sage-text: #9dbfa2;
-    --nav: #f6efe6;
-    --nav-foreground: #1f1b18;
-  }
+  --brand-text: #f08a60;
+  --sage-text: #9dbfa2;
+  --nav: #f6efe6;
+  --nav-foreground: #1f1b18;
 }
 
 @theme inline {
@@ -110,8 +108,12 @@
   }
 
   html {
-    color-scheme: light dark;
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
