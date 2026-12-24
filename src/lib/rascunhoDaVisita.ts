@@ -36,7 +36,7 @@ export function escreverRascunho(dados: Record<string, unknown>) {
   }
 }
 
-function dentroDaValidade(salvoEm: unknown) {
+export function dentroDaValidade(salvoEm: unknown) {
   if (typeof salvoEm !== 'number') {
     return false
   }

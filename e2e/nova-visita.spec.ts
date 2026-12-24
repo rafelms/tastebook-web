@@ -14,6 +14,7 @@ const restaurante = {
   rating: 87,
   ratingCount: 23,
 }
+const forno = { ...restaurante, id: 'r2', name: 'Forno de Pedra' }
 const bia = { username: 'bia', displayName: 'Bia Lopes', avatarColor: 1 }
 const pratos = [
   { id: 'p1', name: 'Tagliatelle ao ragu', rating: 91, ratingCount: 12, addedBy: bia },
@@ -37,7 +38,7 @@ async function simular(page: Page, { cardapio = pratos } = {}) {
       }
       await responder(route, rede.resposta, { id: 'v1' })
     } else if (caminho === '/api/restaurants') {
-      await responder(route, 200, { items: [restaurante], page: 0, size: 20, totalItems: 1, totalPages: 1 })
+      await responder(route, 200, { items: [restaurante, forno], page: 0, size: 20, totalItems: 2, totalPages: 1 })
     } else if (caminho.endsWith('/dishes')) {
       await responder(route, 200, { items: cardapio, page: 0, size: 20, totalItems: cardapio.length, totalPages: 1 })
     } else if (caminho.endsWith('/ratings')) {
@@ -46,7 +47,7 @@ async function simular(page: Page, { cardapio = pratos } = {}) {
       const items = envios.length ? [{ id: 'v1', author: bia, stars: 4, comment: 'Acabou de sair.', dishes: [] }] : []
       await responder(route, 200, { items, nextCursor: null })
     } else {
-      await responder(route, 200, restaurante)
+      await responder(route, 200, caminho.endsWith('/r2') ? forno : restaurante)
     }
   })
   await page.goto('/')
@@ -535,50 +536,101 @@ test('the login expires in the middle of a visit, and it is published after sign
   expect(await rascunhoGuardado(page)).toBeNull()
 })
 
-test('a reload while publishing brings the visit back with the warning before the questions', async ({ page }) => {
+const incerto = 'Não deu para confirmar se a visita foi publicada.'
+const linkDoAviso = (page: Page) => page.getByRole('alert').getByRole('link', { name: 'Abrir a página do restaurante em outra aba' })
+
+async function semResposta(page: Page) {
   await simular(page)
   await page.route(/\/api\/visits$/, (route) =>
     route.request().method() === 'POST' ? new Promise(() => {}) : route.fallback(),
   )
+}
+
+async function registrarPelaPagina(page: Page, id: string) {
+  await page.goto(`/r/${id}`)
+  await page.getByRole('main').getByRole('link', { name: 'Registrar visita' }).filter({ visible: true }).first().click()
+  await expect(titulo(page, 'Nova visita')).toBeVisible()
+}
+
+async function publicarSemResposta(page: Page) {
+  await publicar(page).click()
+  await expect(page.getByRole('button', { name: 'Publicando…' })).toBeVisible()
+}
+
+async function avisoEntre(page: Page) {
+  const caixa = async (nome: string) => (await page.getByRole('heading', { level: 2, name: nome }).boundingBox())!.y
+  const doAviso = (await page.getByRole('alert').boundingBox())!.y
+  const daTroca = (await page.getByRole('button', { name: 'Trocar' }).boundingBox())!.y
+  expect(doAviso).toBeGreaterThan(daTroca)
+  expect(doAviso).toBeLessThan(await caixa('O que você provou?'))
+}
+
+test('a reload while publishing brings the visit back with the warning below the restaurant', async ({ page }) => {
+  await semResposta(page)
   await abrirDoInicio(page)
   await escolher(page)
   await page.getByRole('textbox', { name: 'Como foi a experiência?' }).fill('Enviando.')
-  await publicar(page).click()
-  await expect(page.getByRole('button', { name: 'Publicando…' })).toBeVisible()
+  await publicarSemResposta(page)
 
   await page.reload()
 
   await expect(recuperamos(page)).toBeVisible()
-  const alerta = page.getByRole('alert')
-  await expect(alerta).toContainText('Não deu para confirmar se a visita foi publicada.')
-  await expect(alerta.getByRole('link', { name: 'Abrir a página do restaurante em outra aba' })).toHaveAttribute('href', '/r/r1')
-  await expect(alerta).toBeInViewport()
-  const doAlerta = (await alerta.boundingBox())!
-  const daPergunta = (await page.getByRole('heading', { level: 2, name: 'Onde você comeu?' }).boundingBox())!
-  expect(doAlerta.y).toBeLessThan(daPergunta.y)
+  await expect(page.getByRole('alert')).toContainText(incerto)
+  await expect(linkDoAviso(page)).toHaveAttribute('href', '/r/r1')
+  await avisoEntre(page)
 
   await page.getByRole('button', { name: 'Começar de novo' }).click()
 
-  await expect(alerta).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: 'Como foi a experiência?' })).toHaveValue('')
   expect(await rascunhoGuardado(page)).toBeNull()
+  await escolher(page)
+  await expect(page.getByRole('alert')).toContainText(incerto)
 })
 
-test('publishing without changing anything from the restaurant page comes back after a reload', async ({ page }) => {
-  await simular(page)
-  await page.route(/\/api\/visits$/, (route) =>
-    route.request().method() === 'POST' ? new Promise(() => {}) : route.fallback(),
-  )
-  await page.goto('/r/r1')
-  await page.getByRole('main').getByRole('link', { name: 'Registrar visita' }).filter({ visible: true }).first().click()
-  await expect(titulo(page, 'Nova visita')).toBeVisible()
-  await publicar(page).click()
-  await expect(page.getByRole('button', { name: 'Publicando…' })).toBeVisible()
+test('publishing without changing anything keeps only the warning after a reload', async ({ page }) => {
+  await semResposta(page)
+  await registrarPelaPagina(page, 'r1')
+  await publicarSemResposta(page)
 
   await page.reload()
 
-  await expect(recuperamos(page)).toBeVisible()
-  await expect(page.getByRole('alert')).toContainText('Não deu para confirmar se a visita foi publicada.')
-  await expect(page.getByRole('button', { name: 'Trocar' })).toBeVisible()
-  await expect(page.getByText('Cantina Aurora')).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText(incerto)
+  await expect(page.getByText('Recuperamos o que você tinha preenchido.')).toHaveCount(0)
+  await avisoEntre(page)
+  expect(await rascunhoGuardado(page)).toBeNull()
+})
+
+for (const [nome, naOutraPagina] of [
+  ['typing', (page: Page) => page.getByRole('textbox', { name: 'Como foi a experiência?' }).pressSequentially('a')],
+  ['tapping "Trocar"', (page: Page) => page.getByRole('button', { name: 'Trocar' }).click()],
+] as const) {
+  test(`a send without answer is still told after ${nome} on the page of another restaurant`, async ({ page }) => {
+    await semResposta(page)
+    await registrarPelaPagina(page, 'r1')
+    await publicarSemResposta(page)
+    await registrarPelaPagina(page, 'r2')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await naOutraPagina(page)
+
+    await registrarPelaPagina(page, 'r1')
+
+    await expect(page.getByRole('alert')).toContainText(incerto)
+    await expect(linkDoAviso(page)).toHaveAttribute('href', '/r/r1')
+  })
+}
+
+test('a send without answer is still told after changing the restaurant while it was being sent', async ({ page }) => {
+  await semResposta(page)
+  await registrarPelaPagina(page, 'r1')
+  await publicarSemResposta(page)
+  await page.getByRole('button', { name: 'Trocar' }).click()
+  await page.getByRole('searchbox', { name: 'Busque pelo nome ou bairro' }).fill('forno')
+  await page.getByRole('button', { name: /Forno de Pedra/ }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+
+  await registrarPelaPagina(page, 'r1')
+
+  await expect(page.getByRole('alert')).toContainText(incerto)
+  await expect(linkDoAviso(page)).toHaveAttribute('href', '/r/r1')
 })

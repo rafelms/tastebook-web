@@ -1,5 +1,6 @@
 import { isAuthError } from '@supabase/supabase-js'
 import { mensagemGenerica, mensagemLimite, mensagemSemConexao } from '@/lib/apiError'
+import { apagarEnvios } from '@/lib/enviosSemConfirmacao'
 import { apagarRascunho } from '@/lib/rascunhoDaVisita'
 import { supabase } from '@/lib/supabase'
 
@@ -50,15 +51,20 @@ export async function entrarComGoogle() {
   }
 }
 
+function esquecerAVisita() {
+  apagarRascunho()
+  apagarEnvios()
+}
+
 export async function sair() {
   const { error } = await supabase.auth.signOut({ scope: 'local' })
   if (!error) {
-    apagarRascunho()
+    esquecerAVisita()
     return
   }
   const { data } = await supabase.auth.getSession()
   if (!data.session) {
-    apagarRascunho()
+    esquecerAVisita()
   }
   throw error
 }

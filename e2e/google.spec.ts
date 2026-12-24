@@ -51,7 +51,6 @@ test('gives the draft of the new visit back after signing in with Google', async
     usuario: sessaoFalsa().user.id,
     entrada: 'default',
     salvoEm: Date.now(),
-    semConfirmacao: null,
     restaurante: { id: 'r1', nome: 'Cantina Aurora' },
     estrelas: 5,
     pratos: [{ nome: 'Lasanha', nota: '9' }],

@@ -5,6 +5,7 @@ import {
   escreverRascunho,
   lerRascunhoGuardado,
 } from '@/lib/rascunhoDaVisita'
+import { maximoDoNomeDoRestaurante } from '@/lib/restaurantes'
 import { chaveDoNome, linhaVazia, maximoDaNota, maximoDePratos, maximoDoNomeDoPrato, type PratoPreenchido } from './pratos'
 
 export const estrelasIniciais = 4
@@ -20,12 +21,13 @@ export type ConteudoDaVisita = {
 export type Rascunho = ConteudoDaVisita & {
   id: string
   entrada: string
-  semConfirmacao: string | null
 }
+
+export type RascunhoDevolvido = Rascunho & { completado: boolean }
 
 const encerrados = new Set<string>()
 
-export function novoIdDeRascunho() {
+export function novoId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 }
 
@@ -56,14 +58,14 @@ function lerRascunho(usuario: string): Rascunho | undefined {
   if (!guardado) {
     return undefined
   }
-  const { id, entrada, semConfirmacao, restaurante, estrelas, pratos, comentario } = guardado
+  const { id, entrada, restaurante, estrelas, pratos, comentario } = guardado
   const restauranteLido = restaurante === null ? null : lerItem(restaurante)
   const pratosLidos = Array.isArray(pratos) && pratos.length <= maximoDePratos ? pratos.map(lerPrato) : undefined
   if (
     typeof id !== 'string' ||
     typeof entrada !== 'string' ||
-    (semConfirmacao !== null && typeof semConfirmacao !== 'string') ||
     restauranteLido === undefined ||
+    (restauranteLido !== null && restauranteLido.nome.length > maximoDoNomeDoRestaurante) ||
     typeof estrelas !== 'number' ||
     ![1, 2, 3, 4, 5].includes(estrelas) ||
     !pratosLidos?.every((prato) => prato !== undefined) ||
@@ -73,7 +75,7 @@ function lerRascunho(usuario: string): Rascunho | undefined {
     apagarRascunho()
     return undefined
   }
-  return { id, entrada, semConfirmacao, restaurante: restauranteLido, estrelas, pratos: pratosLidos, comentario }
+  return { id, entrada, restaurante: restauranteLido, estrelas, pratos: pratosLidos, comentario }
 }
 
 function comOPrato(pratos: PratoPreenchido[], nome: string) {
@@ -89,7 +91,11 @@ function comOPrato(pratos: PratoPreenchido[], nome: string) {
   return pratos.length < maximoDePratos ? [...pratos, novo] : pratos
 }
 
-export function rascunhoParaDevolver(usuario: string, inicial: EstadoNovaVisita | undefined, entrada: string) {
+export function rascunhoParaDevolver(
+  usuario: string,
+  inicial: EstadoNovaVisita | undefined,
+  entrada: string,
+): RascunhoDevolvido | undefined {
   const rascunho = lerRascunho(usuario)
   if (!rascunho) {
     return undefined
@@ -100,15 +106,24 @@ export function rascunhoParaDevolver(usuario: string, inicial: EstadoNovaVisita 
     return undefined
   }
   const pratos = inicial?.prato && !mesmaEntrada ? comOPrato(rascunho.pratos, inicial.prato.nome) : rascunho.pratos
-  const devolvido = { ...rascunho, pratos }
-  const temOQueDevolver =
-    devolvido.semConfirmacao !== null || formularioSujo(devolvido, inicial?.restaurante.id, inicial?.prato?.nome ?? '')
-  return temOQueDevolver ? devolvido : undefined
+  const devolvido = { ...rascunho, pratos, completado: pratos !== rascunho.pratos }
+  if (!formularioSujo(devolvido, inicial?.restaurante.id, inicial?.prato?.nome ?? '')) {
+    apagarRascunho()
+    return undefined
+  }
+  return devolvido
 }
 
-export function gravarRascunho(usuario: string, rascunho: Rascunho, preenchido: boolean) {
+export function assumirRascunho(idAnterior: string, id: string) {
+  const guardado = lerRascunhoGuardado()
+  if (guardado?.id === idAnterior) {
+    escreverRascunho({ ...guardado, id })
+  }
+}
+
+export function gravarRascunho(usuario: string, rascunho: Rascunho) {
   if (!encerrados.has(rascunho.id)) {
-    escreverRascunho({ ...rascunho, preenchido, usuario, salvoEm: Date.now() })
+    escreverRascunho({ ...rascunho, usuario, salvoEm: Date.now() })
   }
 }
 
@@ -121,16 +136,4 @@ export function descartarRascunho(id: string) {
 export function encerrarRascunho(id: string) {
   encerrados.add(id)
   descartarRascunho(id)
-}
-
-export function desfazerMarcaDoEnvio(id: string, marcaAnterior: string | null) {
-  const guardado = lerRascunhoGuardado()
-  if (guardado?.id !== id) {
-    return
-  }
-  if (marcaAnterior === null && guardado.preenchido === false) {
-    apagarRascunho()
-  } else {
-    escreverRascunho({ ...guardado, semConfirmacao: marcaAnterior })
-  }
 }

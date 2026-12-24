@@ -6,6 +6,8 @@ export type ResumoDoRestaurante = components['schemas']['RestaurantSummaryRespon
 export type DetalheDoRestaurante = components['schemas']['RestaurantDetailResponse']
 export type Prato = components['schemas']['DishResponse']
 
+export const maximoDoNomeDoRestaurante = 120
+
 export const chavesDoRestaurante = {
   buscas: ['restaurantes', 'busca'] as const,
   busca: (termo: string) => ['restaurantes', 'busca', termo] as const,

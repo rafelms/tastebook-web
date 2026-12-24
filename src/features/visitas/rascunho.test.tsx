@@ -29,7 +29,6 @@ const rascunho = (troca: Record<string, unknown> = {}) => ({
   usuario: 'usuario-1',
   entrada: 'outra-entrada',
   salvoEm: Date.now(),
-  semConfirmacao: null,
   restaurante: { id: 'r1', nome: 'Cantina Aurora' },
   estrelas: 5,
   pratos: [{ nome: 'Lasanha', nota: '9' }],
@@ -37,6 +36,12 @@ const rascunho = (troca: Record<string, unknown> = {}) => ({
   ...troca,
 })
 const guardar = (troca?: Record<string, unknown>) => window.localStorage.setItem(chave, JSON.stringify(rascunho(troca)))
+
+const chaveDosEnvios = 'tastebook:envios-sem-confirmacao'
+const marcas = () => JSON.parse(window.localStorage.getItem(chaveDosEnvios) ?? '[]') as { id: string; restaurante: string }[]
+const restaurantesMarcados = () => marcas().map((marca) => marca.restaurante)
+const marca = (troca: Record<string, unknown> = {}) => ({ id: 'envio-antigo', usuario: 'usuario-1', restaurante: 'r1', em: Date.now(), ...troca })
+const marcar = (...envios: unknown[]) => window.localStorage.setItem(chaveDosEnvios, JSON.stringify(envios.length ? envios : [marca()]))
 
 const comentario = () => screen.getByRole('textbox', { name: 'Como foi a experiência?' })
 const nomesDosPratos = () => screen.queryAllByRole('combobox', { name: /Nome do prato/ }).map((campo) => (campo as HTMLInputElement).value)
@@ -105,7 +110,6 @@ describe('saving the draft', () => {
       estrelas: 5,
       pratos: [{ nome: 'Lasanha', nota: '9,5' }],
       comentario: 'Voltaria.',
-      semConfirmacao: null,
     })
   })
 
@@ -304,17 +308,23 @@ describe('arriving from the page of a restaurant', () => {
     expect(guardado()).toMatchObject({ restaurante: { id: 'r2' }, comentario: 'Novo.' })
   })
 
-  it('replaces the older draft by publishing another visit, even without filling anything', async () => {
+  it('keeps the draft of one restaurant when another visit is published without changing anything', async () => {
     guardar()
-    const responder = segurarEnvio()
     const { router } = await abrir(doForno)
 
     await publicar()
 
-    expect(guardado()).toMatchObject({ restaurante: { id: 'r2' }, semConfirmacao: 'r2' })
-    await responder(201)
     await waitFor(() => expect(router.state.location.pathname).toBe('/r/r2'))
-    expect(guardado()).toBeNull()
+    expect(guardado()).toMatchObject({ id: idAntigo, restaurante: { id: 'r1' }, comentario: 'Voltaria.' })
+    for (const [estado, entrada, volta] of [
+      [doForno, 'entrada-2', false],
+      [daCantina, 'entrada-3', true],
+      [undefined, 'entrada-4', true],
+    ] as const) {
+      cleanup()
+      await abrir(estado, entrada)
+      expect((comentario() as HTMLTextAreaElement).value, entrada).toBe(volta ? 'Voltaria.' : '')
+    }
   })
 
   it('gives back after a reload even when the person had changed the restaurant', async () => {
@@ -384,12 +394,13 @@ describe('when the draft is erased', () => {
     await escolher()
     await publicar()
     await userEvent.type(comentario(), 'Mais uma coisa.')
-    expect(guardado()).toMatchObject({ semConfirmacao: 'r1' })
+    expect(restaurantesMarcados()).toEqual(['r1'])
 
     await responder(201)
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/r/r1'))
     expect(guardado()).toBeNull()
+    expect(marcas()).toEqual([])
   })
 
   it('is when the person confirms "Sair", not when they stay', async () => {
@@ -453,9 +464,9 @@ describe('when the draft is erased', () => {
   })
 })
 
-describe('a publication cut in the middle', () => {
+describe('the mark of a send without confirmation', () => {
   async function perderOLoginEnviando() {
-    const responder = segurarEnvio()
+    const responder = segurarEnvios()
     const { router } = await abrir()
     await escolher()
     await userEvent.type(comentario(), 'Enviando.')
@@ -463,56 +474,334 @@ describe('a publication cut in the middle', () => {
     await waitFor(() => expect(api.POST).toHaveBeenCalled())
     act(() => mudarSessao(null))
     await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'))
-    return { router, responder }
+    return { router, responder: (status: number) => responder(0, status) }
   }
 
-  it('comes back with the warning above the questions, and the link to the restaurant', async () => {
-    const { router } = await perderOLoginEnviando()
+  it('is written before the request leaves, apart from the draft', async () => {
+    let noEnvio: unknown[] = []
+    aoChamar('POST', '/api/visits', () => {
+      noEnvio = [marcas(), guardado()]
+      return { status: 503, body: {} }
+    })
+    await abrir(daCantina)
 
-    act(() => mudarSessao(sessaoFalsa))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/nova-visita'))
-    await pronto()
+    await publicar()
 
-    const alerta = screen.getByRole('alert')
-    expect(alerta).toHaveTextContent(incerto)
-    expect(within(alerta).getByRole('link', { name: 'Abrir a página do restaurante em outra aba' })).toHaveAttribute('href', '/r/r1')
-    const primeira = screen.getByRole('heading', { level: 2, name: 'Onde você comeu?' })
-    expect(alerta.compareDocumentPosition(primeira) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    await userEvent.type(comentario(), ' Conferi.')
-    expect(screen.getByRole('alert')).toBe(alerta)
-  })
-
-  it('keeps the link on the restaurant of that publication after the person changes it', async () => {
-    guardar({ semConfirmacao: 'r1' })
-    await abrir()
-    const link = () => within(screen.getByRole('alert')).getByRole('link', { name: 'Abrir a página do restaurante em outra aba' })
-
-    await userEvent.click(screen.getByRole('button', { name: 'Trocar' }))
-    expect(link()).toHaveAttribute('href', '/r/r1')
-    await escolher(/Forno de Pedra/)
-
-    expect(link()).toHaveAttribute('href', '/r/r1')
-    cleanup()
-    await abrir()
-    expect(screen.getByText('Forno de Pedra')).toBeInTheDocument()
-    expect(link()).toHaveAttribute('href', '/r/r1')
+    await waitFor(() =>
+      expect(noEnvio).toEqual([[{ id: expect.any(String), usuario: 'usuario-1', restaurante: 'r1', em: expect.any(Number) }], null]),
+    )
+    expect(guardado()).toBeNull()
   })
 
   it.each([
-    ['is erased when the late answer says it was published', 201, undefined],
-    ['loses the warning when the late answer refuses it', 401, null],
-    ['keeps the warning when the late answer says nothing', 503, 'r1'],
-  ])('%s', async (_nome, status, marca) => {
+    ['leaves on success seen on the screen', 201, []],
+    ['leaves on a sure refusal', 429, []],
+    ['stays when nothing is known', 503, ['r1']],
+  ])('%s', async (_nome, status, ficam) => {
+    aoChamar('POST', '/api/visits', { status, body: status === 201 ? { id: 'v1' } : {} })
+    await abrir(daCantina)
+
+    await publicar()
+
+    await waitFor(() => expect(api.POST).toHaveBeenCalled())
+    await waitFor(() => expect(restaurantesMarcados()).toEqual(ficam))
+  })
+
+  it.each([
+    ['stays when the success arrives after the screen is gone', 201, ['r1']],
+    ['leaves when the refusal arrives after the screen is gone', 401, []],
+    ['stays when the late answer says nothing', 503, ['r1']],
+  ])('%s', async (_nome, status, ficam) => {
     const { responder } = await perderOLoginEnviando()
-    expect(guardado()).toMatchObject({ semConfirmacao: 'r1' })
 
     await responder(status)
 
-    if (marca === undefined) {
-      expect(guardado()).toBeNull()
-    } else {
-      expect(guardado()).toMatchObject({ comentario: 'Enviando.', semConfirmacao: marca })
+    expect(restaurantesMarcados()).toEqual(ficam)
+  })
+
+  it('leaves only for the restaurant whose confirmation was seen', async () => {
+    marcar(marca(), marca({ id: 'outro', restaurante: 'r2' }))
+    const { router } = await abrir(daCantina)
+
+    await publicar()
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/r/r1'))
+    expect(restaurantesMarcados()).toEqual(['r2'])
+  })
+
+  it('stays after "Começar de novo" and "Sair" of the form', async () => {
+    marcar()
+    guardar()
+    const { router } = await abrir(daCantina)
+
+    await comecarDeNovo()
+    expect(avisos()).toHaveLength(1)
+    await userEvent.type(comentario(), 'a')
+    await userEvent.click(linkInicio())
+    await userEvent.click(await screen.findByRole('button', { name: 'Sair' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(guardado()).toBeNull()
+    expect(restaurantesMarcados()).toEqual(['r1'])
+  })
+
+  it('leaves when the person signs out of the account', async () => {
+    marcar()
+    renderRota('/perfil')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sair' }))
+
+    await waitFor(() => expect(marcas()).toEqual([]))
+  })
+
+  it('leaves when another account signs in', async () => {
+    marcar()
+    await abrir(daCantina)
+
+    act(() => mudarSessao({ ...sessaoFalsa, user: { ...sessaoFalsa.user, id: 'usuario-2' } }))
+
+    await waitFor(() => expect(avisos()).toHaveLength(0))
+    expect(marcas()).toEqual([])
+  })
+
+  it.each([
+    ['older than 24 hours', marca({ em: Date.now() - 25 * 3_600_000 })],
+    ['from another account', marca({ usuario: 'usuario-2' })],
+    ['without a restaurant', marca({ restaurante: 7 })],
+    ['with a broken time', marca({ em: 'ontem' })],
+    ['that is not an object', 'r1'],
+  ])('is ignored when %s', async (_nome, envio) => {
+    marcar(envio)
+
+    await abrir(daCantina)
+
+    expect(avisos()).toHaveLength(0)
+    expect(marcas()).toEqual([])
+  })
+
+  it('ignores a list that cannot be read', async () => {
+    window.localStorage.setItem(chaveDosEnvios, '{quebrado')
+
+    await abrir(daCantina)
+
+    expect(avisos()).toHaveLength(0)
+  })
+})
+
+describe('the warning of a send without confirmation', () => {
+  function contarAvisosNovos() {
+    let novos = 0
+    const observador = new MutationObserver((mudancas) => {
+      for (const no of mudancas.flatMap((mudanca) => [...mudanca.addedNodes])) {
+        if (no instanceof HTMLElement && (no.matches('[role="alert"]') || no.querySelector('[role="alert"]'))) {
+          novos += 1
+        }
+      }
+    })
+    observador.observe(document.body, { childList: true, subtree: true })
+    return () => {
+      observador.disconnect()
+      return novos
     }
+  }
+  const escolha = () => screen.getByRole('button', { name: 'Trocar' })
+  const pergunta = () => screen.getByRole('heading', { level: 2, name: 'O que você provou?' })
+  const vemDepois = (antes: Node, depois: Node) => Boolean(antes.compareDocumentPosition(depois) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  it('sits right below the chosen restaurant, with the link, without stopping the publication', async () => {
+    marcar()
+    const { router } = await abrir(daCantina)
+
+    const [aviso] = avisos()
+    expect(vemDepois(escolha(), aviso!)).toBe(true)
+    expect(vemDepois(aviso!, pergunta())).toBe(true)
+    expect(linkDoAviso()).toHaveAttribute('href', '/r/r1')
+    expect(screen.queryByText(recuperamos)).not.toBeInTheDocument()
+
+    await publicar()
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/r/r1'))
+  })
+
+  it('follows the restaurant chosen by search and by "Trocar"', async () => {
+    marcar()
+    await abrir()
+    expect(avisos()).toHaveLength(0)
+
+    await escolher()
+    expect(linkDoAviso()).toHaveAttribute('href', '/r/r1')
+    await trocar()
+    expect(avisos()).toHaveLength(0)
+    await escolher(/Forno de Pedra/)
+
+    expect(avisos()).toHaveLength(0)
+  })
+
+  it('shows nothing new while the first send is on its way', async () => {
+    const responder = segurarEnvios()
+    await abrir(daCantina)
+    const contar = contarAvisosNovos()
+
+    await publicar()
+    await waitFor(() => expect(api.POST).toHaveBeenCalled())
+
+    expect(contar()).toBe(0)
+    await responder(0, 503)
+    expect(avisos()).toHaveLength(1)
+  })
+
+  it('is a single one after the first and after the second send without answer', async () => {
+    aoChamar('POST', '/api/visits', { status: 503, body: {} })
+    await abrir(daCantina)
+
+    for (const envios of [1, 2]) {
+      await publicar()
+      await waitFor(() => expect(restaurantesMarcados()).toHaveLength(envios))
+      await waitFor(() => expect(avisos()).toHaveLength(1))
+      expect(vemDepois(pergunta(), avisos()[0]!)).toBe(true)
+      expect(linkDoAviso()).toHaveAttribute('href', '/r/r1')
+    }
+  })
+
+  it('does not count a second click while sending', async () => {
+    const responder = segurarEnvios()
+    await abrir(daCantina)
+
+    const botao = screen.getByRole('button', { name: 'Publicar visita' })
+    await userEvent.click(botao)
+    await userEvent.click(botao)
+    await responder(0, 429)
+
+    expect(api.POST).toHaveBeenCalledTimes(1)
+    expect(marcas()).toEqual([])
+  })
+
+  it('keeps pointing to the restaurant sent when it changes during the send', async () => {
+    const responder = segurarEnvios()
+    await abrir(daCantina)
+    await publicar()
+    await trocar()
+    await escolher(/Forno de Pedra/)
+
+    await responder(0, 503)
+
+    expect(avisos()).toHaveLength(1)
+    expect(linkDoAviso()).toHaveAttribute('href', '/r/r1')
+    await trocar()
+    await escolher()
+    expect(avisos()).toHaveLength(1)
+  })
+
+  it('is the one of the chosen restaurant when that one is marked too', async () => {
+    marcar(marca({ restaurante: 'r2' }))
+    aoChamar('POST', '/api/visits', { status: 503, body: {} })
+    await abrir(daCantina)
+    await publicar()
+    await waitFor(() => expect(avisos()).toHaveLength(1))
+
+    await trocar()
+    await escolher(/Forno de Pedra/)
+
+    expect(avisos()).toHaveLength(1)
+    expect(linkDoAviso()).toHaveAttribute('href', '/r/r2')
+  })
+
+  it('still shows with the storage blocked', async () => {
+    for (const metodo of ['getItem', 'setItem', 'removeItem'] as const) {
+      vi.spyOn(Storage.prototype, metodo).mockImplementation(() => {
+        throw new Error('bloqueado')
+      })
+    }
+    aoChamar('POST', '/api/visits', { status: 503, body: {} })
+    await abrir(daCantina)
+
+    await publicar()
+
+    await waitFor(() => expect(avisos()).toHaveLength(1))
+    expect(linkDoAviso()).toHaveAttribute('href', '/r/r1')
+  })
+
+  it('appears when another tab writes the mark', async () => {
+    await abrir(daCantina)
+
+    marcar()
+    act(() => void window.dispatchEvent(new StorageEvent('storage')))
+
+    expect(avisos()).toHaveLength(1)
+  })
+
+  it('never shows the mark of another account, even one written by another tab', async () => {
+    await abrir(daCantina)
+
+    marcar(marca({ usuario: 'usuario-2' }))
+    act(() => void window.dispatchEvent(new StorageEvent('storage')))
+
+    expect(avisos()).toHaveLength(0)
+  })
+
+  it('tells again when the restaurant is chosen, after an unchanged send cut by the login', async () => {
+    segurarEnvios()
+    const { router } = await abrir(daCantina)
+    await publicar()
+    await waitFor(() => expect(api.POST).toHaveBeenCalled())
+
+    await perderEVoltar(router)
+    expect(screen.queryByText(recuperamos)).not.toBeInTheDocument()
+    await escolher()
+
+    expect(avisos()).toHaveLength(1)
+  })
+
+  it('goes away from the open form when the old send is refused late', async () => {
+    const responder = segurarEnvios()
+    const { router } = await abrir()
+    await escolher()
+    await publicar()
+    await waitFor(() => expect(api.POST).toHaveBeenCalled())
+    await perderEVoltar(router)
+    expect(avisos()).toHaveLength(1)
+
+    await responder(0, 401)
+
+    expect(avisos()).toHaveLength(0)
+  })
+
+  it('does not ask before leaving when nothing else was filled', async () => {
+    marcar()
+    const { router } = await abrir(daCantina)
+
+    await userEvent.click(linkInicio())
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  it('comes back with the draft after the login expires', async () => {
+    const responder = segurarEnvios()
+    const { router } = await abrir()
+    await escolher()
+    await userEvent.type(comentario(), 'Enviando.')
+    await publicar()
+    await waitFor(() => expect(api.POST).toHaveBeenCalled())
+
+    await perderEVoltar(router)
+
+    expect(comentario()).toHaveValue('Enviando.')
+    expect(avisos()).toHaveLength(1)
+    await responder(0, 503)
+    expect(avisos()).toHaveLength(1)
+  })
+})
+
+describe('a late write', () => {
+  it('does not bring back a draft that was closed', () => {
+    const conteudo = { restaurante: null, estrelas: 4, pratos: [], comentario: 'Tarde demais.' }
+    const atual = { ...conteudo, id: 'encerrado', entrada: 'x' }
+    gravarRascunho('usuario-1', atual)
+
+    encerrarRascunho('encerrado')
+    gravarRascunho('usuario-1', atual)
+
+    expect(guardado()).toBeNull()
   })
 
   it('does not let a late success erase the draft started afterwards', async () => {
@@ -534,97 +823,6 @@ describe('a publication cut in the middle', () => {
     expect(guardado()).toMatchObject({ comentario: 'Segunda.' })
   })
 
-  it('shows no warning on a reload after the server refused the visit', async () => {
-    aoChamar('POST', '/api/visits', { status: 429, body: {} })
-    await abrir()
-    await escolher()
-    await userEvent.type(comentario(), 'Limite.')
-    await publicar()
-    expect(await screen.findByRole('alert')).toHaveTextContent('limite')
-    cleanup()
-
-    await abrir()
-
-    expect(comentario()).toHaveValue('Limite.')
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-})
-
-describe('a late write', () => {
-  it('does not bring back a draft that was closed', () => {
-    const conteudo = { restaurante: null, estrelas: 4, pratos: [], comentario: 'Tarde demais.' }
-    const atual = { ...conteudo, id: 'encerrado', entrada: 'x', semConfirmacao: null }
-    gravarRascunho('usuario-1', atual, true)
-
-    encerrarRascunho('encerrado')
-    gravarRascunho('usuario-1', atual, true)
-
-    expect(guardado()).toBeNull()
-  })
-})
-
-describe('publishing without changing anything', () => {
-  const intacto = (troca: Record<string, unknown> = {}) =>
-    rascunho({ estrelas: 4, pratos: [{ nome: '', nota: '' }], comentario: '', semConfirmacao: 'r1', preenchido: false, ...troca })
-  const guardarIntacto = (troca?: Record<string, unknown>) => window.localStorage.setItem(chave, JSON.stringify(intacto(troca)))
-
-  async function sair() {
-    await userEvent.click(linkInicio())
-    await userEvent.click(await screen.findByRole('button', { name: 'Sair' }))
-  }
-
-  it('saves the draft with the mark before the request leaves', async () => {
-    let noEnvio: unknown
-    aoChamar('POST', '/api/visits', () => {
-      noEnvio = guardado()
-      return { status: 201, body: { id: 'v1' } }
-    })
-    await abrir(daCantina)
-    expect(guardado()).toBeNull()
-
-    await publicar()
-
-    await waitFor(() => expect(noEnvio).toMatchObject({ restaurante: { id: 'r1' }, semConfirmacao: 'r1' }))
-  })
-
-  it.each([
-    ['erases it on success', 201, false],
-    ['erases it on a sure refusal', 429, false],
-    ['keeps it when nothing is known', 503, true],
-  ])('%s', async (_nome, status, fica) => {
-    const responder = segurarEnvio()
-    await abrir(daCantina)
-    await publicar()
-
-    await responder(status)
-
-    expect(guardado() !== null).toBe(fica)
-  })
-
-  it('does not ask before leaving after a sure refusal', async () => {
-    aoChamar('POST', '/api/visits', { status: 429, body: {} })
-    const { router } = await abrir(daCantina)
-    await publicar()
-    await screen.findByRole('alert')
-
-    await userEvent.click(linkInicio())
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
-  })
-
-  it('erases it on a refusal that arrives after the screen is gone', async () => {
-    const responder = segurarEnvio()
-    const { router } = await abrir(daCantina)
-    await publicar()
-    act(() => mudarSessao(null))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'))
-    expect(guardado()).toMatchObject({ semConfirmacao: 'r1' })
-
-    await responder(401)
-
-    expect(guardado()).toBeNull()
-  })
-
   it('keeps what was typed while sending when the visit is refused', async () => {
     const responder = segurarEnvio()
     await abrir(daCantina)
@@ -633,51 +831,193 @@ describe('publishing without changing anything', () => {
 
     await responder(429)
 
-    expect(guardado()).toMatchObject({ comentario: 'Digitado no envio.', semConfirmacao: null })
+    expect(guardado()).toMatchObject({ comentario: 'Digitado no envio.' })
+    expect(marcas()).toEqual([])
   })
+})
 
-  it('saves it again on a second try that gets no answer', async () => {
-    aoChamar('POST', '/api/visits', { status: 429, body: {} })
-    await abrir(daCantina)
+const avisos = () => screen.queryAllByRole('alert').filter((alerta) => incerto.test(alerta.textContent))
+const linkDoAviso = () => within(avisos()[0]!).getByRole('link', { name: 'Abrir a página do restaurante em outra aba' })
+const trocar = () => userEvent.click(screen.getByRole('button', { name: 'Trocar' }))
+
+function segurarEnvios() {
+  const soltar: ((resposta: { status: number; body?: unknown }) => void)[] = []
+  aoChamar('POST', '/api/visits', () => new Promise((resolver) => soltar.push(resolver)))
+  return async (envio: number, status: number) => {
+    await act(async () => soltar[envio]!({ status, body: status === 201 ? { id: 'v1' } : {} }))
+    await act(() => new Promise((resolver) => setTimeout(resolver, 20)))
+  }
+}
+
+async function perderEVoltar(router: Awaited<ReturnType<typeof abrir>>['router']) {
+  act(() => mudarSessao(null))
+  await waitFor(() => expect(router.state.location.pathname).toBe('/entrar'))
+  act(() => mudarSessao(sessaoFalsa))
+  await waitFor(() => expect(router.state.location.pathname).toBe('/nova-visita'))
+  await pronto()
+}
+
+describe('the paths that published twice without a warning', () => {
+  async function publicarSemResposta() {
+    segurarEnvios()
+    await abrir()
+    await escolher()
     await publicar()
-    await screen.findByRole('alert')
-    const responder = segurarEnvio()
+    await waitFor(() => expect(api.POST).toHaveBeenCalled())
+  }
+
+  async function chegarDeNovoPorR1() {
+    cleanup()
+    await abrir(daCantina, 'entrada-9')
+    expect(avisos()).toHaveLength(1)
+    expect(linkDoAviso()).toHaveAttribute('href', '/r/r1')
+  }
+
+  it('after typing on the page of another restaurant', async () => {
+    await publicarSemResposta()
+    cleanup()
+    await abrir(doForno, 'entrada-2')
+    await userEvent.type(comentario(), 'a')
+
+    await chegarDeNovoPorR1()
+  })
+
+  it('after "Trocar" on the page of another restaurant', async () => {
+    await publicarSemResposta()
+    cleanup()
+    await abrir(doForno, 'entrada-2')
+    await trocar()
+
+    await chegarDeNovoPorR1()
+  })
+
+  it('after changing the restaurant while it was being sent', async () => {
+    await publicarSemResposta()
+    await trocar()
+    await escolher(/Forno de Pedra/)
+
+    await chegarDeNovoPorR1()
+  })
+})
+
+describe('the small ones from QA', () => {
+  it('saves the dish added by the page of the restaurant at once', async () => {
+    const salvoEm = Date.now() - 3_600_000
+    guardar({ salvoEm })
+
+    await abrir(comPrato)
+
+    expect(guardado()).toMatchObject({ pratos: [{ nome: 'Lasanha', nota: '9' }, { nome: 'Tiramisù', nota: '' }] })
+    expect(guardado()!.salvoEm).toBeGreaterThan(salvoEm)
+  })
+
+  it('gives the restored draft a new id, without renewing the 24 hours', async () => {
+    const salvoEm = Date.now() - 3_600_000
+    guardar({ salvoEm })
+
+    await abrir()
+
+    expect(guardado()!.id).not.toBe(idAntigo)
+    expect(guardado()).toMatchObject({ salvoEm, comentario: 'Voltaria.' })
+  })
+
+  it('keeps saving what is typed when the old publication answers late', async () => {
+    const responder = segurarEnvios()
+    const { router } = await abrir()
+    await escolher()
+    await userEvent.type(comentario(), 'Enviado.')
+    await publicar()
+    await perderEVoltar(router)
+
+    await responder(0, 201)
+    await userEvent.type(comentario(), ' Mais.')
+
+    expect(guardado()).toMatchObject({ comentario: 'Enviado. Mais.' })
+  })
+
+  it('a late 429 of the first publication keeps the warning of the second', async () => {
+    const responder = segurarEnvios()
+    const { router } = await abrir()
+    await escolher()
+    await publicar()
+    await userEvent.type(comentario(), 'a')
+    await perderEVoltar(router)
+    await publicar()
+    await waitFor(() => expect(api.POST).toHaveBeenCalledTimes(2))
+
+    await responder(0, 429)
+    cleanup()
+    await abrir(daCantina, 'entrada-9')
+
+    expect(avisos()).toHaveLength(1)
+  })
+
+  it.each([
+    [120, true],
+    [121, false],
+  ])('reads a restaurant name of %i letters: %s', async (letras, fica) => {
+    guardar({ restaurante: { id: 'r1', nome: 'a'.repeat(letras) } })
+
+    await abrir()
+
+    expect(guardado() !== null).toBe(fica)
+  })
+})
+
+describe('a draft equal to the starting point of the arrival', () => {
+  it.each([
+    ['only the restaurant', [{ nome: '', nota: '' }], daCantina],
+    ['the restaurant and the dish of the page', [{ nome: 'Tiramisù', nota: '' }], comPrato],
+  ])('does not survive the publication: %s', async (_nome, pratos, estado) => {
+    guardar({ estrelas: 4, pratos, comentario: '' })
+    const { router } = await abrir(estado)
 
     await publicar()
-    await responder(503)
 
-    expect(guardado()).toMatchObject({ semConfirmacao: 'r1' })
-  })
-
-  it('brings it back with the two warnings, even with nothing filled, and keeps it', async () => {
-    guardarIntacto()
-
-    await abrir(daCantina)
-
-    expect(screen.getByText(recuperamos, { selector: '[aria-hidden]' })).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent(incerto)
-    expect(guardado()).toMatchObject({ id: idAntigo, semConfirmacao: 'r1' })
-  })
-
-  it('gives the new choice to who comes from another restaurant', async () => {
-    guardarIntacto()
-
-    await abrir(doForno)
-
-    expect(screen.getByText('Forno de Pedra')).toBeInTheDocument()
-    expect(screen.queryByText(recuperamos)).not.toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(guardado()).toMatchObject({ id: idAntigo })
-  })
-
-  it('counts as filled while marked: it asks before leaving, and "Sair" erases', async () => {
-    guardarIntacto()
-    const { router } = await abrir(daCantina)
-
-    await sair()
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/r/r1'))
     expect(guardado()).toBeNull()
   })
+})
 
+describe('trying again after a send without answer', () => {
+  async function tentarDeNovo(segunda: number) {
+    const responder = segurarEnvios()
+    await abrir(daCantina)
+    await publicar()
+    await responder(0, 503)
+    await waitFor(() => expect(avisos()).toHaveLength(1))
+    const noPe = avisos()[0]!
+    let novos = 0
+    const observador = new MutationObserver((mudancas) => {
+      novos += mudancas
+        .flatMap((mudanca) => [...mudanca.addedNodes])
+        .filter((no) => no instanceof HTMLElement && (no.matches('[role="alert"]') || no.querySelector('[role="alert"]'))).length
+    })
+    observador.observe(document.body, { childList: true, subtree: true })
+
+    await publicar()
+    await waitFor(() => expect(api.POST).toHaveBeenCalledTimes(2))
+
+    expect(novos).toBe(0)
+    expect(avisos()).toEqual([noPe])
+    await responder(1, segunda)
+    observador.disconnect()
+    return { novos: () => novos, noPe }
+  }
+
+  it('keeps the warning in place while sending, and announces the second answer once', async () => {
+    const { novos, noPe } = await tentarDeNovo(503)
+
+    expect(novos()).toBe(1)
+    expect(avisos()).toHaveLength(1)
+    expect(avisos()[0]).not.toBe(noPe)
+  })
+
+  it('shows the limit below and the warning of the first send above on a 429', async () => {
+    await tentarDeNovo(429)
+
+    expect(screen.getAllByRole('alert')).toHaveLength(2)
+    expect(avisos()).toHaveLength(1)
+    expect(screen.getAllByRole('alert')[1]).toHaveTextContent('limite')
+  })
 })

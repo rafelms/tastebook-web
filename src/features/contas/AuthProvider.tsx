@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { comentariosAbertos } from '@/lib/comentariosAbertos'
+import { descartarEnviosQueNaoValem } from '@/lib/enviosSemConfirmacao'
 import { descartarRascunhoQueNaoVale } from '@/lib/rascunhoDaVisita'
 import { supabase } from '@/lib/supabase'
 import { AuthContext, type EstadoAuth } from './authContext'
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       usuarioAtual.current = id
       descartarRascunhoQueNaoVale(id)
+      descartarEnviosQueNaoValem(id)
       setEstado(estadoDa(session))
     }
 
