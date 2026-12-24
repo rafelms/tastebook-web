@@ -10,12 +10,24 @@ export function destinoSeguro(estado: unknown, padrao: string): string {
   return rotasDeEntrada.includes(caminho) ? padrao : from
 }
 
+function lerGuardado() {
+  try {
+    return window.sessionStorage.getItem(chaveDoDestino)
+  } catch {
+    return null
+  }
+}
+
 export function guardarDestino(destino: string) {
-  sessionStorage.setItem(chaveDoDestino, destino)
+  try {
+    window.sessionStorage.setItem(chaveDoDestino, destino)
+  } catch {
+    return
+  }
 }
 
 export function destinoAposLogin(estado: unknown, padrao: string): string {
-  const guardado = sessionStorage.getItem(chaveDoDestino)
+  const guardado = lerGuardado()
   const origem = destinoSeguro(estado, '')
   if (origem) {
     return origem
@@ -24,5 +36,9 @@ export function destinoAposLogin(estado: unknown, padrao: string): string {
 }
 
 export function esquecerDestino() {
-  sessionStorage.removeItem(chaveDoDestino)
+  try {
+    window.sessionStorage.removeItem(chaveDoDestino)
+  } catch {
+    return
+  }
 }

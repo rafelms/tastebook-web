@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { destinoAposLogin, destinoSeguro, esquecerDestino, guardarDestino } from './destino'
 
 describe('destinoSeguro', () => {
@@ -34,5 +34,31 @@ describe('destinoAposLogin', () => {
   it('ignores an unsafe saved path', () => {
     guardarDestino('https://exemplo.com')
     expect(destinoAposLogin(null, '/')).toBe('/')
+  })
+})
+
+describe('destino with blocked sessionStorage', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const bloqueios = {
+    access: () =>
+      vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+        throw new DOMException('bloqueado', 'SecurityError')
+      }),
+    'read, write and removal': () =>
+      (['getItem', 'setItem', 'removeItem'] as const).forEach((metodo) =>
+        vi.spyOn(Storage.prototype, metodo).mockImplementation(() => {
+          throw new DOMException('bloqueado', 'SecurityError')
+        }),
+      ),
+  }
+
+  it.each(Object.entries(bloqueios))('does not throw when %s fails', (_nome, bloquear) => {
+    bloquear()
+
+    expect(() => guardarDestino('/u/bia')).not.toThrow()
+    expect(() => esquecerDestino()).not.toThrow()
+    expect(destinoAposLogin(null, '/')).toBe('/')
+    expect(destinoAposLogin({ from: '/ranking' }, '/')).toBe('/ranking')
   })
 })

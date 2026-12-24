@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { entrar, responder, simularLogin, simularMeuPerfil, supabaseUrl } from './simulacao.ts'
+import { bloquearArmazenamento, entrar, responder, simularLogin, simularMeuPerfil, supabaseUrl } from './simulacao.ts'
 
 const fundoClaro = 'rgb(246, 239, 230)'
 const fundoEscuro = 'rgb(31, 27, 24)'
@@ -60,6 +60,19 @@ test('the choice stays on the sign in page after signing out', async ({ page }) 
   await page.getByRole('button', { name: 'Sair' }).click()
 
   await expect(page).toHaveURL('/entrar')
+  await esperarTema(page, 'escuro')
+})
+
+test('light by default and the choice still works with all storage blocked', async ({ page }) => {
+  await bloquearArmazenamento(page, ['sessionStorage', 'localStorage'])
+  await abrirPerfil(page)
+  await esperarTema(page, 'claro')
+
+  await page.getByText('Escuro', { exact: true }).click()
+  await esperarTema(page, 'escuro')
+
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Início' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'O que vamos provar hoje?' })).toBeVisible()
   await esperarTema(page, 'escuro')
 })
 

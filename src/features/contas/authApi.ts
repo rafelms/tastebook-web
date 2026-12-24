@@ -20,7 +20,23 @@ export async function criarConta(email: string, senha: string) {
   }
 }
 
+const chaveDeTeste = 'tastebook:teste-do-armazenamento'
+const mensagemArmazenamentoBloqueado =
+  'O navegador está bloqueando o armazenamento deste site, e o login com o Google precisa dele. Libere o armazenamento ou entre com e-mail e senha.'
+
+class ArmazenamentoBloqueadoError extends Error {}
+
+function exigirArmazenamento() {
+  try {
+    window.localStorage.setItem(chaveDeTeste, chaveDeTeste)
+    window.localStorage.removeItem(chaveDeTeste)
+  } catch {
+    throw new ArmazenamentoBloqueadoError()
+  }
+}
+
 export async function entrarComGoogle() {
+  exigirArmazenamento()
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: `${window.location.origin}/entrar` },
@@ -50,6 +66,9 @@ const mensagensPorCodigo: Record<string, string> = {
 }
 
 export function mensagemDoErroDeLogin(erro: unknown): string {
+  if (erro instanceof ArmazenamentoBloqueadoError) {
+    return mensagemArmazenamentoBloqueado
+  }
   if (!isAuthError(erro)) {
     return erro instanceof TypeError ? mensagemSemConexao : mensagemGenerica
   }

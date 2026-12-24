@@ -46,14 +46,14 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 - Toda tela tem URL própria, e o botão voltar do navegador funciona.
 - A página do restaurante abre por cima e volta para a aba de origem.
 - Link "Pular para o conteúdo" como primeiro item focável.
-- Rotas protegidas: sem sessão, a pessoa vai para `/entrar` e volta para a página que pediu depois de entrar; com sessão e sem perfil (`GET /api/me` devolve 404), vai para `/cadastro`. `/entrar` leva para o início quem já entrou. No login com o Google, a página pedida fica guardada na aba (`sessionStorage`) enquanto a pessoa está no Google, e o retorno é para `/entrar`, que leva até ela.
+- Rotas protegidas: sem sessão, a pessoa vai para `/entrar` e volta para a página que pediu depois de entrar; com sessão e sem perfil (`GET /api/me` devolve 404), vai para `/cadastro`. `/entrar` leva para o início quem já entrou. No login com o Google, a página pedida fica guardada na aba (`sessionStorage`) enquanto a pessoa está no Google, e o retorno é para `/entrar`, que leva até ela. Se o Google voltar com erro, ou com `?code=` sem abrir a sessão, `/entrar` mostra um aviso e a página pedida vale para a nova tentativa. Sem `sessionStorage`, a volta do Google leva ao início. Sem `localStorage`, o login com o Google não funciona: a tela avisa antes de sair e sugere o e-mail, e a sessão por e-mail dura até recarregar.
 
 ## 5. Telas
 
 | Rota | Tela | Etapa do MVP | Estado no front |
 |---|---|---|---|
 | `/` | Início: saudação, "Buscar restaurante", cartões "Registrar visita" e "Ver ranking" e feed "Todos" com rolagem infinita | B a E | Exige login; feed e Top 5 com dados provisórios (`src/mocks/`) até a tarefa do feed |
-| `/entrar` | Entrar e criar conta com o Google ou com e-mail e senha (Supabase); criar conta por e-mail avisa para conferir a caixa de entrada; volta do Google com erro ou cancelamento mostra o aviso | A | Pronto; Google depende do provedor ligado no Supabase |
+| `/entrar` | Entrar e criar conta com o Google ou com e-mail e senha (Supabase); criar conta por e-mail avisa para conferir a caixa de entrada; volta do Google com erro, cancelamento ou falha na confirmação mostra o aviso; com o armazenamento bloqueado, o e-mail funciona e o Google avisa em vez de abrir | A | Pronto; Google depende do provedor ligado no Supabase |
 | `/cadastro` | Completar perfil: @usuário com checagem de disponibilidade, nome, cidade (busca do IBGE) e cor do avatar | A | Pronto, aguardando teste com a API publicada |
 | `/perfil`, `/u/:username` | Meu perfil (editar nome, cidade e cor; escolher a aparência; sair) e perfil de outra pessoa | A | Pronto, aguardando teste com a API publicada |
 | `/nova-visita` | Registrar visita: restaurante pela busca (ou já escolhido, quando aberta pela página dele), estrelas começando em 4, até 20 pratos com nota e sugestão dos que o restaurante já tem, comentário; sem fotos até a etapa D | B | "Em breve" |

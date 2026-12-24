@@ -65,3 +65,15 @@ export async function entrar(page: Page) {
   await page.getByLabel('Senha', { exact: true }).fill('segredo123')
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
 }
+
+export async function bloquearArmazenamento(page: Page, nomes: string[]) {
+  await page.addInitScript((bloqueados) => {
+    bloqueados.forEach((nome) =>
+      Object.defineProperty(window, nome, {
+        get() {
+          throw new DOMException('bloqueado', 'SecurityError')
+        },
+      }),
+    )
+  }, nomes)
+}
