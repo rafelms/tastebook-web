@@ -1,11 +1,12 @@
 import { useMutation } from '@tanstack/react-query'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
+import { useEffect } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { GoogleLogo } from '@/components/brand/GoogleLogo'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { entrarComGoogle, mensagemDoErroDeLogin } from './authApi'
-import { destinoSeguro, guardarDestino } from './destino'
+import { destinoSeguro, esquecerDestino, guardarDestino } from './destino'
 
 function mensagemDoRetorno(erro: string | null) {
   if (!erro) {
@@ -21,9 +22,20 @@ export function EntrarComGoogle() {
   const location = useLocation()
   const [parametros] = useSearchParams()
   const erroDoRetorno = mensagemDoRetorno(parametros.get('error'))
+  const destinoPedido = destinoSeguro(location.state, '')
+  const manterGuardado = !destinoPedido && erroDoRetorno !== null
+
+  useEffect(() => {
+    if (!destinoPedido && !manterGuardado) {
+      esquecerDestino()
+    }
+  }, [destinoPedido, manterGuardado])
+
   const envio = useMutation({
     mutationFn: () => {
-      guardarDestino(destinoSeguro(location.state, '/'))
+      if (!manterGuardado) {
+        guardarDestino(destinoPedido || '/')
+      }
       return entrarComGoogle()
     },
   })
