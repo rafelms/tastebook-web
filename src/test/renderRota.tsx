@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createMemoryRouter, RouterProvider, type InitialEntry } from 'react-router'
 import { opcoesPadrao } from '@/app/queryClient'
 import { routes } from '@/app/router'
 import { AuthProvider } from '@/features/contas/AuthProvider'
 
-export function renderRota(caminho: string) {
+export function renderRota(caminho: InitialEntry) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { ...opcoesPadrao.queries, retry: false },

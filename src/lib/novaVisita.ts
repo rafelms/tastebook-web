@@ -4,7 +4,7 @@ export type EstadoNovaVisita = {
   veioDaPagina?: boolean
 }
 
-function lerItem(valor: unknown) {
+export function lerItem(valor: unknown) {
   if (typeof valor !== 'object' || valor === null || !('id' in valor) || !('nome' in valor)) {
     return undefined
   }

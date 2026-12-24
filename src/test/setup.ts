@@ -6,4 +6,5 @@ window.scrollTo = () => {}
 
 afterEach(() => {
   cleanup()
+  window.localStorage.clear()
 })

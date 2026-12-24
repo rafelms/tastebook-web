@@ -10,6 +10,7 @@ type ConfirmacaoDeSaidaProps = {
   errouComEleAbertoRef: RefObject<boolean>
   focarErro: () => boolean
   focarReserva: () => void
+  aoSair: () => void
 }
 
 export function ConfirmacaoDeSaida({
@@ -19,6 +20,7 @@ export function ConfirmacaoDeSaida({
   errouComEleAbertoRef,
   focarErro,
   focarReserva,
+  aoSair,
 }: ConfirmacaoDeSaidaProps) {
   const ultimoFocoRef = useRef<Element | null>(null)
 
@@ -61,7 +63,14 @@ export function ConfirmacaoDeSaida({
             : 'O que você preencheu nesta visita será perdido.'}
         </AlertDialogDescription>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={() => bloqueio.proceed?.()}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              aoSair()
+              bloqueio.proceed?.()
+            }}
+          >
             Sair
           </Button>
           <AlertDialogCancel asChild>

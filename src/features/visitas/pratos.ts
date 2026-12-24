@@ -1,7 +1,9 @@
 export const maximoDePratos = 20
 export const maximoDoNomeDoPrato = 80
+export const maximoDaNota = 4
 
-export type LinhaDePrato = { id: number; nome: string; nota: string }
+export type PratoPreenchido = { nome: string; nota: string }
+export type LinhaDePrato = PratoPreenchido & { id: number }
 
 export function lerNota(texto: string): number | null | undefined {
   const limpo = texto.trim()
@@ -25,7 +27,7 @@ export function chaveDoNome(nome: string) {
     .trim()
 }
 
-export function linhaVazia(linha: LinhaDePrato) {
+export function linhaVazia(linha: PratoPreenchido) {
   return !linha.nome.trim() && !linha.nota.trim()
 }
 

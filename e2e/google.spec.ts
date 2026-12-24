@@ -41,6 +41,31 @@ test('comes back from Google to the requested page without a warning', async ({ 
   await expect(page).toHaveURL('/perfil')
 })
 
+test('gives the draft of the new visit back after signing in with Google', async ({ page }) => {
+  await simularLogin(page)
+  await simularMeuPerfil(page)
+  await simularGoogle(page, [{ code: 'abc' }])
+  await page.route(/\/api\/restaurants\//, (route) => responder(route, 200, { id: 'r1', name: 'Cantina Aurora' }))
+  await page.addInitScript((rascunho) => localStorage.setItem('tastebook:rascunho-da-visita', rascunho), JSON.stringify({
+    id: 'x',
+    usuario: sessaoFalsa().user.id,
+    entrada: 'default',
+    salvoEm: Date.now(),
+    restaurante: { id: 'r1', nome: 'Cantina Aurora' },
+    estrelas: 5,
+    pratos: [{ nome: 'Lasanha', nota: '9' }],
+    comentario: 'Antes do Google.',
+  }))
+  await page.goto('/nova-visita')
+  await expect(page).toHaveURL('/entrar')
+
+  await continuarComGoogle(page)
+
+  await expect(page).toHaveURL('/nova-visita')
+  await expect(page.getByRole('textbox', { name: 'Como foi a experiência?' })).toHaveValue('Antes do Google.')
+  await expect(page.getByRole('button', { name: 'Começar de novo' })).toBeVisible()
+})
+
 test('keeps the requested page when the person cancels and tries again', async ({ page }) => {
   await simularLogin(page)
   await simularMeuPerfil(page)

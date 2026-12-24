@@ -9,6 +9,7 @@ import { Combobox } from '@/components/ui/combobox'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { ApiError, errosDosCampos, mensagemDoErro } from '@/lib/apiError'
+import { maximoDoNomeDoRestaurante } from '@/lib/restaurantes'
 import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
 import { normalizarTexto } from '@/lib/texto'
 import type { MudancasRestaurante, NovoRestaurante, Restaurante } from './api'
@@ -167,7 +168,7 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
         name="name"
         autoComplete="off"
         autoCapitalize="words"
-        maxLength={120}
+        maxLength={maximoDoNomeDoRestaurante}
         value={nome}
         onChange={(evento) => mudar('name', setNome, evento.target.value)}
         erro={erroDe('name')}

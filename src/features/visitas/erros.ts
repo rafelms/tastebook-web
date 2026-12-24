@@ -23,9 +23,13 @@ const camposSimples: Record<string, 'restaurante' | 'estrelas' | 'comentario'> =
   comment: 'comentario',
 }
 
+export function ficouSemConfirmacao(erro: unknown) {
+  return !(erro instanceof ApiError) || erro.status >= 500
+}
+
 export function lerErrosDaVisita(erro: unknown, linhasEnviadas: number[]): ErrosDoServidor {
-  if (!(erro instanceof ApiError) || erro.status >= 500) {
-    return { geral: mensagemIncerta, incerto: true, pratos: {} }
+  if (!(erro instanceof ApiError) || ficouSemConfirmacao(erro)) {
+    return { incerto: true, pratos: {} }
   }
   if (erro.status === 429) {
     return { geral: mensagemLimiteDeVisitas, pratos: {} }

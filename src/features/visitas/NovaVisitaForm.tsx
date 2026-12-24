@@ -1,46 +1,104 @@
 import { useQuery } from '@tanstack/react-query'
-import { CircleAlert, Plus } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { CircleAlert, History, Plus } from 'lucide-react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type Ref } from 'react'
 import { Link, useBlocker } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import { ApiError, mensagemSemConexao } from '@/lib/apiError'
+import {
+  assinarEnvios,
+  desmarcarRestaurante,
+  marcarEnvio,
+  temEnvioSemConfirmacao,
+  textoDosEnvios,
+} from '@/lib/enviosSemConfirmacao'
 import { focarCampo } from '@/lib/foco'
 import type { EstadoNovaVisita } from '@/lib/novaVisita'
 import { buscarRestaurante, chavesDoRestaurante, detalhesDoRestaurante } from '@/lib/restaurantes'
 import { ConfirmacaoDeSaida } from './ConfirmacaoDeSaida'
-import { lerErrosDaVisita, semErros, type ErrosDoServidor } from './erros'
+import { lerErrosDaVisita, mensagemIncerta, semErros, type ErrosDoServidor } from './erros'
 import { EscolhaDoRestaurante, type RestauranteEscolhido } from './EscolhaDoRestaurante'
 import { usePublicarVisita } from './hooks'
 import { LinhaDoPrato } from './LinhaDoPrato'
 import { NotaDaVisita } from './NotaDaVisita'
 import { errosDaLinha, lerNota, linhaVazia, maximoDePratos, type LinhaDePrato } from './pratos'
+import {
+  apagarRascunhoIgual,
+  assumirRascunho,
+  descartarRascunho,
+  encerrarRascunho,
+  estrelasIniciais,
+  formularioSujo,
+  gravarRascunho,
+  maximoDoComentario,
+  novoId,
+  type ConteudoDaVisita,
+  type RascunhoDevolvido,
+} from './rascunho'
 import { Spinner } from '@/components/ui/spinner'
 
-const estrelasIniciais = 4
-const maximoDoComentario = 2000
+const textoDaRecuperacao = 'Recuperamos o que você tinha preenchido.'
 const controlesSemQuebra = /[^\P{Cc}\n]/gu
 
 export type VisitaPublicada = { restauranteId: string; veioDaPaginaDele: boolean }
 
 type NovaVisitaFormProps = {
   inicial?: EstadoNovaVisita
+  devolvido?: RascunhoDevolvido
+  usuarioId: string
+  entrada: string
+  focarAoAbrir?: boolean
+  onRecomecar: () => void
   onPublicada: (publicada: VisitaPublicada) => void
 }
 
-export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
+type RestauranteAvisado = { id: string; nome: string }
+
+type AvisoDeErroProps = {
+  ref?: Ref<HTMLDivElement>
+  mensagem: string
+  vez?: number
+  restaurantes?: RestauranteAvisado[]
+  escolhidoId?: string
+}
+
+function AvisoDeErro({ ref, mensagem, vez, restaurantes = [], escolhidoId }: AvisoDeErroProps) {
+  return (
+    <Alert ref={ref} tabIndex={-1} role="alert" variant="destructive" className="scroll-my-2">
+      <CircleAlert aria-hidden="true" />
+      <div className="flex flex-col items-start gap-1">
+        <p key={vez}>{mensagem}</p>
+        {restaurantes.map(({ id, nome }) => (
+          <Link key={id} to={`/r/${id}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold underline">
+            {escolhidoId && (id !== escolhidoId || restaurantes.length > 1)
+              ? `Abrir a página de ${nome} em outra aba`
+              : 'Abrir a página do restaurante em outra aba'}
+          </Link>
+        ))}
+      </div>
+    </Alert>
+  )
+}
+
+export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAoAbrir, onRecomecar, onPublicada }: NovaVisitaFormProps) {
   const [pratoInicial] = useState(inicial?.prato?.nome ?? '')
   const [idInicial, setIdInicial] = useState(inicial?.restaurante.id)
-  const [escolhido, setEscolhido] = useState<RestauranteEscolhido | null>(inicial?.restaurante ?? null)
+  const [escolhido, setEscolhido] = useState<RestauranteEscolhido | null>(devolvido ? devolvido.restaurante : (inicial?.restaurante ?? null))
   const [avisoDoRestaurante, setAvisoDoRestaurante] = useState<string>()
-  const [estrelas, setEstrelas] = useState(estrelasIniciais)
-  const [linhas, setLinhas] = useState<LinhaDePrato[]>([{ id: 1, nome: pratoInicial, nota: '' }])
-  const proximaLinha = useRef(2)
+  const [estrelas, setEstrelas] = useState(devolvido?.estrelas ?? estrelasIniciais)
+  const [linhas, setLinhas] = useState<LinhaDePrato[]>(() =>
+    (devolvido?.pratos ?? [{ nome: pratoInicial, nota: '' }]).map((prato, indice) => ({ ...prato, id: indice + 1 })),
+  )
+  const proximaLinha = useRef(linhas.length + 1)
   const [aberta, setAberta] = useState<number | null>(null)
-  const [comentario, setComentario] = useState('')
+  const [comentario, setComentario] = useState(devolvido?.comentario ?? '')
   const [tentouEnviar, setTentouEnviar] = useState(false)
   const [servidor, setServidor] = useState<ErrosDoServidor>(semErros)
+  const [falhaIncerta, setFalhaIncerta] = useState<RestauranteAvisado & { vez: number }>()
+  const [envioNoAr, setEnvioNoAr] = useState<string>()
+  const envios = useSyncExternalStore(assinarEnvios, textoDosEnvios)
+  const [anuncio, setAnuncio] = useState('')
   const [tentativas, setTentativas] = useState(0)
   const publicar = usePublicarVisita()
   const publicada = useRef(false)
@@ -69,12 +127,53 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     detalhes: escolhido.detalhes ?? (detalhe.data ? detalhesDoRestaurante(detalhe.data) : undefined),
   }
 
-  const sujo =
-    comentario !== '' ||
-    estrelas !== estrelasIniciais ||
-    escolhido?.id !== idInicial ||
-    linhas.filter((linha) => !linhaVazia(linha)).map((linha) => `${linha.nome}|${linha.nota}`).join('\n') !==
-      (pratoInicial ? `${pratoInicial}|` : '')
+  const conteudo: ConteudoDaVisita = {
+    restaurante: escolhido && { id: escolhido.id, nome: escolhido.nome },
+    estrelas,
+    pratos: linhas.map(({ nome, nota }) => ({ nome, nota })),
+    comentario,
+  }
+  const sujo = formularioSujo(conteudo, idInicial, pratoInicial)
+  const conteudoEmTexto = JSON.stringify(conteudo)
+
+  const [rascunhoId] = useState(novoId)
+  const recuperou = devolvido !== undefined
+  const gravadoRef = useRef(devolvido && !devolvido.completado ? conteudoEmTexto : undefined)
+
+  useEffect(() => {
+    if (devolvido) {
+      assumirRascunho(devolvido.id, rascunhoId)
+    }
+  }, [devolvido, rascunhoId])
+
+  useEffect(() => {
+    if (publicada.current) {
+      return
+    }
+    if (!sujo) {
+      if (gravadoRef.current !== undefined) {
+        gravadoRef.current = undefined
+        descartarRascunho(rascunhoId)
+      }
+    } else if (gravadoRef.current !== conteudoEmTexto) {
+      gravadoRef.current = conteudoEmTexto
+      gravarRascunho(usuarioId, { ...conteudo, id: rascunhoId, entrada })
+    }
+  })
+
+  useEffect(() => {
+    if (focarAoAbrir) {
+      formRef.current?.querySelector('h2')?.focus()
+    }
+  }, [focarAoAbrir])
+
+  useEffect(() => {
+    if (!recuperou) {
+      return
+    }
+    const timer = window.setTimeout(() => setAnuncio(textoDaRecuperacao), 100)
+    return () => window.clearTimeout(timer)
+  }, [recuperou])
 
   const focoAnteriorRef = useRef<Element | null>(null)
   const errouComEleAbertoRef = useRef(false)
@@ -92,6 +191,13 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     bloqueioAbertoRef.current = bloqueio.state === 'blocked'
   }, [bloqueio.state])
 
+  const escolhidoSemConfirmacao =
+    escolhido !== null &&
+    (falhaIncerta?.id === escolhido.id || temEnvioSemConfirmacao(envios, usuarioId, escolhido.id, envioNoAr))
+  const restaurantesAvisados = [
+    ...(escolhidoSemConfirmacao ? [escolhido] : []),
+    ...(falhaIncerta && falhaIncerta.id !== escolhido?.id ? [falhaIncerta] : []),
+  ]
   const locais = errosDaLinha(linhas)
   const erroDoRestaurante = servidor.restaurante ?? (tentouEnviar && !escolhido ? 'Escolha um restaurante.' : undefined)
 
@@ -101,7 +207,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
       focarCampo(invalido)
     } else {
       avisoRef.current?.focus()
-      avisoRef.current?.scrollIntoView?.({ block: 'nearest' })
+      avisoRef.current?.scrollIntoView?.({ block: 'center' })
     }
     return Boolean(invalido ?? avisoRef.current)
   }
@@ -128,7 +234,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     if (invalido) {
       focarCampo(invalido)
     } else if (avisoRef.current) {
-      avisoRef.current.scrollIntoView?.({ block: 'nearest' })
+      avisoRef.current.scrollIntoView?.({ block: 'center' })
     } else {
       formRef.current?.querySelector('[data-slot="field-error"]')?.scrollIntoView?.({ block: 'center' })
     }
@@ -169,7 +275,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    if (publicar.isPending) {
+    if (envioNoAr) {
       return
     }
     setTentouEnviar(true)
@@ -187,23 +293,41 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     }
     const enviadas = linhas.filter((linha) => !linhaVazia(linha))
     setServidor(semErros)
+    if (falhaIncerta?.id !== escolhido.id) {
+      setFalhaIncerta(undefined)
+    }
+    const envioId = novoId()
+    setEnvioNoAr(envioId)
+    marcarEnvio(usuarioId, envioId, escolhido.id)
+    const publicado = conteudo
     publicar.mutate(
       {
-        restaurantId: escolhido.id,
-        stars: estrelas,
-        comment: comentario.trim() ? comentario : undefined,
-        dishes: enviadas.map((linha) => ({ name: linha.nome.trim(), score: lerNota(linha.nota) ?? undefined })),
+        visita: {
+          restaurantId: escolhido.id,
+          stars: estrelas,
+          comment: comentario.trim() ? comentario : undefined,
+          dishes: enviadas.map((linha) => ({ name: linha.nome.trim(), score: lerNota(linha.nota) ?? undefined })),
+        },
+        envioId,
+        rascunhoId,
       },
       {
         onSuccess: () => {
           publicada.current = true
+          desmarcarRestaurante(usuarioId, escolhido.id)
+          apagarRascunhoIgual(usuarioId, publicado)
           onPublicada({
             restauranteId: escolhido.id,
             veioDaPaginaDele: inicial?.veioDaPagina === true && inicial.restaurante.id === escolhido.id,
           })
         },
         onError: (erro) => {
-          setServidor(lerErrosDaVisita(erro, enviadas.map((linha) => linha.id)))
+          setEnvioNoAr(undefined)
+          const lidos = lerErrosDaVisita(erro, enviadas.map((linha) => linha.id))
+          setServidor(lidos)
+          if (lidos.incerto) {
+            setFalhaIncerta((atual) => ({ id: escolhido.id, nome: escolhido.nome, vez: (atual?.vez ?? 0) + 1 }))
+          }
           setTentativas((atual) => atual + 1)
         },
       },
@@ -212,21 +336,58 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
 
   return (
     <form ref={formRef} noValidate onSubmit={enviar} onKeyDown={aoTeclar} className="flex flex-col gap-7">
-      <EscolhaDoRestaurante
-        escolhido={restaurante}
-        aviso={avisoDoRestaurante}
-        erro={erroDoRestaurante}
-        campoRef={buscaRef}
-        onEscolher={(novo) => {
-          setEscolhido(novo)
-          setAvisoDoRestaurante(undefined)
-          limparDoServidor({ restaurante: undefined })
-        }}
-        onTrocar={() => {
-          setEscolhido(null)
-          setAberta(null)
-        }}
-      />
+      {recuperou && (
+        <Alert>
+          <History aria-hidden="true" />
+          <div className="flex flex-col items-start gap-2">
+            <p aria-hidden="true">{textoDaRecuperacao}</p>
+            <p role="status" className="sr-only">
+              {anuncio}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-disabled={publicar.isPending || undefined}
+              onClick={() => {
+                if (!publicar.isPending) {
+                  encerrarRascunho(rascunhoId)
+                  onRecomecar()
+                }
+              }}
+            >
+              Começar de novo
+            </Button>
+          </div>
+        </Alert>
+      )}
+
+      <div className="flex flex-col gap-3">
+        <EscolhaDoRestaurante
+          escolhido={restaurante}
+          aviso={avisoDoRestaurante}
+          erro={erroDoRestaurante}
+          campoRef={buscaRef}
+          onEscolher={(novo) => {
+            setEscolhido(novo)
+            setAvisoDoRestaurante(undefined)
+            limparDoServidor({ restaurante: undefined })
+          }}
+          onTrocar={() => {
+            setEscolhido(null)
+            setAberta(null)
+          }}
+        />
+        {restaurantesAvisados.length > 0 && (
+          <AvisoDeErro
+            ref={servidor.incerto ? avisoRef : undefined}
+            mensagem={mensagemIncerta}
+            vez={falhaIncerta?.vez ?? 0}
+            restaurantes={restaurantesAvisados}
+            escolhidoId={escolhido?.id}
+          />
+        )}
+      </div>
 
       <NotaDaVisita
         valor={estrelas}
@@ -307,19 +468,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
         <FieldError id={`${comentarioId}-erro`}>{servidor.comentario}</FieldError>
       </div>
 
-      {servidor.geral && (
-        <Alert ref={avisoRef} tabIndex={-1} role="alert" variant="destructive" className="scroll-my-2">
-          <CircleAlert aria-hidden="true" />
-          <div className="flex flex-col items-start gap-1">
-            <p>{servidor.geral}</p>
-            {servidor.incerto && escolhido && (
-              <Link to={`/r/${escolhido.id}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold underline">
-                Abrir a página do restaurante em outra aba
-              </Link>
-            )}
-          </div>
-        </Alert>
-      )}
+      {servidor.geral && <AvisoDeErro key={tentativas} ref={avisoRef} mensagem={servidor.geral} />}
 
       <div
         data-acao-fixa
@@ -338,6 +487,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
         errouComEleAbertoRef={errouComEleAbertoRef}
         focarErro={focarErro}
         focarReserva={() => formRef.current?.querySelector('h2')?.focus()}
+        aoSair={() => encerrarRascunho(rascunhoId)}
       />
     </form>
   )

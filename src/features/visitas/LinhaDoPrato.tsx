@@ -10,7 +10,7 @@ import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { useFecharAoSair } from '@/lib/useFecharAoSair'
 import { cn } from '@/lib/utils'
-import { chaveDoNome, maximoDoNomeDoPrato, type LinhaDePrato } from './pratos'
+import { chaveDoNome, maximoDaNota, maximoDoNomeDoPrato, type LinhaDePrato } from './pratos'
 
 type LinhaDoPratoProps = {
   linha: LinhaDePrato
@@ -142,7 +142,7 @@ export function LinhaDoPrato({
           data-campo="nota"
           inputMode="decimal"
           autoComplete="off"
-          maxLength={4}
+          maxLength={maximoDaNota}
           placeholder="0 a 10"
           className="px-2 text-center"
           value={linha.nota}
