@@ -23,8 +23,8 @@ export function repetirSoFalhaTemporaria(tentativas: number, erro: unknown) {
   return !erroDoCliente && tentativas < 1
 }
 
-export function useMeuPerfil() {
-  return useQuery({ queryKey: chavesContas.me, queryFn: buscarMeuPerfil, retry: repetirSoFalhaTemporaria })
+export function useMeuPerfil(habilitado = true) {
+  return useQuery({ queryKey: chavesContas.me, queryFn: buscarMeuPerfil, retry: repetirSoFalhaTemporaria, enabled: habilitado })
 }
 
 export function usePerfil(username: string) {

@@ -1,8 +1,9 @@
-import { CircleAlert, LoaderCircle } from 'lucide-react'
-import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { CircleAlert } from 'lucide-react'
+import type { RefObject } from 'react'
 import { Alert } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { BotaoTentarDeNovo } from '@/components/ui/botao-tentar-de-novo'
 import { mensagemDoErro } from '@/lib/apiError'
+import { useContagemDeFalhas } from '@/lib/useContagemDeFalhas'
 
 type ErroDoBlocoProps = {
   erro: unknown
@@ -13,38 +14,14 @@ type ErroDoBlocoProps = {
 }
 
 export function ErroDoBloco({ erro, mensagem, destinoRef, carregando, onTentarDeNovo }: ErroDoBlocoProps) {
-  const botaoRef = useRef<HTMLButtonElement>(null)
-
-  useLayoutEffect(() => {
-    const botao = botaoRef.current
-    const destino = destinoRef
-    return () => {
-      if (document.activeElement === botao) {
-        destino.current?.focus()
-      }
-    }
-  }, [destinoRef])
+  const falhas = useContagemDeFalhas(carregando)
 
   return (
     <Alert role="alert" variant="destructive">
       <CircleAlert aria-hidden="true" />
       <div className="flex flex-col items-start gap-2">
-        <p>{mensagem ?? mensagemDoErro(erro)}</p>
-        <Button
-          ref={botaoRef}
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-disabled={carregando || undefined}
-          onClick={() => {
-            if (!carregando) {
-              onTentarDeNovo()
-            }
-          }}
-        >
-          {carregando && <LoaderCircle aria-hidden="true" className="animate-spin" />}
-          {carregando ? 'Tentando de novo…' : 'Tentar de novo'}
-        </Button>
+        <p key={falhas} data-slot="mensagem">{mensagem ?? mensagemDoErro(erro)}</p>
+        <BotaoTentarDeNovo variant="outline" size="sm" destinoRef={destinoRef} carregando={carregando} onTentarDeNovo={onTentarDeNovo} />
       </div>
     </Alert>
   )

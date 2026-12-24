@@ -150,7 +150,19 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+@layer components {
+  [data-estrutura-inicial] {
+    display: none;
+  }
+
+  html[data-estrutura='simples'] [data-estrutura-inicial='simples'],
+  html[data-estrutura='app'] [data-estrutura-inicial='app'] {
+    display: flex;
   }
 }

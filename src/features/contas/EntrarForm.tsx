@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { CircleAlert, Eye, EyeOff, LoaderCircle, MailCheck } from 'lucide-react'
+import { CircleAlert, Eye, EyeOff, MailCheck } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,7 @@ import { criarConta, entrar, mensagemDoErroDeLogin } from './authApi'
 import { CampoTexto } from '@/components/ui/campo-texto'
 import { EntrarComGoogle } from './EntrarComGoogle'
 import { emailMaximo, erroDaSenha, erroDoEmail, senhaMaxima, senhaMinima } from './validacao'
+import { Spinner } from '@/components/ui/spinner'
 
 type Modo = 'entrar' | 'criar'
 
@@ -175,7 +176,7 @@ export function EntrarForm() {
         )}
 
         <Button type="submit" size="lg" disabled={envio.isPending}>
-          {envio.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+          {envio.isPending && <Spinner />}
           {envio.isPending ? texto.enviando : texto.botao}
         </Button>
       </form>

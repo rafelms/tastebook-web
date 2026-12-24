@@ -1,8 +1,10 @@
-import { CircleAlert, LoaderCircle } from 'lucide-react'
+import { CircleAlert } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { focoContinuaEm, useManterVisivel } from '@/lib/foco'
+import { Spinner } from '@/components/ui/spinner'
+import { useContagemDeFalhas } from '@/lib/useContagemDeFalhas'
 
 type MostrarMaisProps = {
   temMais: boolean
@@ -34,6 +36,7 @@ export function MostrarMais({
   const [pelaPessoa, setPelaPessoa] = useState(false)
   useManterVisivel(botaoRef, Boolean(erro) && pelaPessoa, ocorrenciaDoErro)
   const carregarSozinhoRef = useRef(onCarregar)
+  const falhas = useContagemDeFalhas(carregando)
   useEffect(() => {
     carregarSozinhoRef.current = onCarregar
   })
@@ -102,7 +105,7 @@ export function MostrarMais({
       {erro && (
         <Alert role="alert" variant="destructive">
           <CircleAlert aria-hidden="true" />
-          <p>{erro}</p>
+          <p key={falhas} data-slot="mensagem">{erro}</p>
         </Alert>
       )}
       {temMais && (
@@ -113,7 +116,7 @@ export function MostrarMais({
             }
           }}
           ref={botaoRef} type="button" className="scroll-mb-2" variant="outline" onClick={carregar} aria-disabled={carregando || undefined}>
-          {carregando && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+          {carregando && <Spinner />}
           {texto}
         </Button>
       )}

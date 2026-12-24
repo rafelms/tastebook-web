@@ -1,4 +1,4 @@
-import { SeletorDeTema } from '@/components/layout/SeletorDeTema'
+import { EsqueletoDoSeletorDeTema, SeletorDeTema } from '@/components/layout/SeletorDeTema'
 import { AcessoDaEquipe } from '@/features/contas/AcessoDaEquipe'
 import { MeuPerfil } from '@/features/contas/MeuPerfil'
 import { PerfilSkeleton } from '@/features/contas/PerfilSkeleton'
@@ -8,10 +8,16 @@ export function PerfilPage() {
   const { data } = useMeuPerfil()
   return (
     <div className="flex flex-col gap-6">
-      {data ? <MeuPerfil perfil={data} /> : <PerfilSkeleton />}
+      {data ? <MeuPerfil perfil={data} /> : <PerfilSkeleton comAcoes />}
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-        {data?.admin === true && <AcessoDaEquipe />}
-        <SeletorDeTema />
+        {data ? (
+          <>
+            {data.admin === true && <AcessoDaEquipe />}
+            <SeletorDeTema />
+          </>
+        ) : (
+          <EsqueletoDoSeletorDeTema />
+        )}
       </div>
     </div>
   )

@@ -1,11 +1,11 @@
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link, Outlet } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { cn } from '@/lib/utils'
 import { BottomNav } from './BottomNav'
 import { SideNav } from './SideNav'
 
-export function AppShell({ semBarraInferior = false }: { semBarraInferior?: boolean }) {
+export function AppShell({ semBarraInferior = false, children }: { semBarraInferior?: boolean; children?: ReactNode }) {
   const conteudoRef = useRef<HTMLElement>(null)
 
   return (
@@ -38,7 +38,7 @@ export function AppShell({ semBarraInferior = false }: { semBarraInferior?: bool
         }}
         className={cn('px-5 pt-6 outline-none lg:pt-10 lg:pb-12 lg:pl-[calc(16rem+2.5rem)] lg:pr-10', semBarraInferior ? 'pb-36' : 'pb-32')}
       >
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
       {!semBarraInferior && <BottomNav />}
     </div>

@@ -53,7 +53,7 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 
 | Rota | Tela | Etapa do MVP | Estado no front |
 |---|---|---|---|
-| `/` | Início: saudação, "Buscar restaurante", cartões "Registrar visita" e "Ver ranking" e feed "Todos", da visita mais recente para a mais antiga, com rolagem infinita e "Mostrar mais". Cada visita leva à pessoa e ao restaurante; comentário com mais de 6 linhas tem "Ver mais". Voltar mantém o que foi carregado e a posição; publicar uma visita, ou voltar ao início por um link depois de mais de 30 segundos, recarrega do começo | B a E | Exige login; pronto, sem curtir, "Quero ir", fotos, filtros e Top 5 |
+| `/` | Início: saudação, "Buscar restaurante", cartões "Registrar visita" e "Ver ranking" e feed "Todos", da visita mais recente para a mais antiga, com rolagem infinita e "Mostrar mais". Cada visita leva à pessoa e ao restaurante; comentário com mais de 6 linhas tem "Ver mais". Voltar mantém o que foi carregado e a posição; publicar uma visita, ou voltar ao início por um link depois de mais de 30 segundos, recarrega do começo. Tocar em "Início" estando nele volta ao topo e busca visitas novas; voltar ao app depois de 5 minutos ou mais, no topo, também | B a E | Exige login; pronto, sem curtir, "Quero ir", fotos, filtros e Top 5 |
 | `/entrar` | Entrar e criar conta com o Google ou com e-mail e senha (Supabase); criar conta por e-mail avisa para conferir a caixa de entrada; volta do Google com erro, cancelamento ou falha na confirmação mostra o aviso; com o armazenamento bloqueado, o e-mail funciona e o Google avisa em vez de abrir | A | Pronto; Google depende do provedor ligado no Supabase |
 | `/cadastro` | Completar perfil: @usuário com checagem de disponibilidade, nome, cidade (busca do IBGE) e cor do avatar | A | Pronto, aguardando teste com a API publicada |
 | `/perfil`, `/u/:username` | Meu perfil (editar nome, cidade e cor; escolher a aparência; sair) e perfil de outra pessoa | A | Pronto, aguardando teste com a API publicada |
@@ -67,6 +67,17 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 
 Cada tela, ao ser construída, segue as seções 6 e 7.
 
+Enquanto o login e o perfil são conferidos, a navegação já aparece, e o menu funciona. O que ocupa o lugar do conteúdo:
+
+| Tela | Enquanto carrega |
+|---|---|
+| Início, busca, restaurante, perfil próprio e de outra pessoa | Esqueleto no formato da tela, o mesmo durante a conferência e enquanto os dados chegam |
+| Nova visita | Spinner durante a conferência; depois, o formulário |
+| Cadastro, entrar e telas da equipe | Spinner; a lista de restaurantes da equipe usa esqueleto |
+| Botões em ação | Spinner no botão |
+
+Antes de o site terminar de baixar, o navegador mostra uma estrutura neutra (logo e blocos cinza) no tema certo. Quem não tem sessão vê essa estrutura sem a navegação.
+
 Decisões do humano para a etapa B, em 23/12/2026:
 
 - O feed real sai sem curtir, "Quero ir", espaço de foto e filtros; cada um entra na etapa em que a API existir.
@@ -78,7 +89,9 @@ Decisões do humano para a etapa B, em 23/12/2026:
 
 | Estado | Como aparece |
 |---|---|
-| Carregando | Esqueleto com o formato do conteúdo (sem pular o layout); nada de tela branca |
+| Carregando | Esqueleto ou spinner conforme a seção 5, sem pular o layout; nada de tela branca. O spinner só aparece depois de 300 ms |
+| Espera longa | Depois de 5 segundos no primeiro carregamento de uma tela, na conferência ou em "Tentando de novo…": "Estamos acordando a cozinha. Pode levar um minutinho.". Um por tela, anunciado uma vez, sem empurrar o conteúdo; some quando a resposta chega ou vira erro. Não aparece em atualização de fundo |
+| Atualizando | No feed, as visitas ficam na tela com um sinal discreto; se falhar, continuam, e o erro aparece com "Tentar de novo" |
 | Vazio | Frase do PRD do produto (ex.: "Nada por aqui ainda.") e, quando fizer sentido, a ação que resolve |
 | Erro | Mensagem curta do `detail` da API e botão "Tentar de novo"; erro de campo embaixo do campo |
 | Sem conexão | O PWA mostra o que já foi carregado e avisa que está sem internet |

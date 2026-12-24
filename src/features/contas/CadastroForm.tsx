@@ -1,4 +1,4 @@
-import { Check, CircleAlert, LoaderCircle, MapPin } from 'lucide-react'
+import { Check, CircleAlert, MapPin } from 'lucide-react'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import { CorAvatarPicker } from './CorAvatarPicker'
 import { errosDoPerfil, type CampoDoPerfil, type ErrosDoPerfil } from './errosDoPerfil'
 import { useCriarPerfil, useDisponibilidadeUsuario } from './hooks'
 import { erroCidadePendente, erroDoNome, erroDoUsuario, nomeMaximo, normalizarUsuario, usuarioMaximo, usuarioValido } from './validacao'
+import { Spinner } from '@/components/ui/spinner'
 
 function useStatusDoUsuario(usuario: string) {
   const atrasado = useDebouncedValue(usuario, 400)
@@ -169,7 +170,7 @@ export function CadastroForm() {
       )}
 
       <Button ref={botaoRef} className="scroll-mb-2" type="submit" size="lg" aria-disabled={criar.isPending || undefined}>
-        {criar.isPending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+        {criar.isPending && <Spinner />}
         {criar.isPending ? 'Criando perfil…' : 'Criar perfil'}
       </Button>
     </form>
