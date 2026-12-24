@@ -189,20 +189,67 @@ test('without connection nothing is lost and it can be sent later', async ({ pag
   expect(envios).toHaveLength(1)
 })
 
-test('an uncertain result is shown above the fixed button', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 500 })
-  const { envios, rede } = await simular(page)
+async function inteiroNaTela(page: Page) {
+  const aviso = page.getByRole('alert')
+  await expect
+    .poll(async () => {
+      const [doAviso, daBarra] = await Promise.all([aviso.boundingBox(), page.locator('[data-acao-fixa]').boundingBox()])
+      const limite = (page.viewportSize()?.width ?? 0) < 1024 ? (daBarra?.y ?? 0) : (page.viewportSize()?.height ?? 0)
+      return (doAviso?.y ?? -1) >= 0 && (doAviso?.y ?? 0) + (doAviso?.height ?? 0) <= limite
+    })
+    .toBe(true)
+}
+
+for (const altura of [812, 500]) {
+  test(`an uncertain result scrolls to the warning below the restaurant at ${altura}px`, async ({ page }, info) => {
+    if (info.project.name === 'celular') {
+      await page.setViewportSize({ width: 375, height: altura })
+    }
+    const { envios, rede } = await simular(page)
+    await abrirDoInicio(page)
+    await escolher(page)
+    rede.resposta = 503
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+
+    await publicar(page).click()
+
+    await expect(page.getByRole('alert')).toContainText('Confira na página do restaurante')
+    await inteiroNaTela(page)
+    const doAviso = (await page.getByRole('alert').boundingBox())!
+    const daTroca = (await page.getByRole('button', { name: 'Trocar' }).boundingBox())!
+    expect(doAviso.y).toBeGreaterThan(daTroca.y)
+    expect(envios).toHaveLength(1)
+  })
+}
+
+test('the focus stays on the link of the warning when the second answer is uncertain', async ({ page }) => {
+  const { rede } = await simular(page)
+  rede.resposta = 503
+  let liberar: () => void = () => {}
+  let segurar = false
+  await page.route(/\/api\/visits$/, async (route) => {
+    if (route.request().method() === 'POST' && segurar) {
+      await new Promise<void>((resolver) => (liberar = resolver))
+    }
+    await route.fallback()
+  })
   await abrirDoInicio(page)
   await escolher(page)
-  rede.resposta = 503
+  await publicar(page).click()
+  const link = page.getByRole('alert').getByRole('link', { name: 'Abrir a página do restaurante em outra aba' })
+  await expect(link).toBeVisible()
+  segurar = true
 
   await publicar(page).click()
+  await expect(page.getByRole('button', { name: 'Publicando…' })).toBeVisible()
+  await link.focus()
+  const mensagem = await page.getByRole('alert').locator('p').elementHandle()
+  liberar()
 
-  const aviso = page.getByRole('alert')
-  await expect(aviso).toContainText('Confira na página do restaurante')
-  const [doAviso, daBarra] = await Promise.all([aviso.boundingBox(), page.locator('[data-acao-fixa]').boundingBox()])
-  expect((doAviso?.y ?? 0) + (doAviso?.height ?? 0)).toBeLessThanOrEqual(daBarra?.y ?? 0)
-  expect(envios).toHaveLength(1)
+  await expect(publicar(page)).toBeVisible()
+  await expect(link).toBeFocused()
+  expect(await mensagem!.evaluate((no) => no.isConnected)).toBe(false)
+  await expect(page.getByRole('alert')).toContainText('Confira na página do restaurante')
 })
 
 for (const altura of [812, 500]) {

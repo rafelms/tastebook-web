@@ -29,7 +29,7 @@ export function ficouSemConfirmacao(erro: unknown) {
 
 export function lerErrosDaVisita(erro: unknown, linhasEnviadas: number[]): ErrosDoServidor {
   if (!(erro instanceof ApiError) || ficouSemConfirmacao(erro)) {
-    return { geral: mensagemIncerta, incerto: true, pratos: {} }
+    return { incerto: true, pratos: {} }
   }
   if (erro.status === 429) {
     return { geral: mensagemLimiteDeVisitas, pratos: {} }

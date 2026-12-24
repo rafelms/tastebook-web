@@ -24,6 +24,7 @@ import { LinhaDoPrato } from './LinhaDoPrato'
 import { NotaDaVisita } from './NotaDaVisita'
 import { errosDaLinha, lerNota, linhaVazia, maximoDePratos, type LinhaDePrato } from './pratos'
 import {
+  apagarRascunhoIgual,
   assumirRascunho,
   descartarRascunho,
   encerrarRascunho,
@@ -52,17 +53,29 @@ type NovaVisitaFormProps = {
   onPublicada: (publicada: VisitaPublicada) => void
 }
 
-function AvisoDeErro({ ref, mensagem, restauranteId }: { ref?: Ref<HTMLDivElement>; mensagem: string; restauranteId?: string }) {
+type RestauranteAvisado = { id: string; nome: string }
+
+type AvisoDeErroProps = {
+  ref?: Ref<HTMLDivElement>
+  mensagem: string
+  vez?: number
+  restaurantes?: RestauranteAvisado[]
+  escolhidoId?: string
+}
+
+function AvisoDeErro({ ref, mensagem, vez, restaurantes = [], escolhidoId }: AvisoDeErroProps) {
   return (
     <Alert ref={ref} tabIndex={-1} role="alert" variant="destructive" className="scroll-my-2">
       <CircleAlert aria-hidden="true" />
       <div className="flex flex-col items-start gap-1">
-        <p>{mensagem}</p>
-        {restauranteId && (
-          <Link to={`/r/${restauranteId}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold underline">
-            Abrir a página do restaurante em outra aba
+        <p key={vez}>{mensagem}</p>
+        {restaurantes.map(({ id, nome }) => (
+          <Link key={id} to={`/r/${id}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold underline">
+            {escolhidoId && (id !== escolhidoId || restaurantes.length > 1)
+              ? `Abrir a página de ${nome} em outra aba`
+              : 'Abrir a página do restaurante em outra aba'}
           </Link>
-        )}
+        ))}
       </div>
     </Alert>
   )
@@ -82,7 +95,7 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
   const [comentario, setComentario] = useState(devolvido?.comentario ?? '')
   const [tentouEnviar, setTentouEnviar] = useState(false)
   const [servidor, setServidor] = useState<ErrosDoServidor>(semErros)
-  const [restauranteEnviado, setRestauranteEnviado] = useState<string>()
+  const [falhaIncerta, setFalhaIncerta] = useState<RestauranteAvisado & { vez: number }>()
   const [envioNoAr, setEnvioNoAr] = useState<string>()
   const envios = useSyncExternalStore(assinarEnvios, textoDosEnvios)
   const [anuncio, setAnuncio] = useState('')
@@ -178,10 +191,13 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
     bloqueioAbertoRef.current = bloqueio.state === 'blocked'
   }, [bloqueio.state])
 
-  const erroIncertoDele = servidor.incerto === true && restauranteEnviado === escolhido?.id
-  const avisarDoEnvio =
-    escolhido !== null && !erroIncertoDele && temEnvioSemConfirmacao(envios, usuarioId, escolhido.id, envioNoAr)
-  const erroNoPe = servidor.incerto && avisarDoEnvio ? undefined : servidor.geral
+  const escolhidoSemConfirmacao =
+    escolhido !== null &&
+    (falhaIncerta?.id === escolhido.id || temEnvioSemConfirmacao(envios, usuarioId, escolhido.id, envioNoAr))
+  const restaurantesAvisados = [
+    ...(escolhidoSemConfirmacao ? [escolhido] : []),
+    ...(falhaIncerta && falhaIncerta.id !== escolhido?.id ? [falhaIncerta] : []),
+  ]
   const locais = errosDaLinha(linhas)
   const erroDoRestaurante = servidor.restaurante ?? (tentouEnviar && !escolhido ? 'Escolha um restaurante.' : undefined)
 
@@ -191,7 +207,7 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
       focarCampo(invalido)
     } else {
       avisoRef.current?.focus()
-      avisoRef.current?.scrollIntoView?.({ block: 'nearest' })
+      avisoRef.current?.scrollIntoView?.({ block: 'center' })
     }
     return Boolean(invalido ?? avisoRef.current)
   }
@@ -218,7 +234,7 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
     if (invalido) {
       focarCampo(invalido)
     } else if (avisoRef.current) {
-      avisoRef.current.scrollIntoView?.({ block: 'nearest' })
+      avisoRef.current.scrollIntoView?.({ block: 'center' })
     } else {
       formRef.current?.querySelector('[data-slot="field-error"]')?.scrollIntoView?.({ block: 'center' })
     }
@@ -276,13 +292,14 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
       return
     }
     const enviadas = linhas.filter((linha) => !linhaVazia(linha))
-    if (!erroIncertoDele) {
-      setServidor(semErros)
+    setServidor(semErros)
+    if (falhaIncerta?.id !== escolhido.id) {
+      setFalhaIncerta(undefined)
     }
     const envioId = novoId()
     setEnvioNoAr(envioId)
-    setRestauranteEnviado(escolhido.id)
     marcarEnvio(usuarioId, envioId, escolhido.id)
+    const publicado = conteudo
     publicar.mutate(
       {
         visita: {
@@ -298,6 +315,7 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
         onSuccess: () => {
           publicada.current = true
           desmarcarRestaurante(usuarioId, escolhido.id)
+          apagarRascunhoIgual(usuarioId, publicado)
           onPublicada({
             restauranteId: escolhido.id,
             veioDaPaginaDele: inicial?.veioDaPagina === true && inicial.restaurante.id === escolhido.id,
@@ -305,7 +323,11 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
         },
         onError: (erro) => {
           setEnvioNoAr(undefined)
-          setServidor(lerErrosDaVisita(erro, enviadas.map((linha) => linha.id)))
+          const lidos = lerErrosDaVisita(erro, enviadas.map((linha) => linha.id))
+          setServidor(lidos)
+          if (lidos.incerto) {
+            setFalhaIncerta((atual) => ({ id: escolhido.id, nome: escolhido.nome, vez: (atual?.vez ?? 0) + 1 }))
+          }
           setTentativas((atual) => atual + 1)
         },
       },
@@ -356,7 +378,15 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
             setAberta(null)
           }}
         />
-        {avisarDoEnvio && <AvisoDeErro ref={erroNoPe ? undefined : avisoRef} mensagem={mensagemIncerta} restauranteId={escolhido.id} />}
+        {restaurantesAvisados.length > 0 && (
+          <AvisoDeErro
+            ref={servidor.incerto ? avisoRef : undefined}
+            mensagem={mensagemIncerta}
+            vez={falhaIncerta?.vez ?? 0}
+            restaurantes={restaurantesAvisados}
+            escolhidoId={escolhido?.id}
+          />
+        )}
       </div>
 
       <NotaDaVisita
@@ -438,7 +468,7 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
         <FieldError id={`${comentarioId}-erro`}>{servidor.comentario}</FieldError>
       </div>
 
-      {erroNoPe && <AvisoDeErro key={tentativas} ref={avisoRef} mensagem={erroNoPe} restauranteId={servidor.incerto ? restauranteEnviado : undefined} />}
+      {servidor.geral && <AvisoDeErro key={tentativas} ref={avisoRef} mensagem={servidor.geral} />}
 
       <div
         data-acao-fixa

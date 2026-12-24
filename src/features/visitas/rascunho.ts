@@ -31,8 +31,11 @@ export function novoId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 }
 
+const pratosPreenchidos = (pratos: PratoPreenchido[]) =>
+  pratos.filter((prato) => !linhaVazia(prato)).map((prato) => `${prato.nome}|${prato.nota}`)
+
 export function formularioSujo(conteudo: ConteudoDaVisita, idInicial: string | undefined, pratoInicial: string) {
-  const pratos = conteudo.pratos.filter((prato) => !linhaVazia(prato)).map((prato) => `${prato.nome}|${prato.nota}`)
+  const pratos = pratosPreenchidos(conteudo.pratos)
   return (
     conteudo.comentario !== '' ||
     conteudo.estrelas !== estrelasIniciais ||
@@ -112,6 +115,16 @@ export function rascunhoParaDevolver(
     return undefined
   }
   return devolvido
+}
+
+const resumo = ({ restaurante, estrelas, pratos, comentario }: ConteudoDaVisita) =>
+  JSON.stringify([restaurante?.id, estrelas, pratosPreenchidos(pratos), comentario])
+
+export function apagarRascunhoIgual(usuario: string, publicado: ConteudoDaVisita) {
+  const guardado = lerRascunho(usuario)
+  if (guardado && resumo(guardado) === resumo(publicado)) {
+    apagarRascunho()
+  }
 }
 
 export function assumirRascunho(idAnterior: string, id: string) {

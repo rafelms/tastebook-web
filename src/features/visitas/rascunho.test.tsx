@@ -1,6 +1,6 @@
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { EstadoNovaVisita } from '@/lib/novaVisita'
 import { aoChamar, api, limparApi } from '@/test/apiMock'
 import { palmas, perfilDaAna } from '@/test/perfis'
@@ -658,7 +658,7 @@ describe('the warning of a send without confirmation', () => {
       await publicar()
       await waitFor(() => expect(restaurantesMarcados()).toHaveLength(envios))
       await waitFor(() => expect(avisos()).toHaveLength(1))
-      expect(vemDepois(pergunta(), avisos()[0]!)).toBe(true)
+      expect(vemDepois(avisos()[0]!, pergunta())).toBe(true)
       expect(linkDoAviso()).toHaveAttribute('href', '/r/r1')
     }
   })
@@ -686,13 +686,14 @@ describe('the warning of a send without confirmation', () => {
     await responder(0, 503)
 
     expect(avisos()).toHaveLength(1)
-    expect(linkDoAviso()).toHaveAttribute('href', '/r/r1')
+    expect(within(avisos()[0]!).getByRole('link', { name: 'Abrir a página de Cantina Aurora em outra aba' })).toHaveAttribute('href', '/r/r1')
     await trocar()
+    expect(linkDoAviso()).toHaveAttribute('href', '/r/r1')
     await escolher()
     expect(avisos()).toHaveLength(1)
   })
 
-  it('is the one of the chosen restaurant when that one is marked too', async () => {
+  it('keeps the failed one beside the mark of the restaurant chosen afterwards', async () => {
     marcar(marca({ restaurante: 'r2' }))
     aoChamar('POST', '/api/visits', { status: 503, body: {} })
     await abrir(daCantina)
@@ -703,7 +704,7 @@ describe('the warning of a send without confirmation', () => {
     await escolher(/Forno de Pedra/)
 
     expect(avisos()).toHaveLength(1)
-    expect(linkDoAviso()).toHaveAttribute('href', '/r/r2')
+    expect(enderecos(avisos()[0]!).map(([, endereco]) => endereco)).toEqual(['/r/r2', '/r/r1'])
   })
 
   it('still shows with the storage blocked', async () => {
@@ -971,6 +972,7 @@ describe('a draft equal to the starting point of the arrival', () => {
   ])('does not survive the publication: %s', async (_nome, pratos, estado) => {
     guardar({ estrelas: 4, pratos, comentario: '' })
     const { router } = await abrir(estado)
+    expect(guardado()).toBeNull()
 
     await publicar()
 
@@ -986,38 +988,163 @@ describe('trying again after a send without answer', () => {
     await publicar()
     await responder(0, 503)
     await waitFor(() => expect(avisos()).toHaveLength(1))
-    const noPe = avisos()[0]!
-    let novos = 0
-    const observador = new MutationObserver((mudancas) => {
-      novos += mudancas
-        .flatMap((mudanca) => [...mudanca.addedNodes])
-        .filter((no) => no instanceof HTMLElement && (no.matches('[role="alert"]') || no.querySelector('[role="alert"]'))).length
-    })
-    observador.observe(document.body, { childList: true, subtree: true })
+    const primeiro = avisos()[0]!
+    const mensagem = mensagemDe(primeiro)
 
     await publicar()
     await waitFor(() => expect(api.POST).toHaveBeenCalledTimes(2))
 
-    expect(novos).toBe(0)
-    expect(avisos()).toEqual([noPe])
+    expect(avisos()).toHaveLength(1)
+    expect(avisos()[0]).toBe(primeiro)
+    expect(mensagemDe(primeiro)).toBe(mensagem)
     await responder(1, segunda)
-    observador.disconnect()
-    return { novos: () => novos, noPe }
+    return { primeiro, mensagem }
   }
 
-  it('keeps the warning in place while sending, and announces the second answer once', async () => {
-    const { novos, noPe } = await tentarDeNovo(503)
+  it('keeps the warning in place while sending, and announces the second answer', async () => {
+    const { primeiro, mensagem } = await tentarDeNovo(503)
 
-    expect(novos()).toBe(1)
     expect(avisos()).toHaveLength(1)
-    expect(avisos()[0]).not.toBe(noPe)
+    expect(avisos()[0]).toBe(primeiro)
+    expect(mensagemDe(primeiro)).not.toBe(mensagem)
   })
 
-  it('shows the limit below and the warning of the first send above on a 429', async () => {
+  it('shows the limit below and keeps the warning of the first send in place on a 429', async () => {
     await tentarDeNovo(429)
 
     expect(screen.getAllByRole('alert')).toHaveLength(2)
     expect(avisos()).toHaveLength(1)
     expect(screen.getAllByRole('alert')[1]).toHaveTextContent('limite')
+  })
+})
+
+const escolhaDoRestaurante = () => screen.getByRole('button', { name: 'Trocar' })
+const perguntaDosPratos = () => screen.getByRole('heading', { level: 2, name: 'O que você provou?' })
+const antesDe = (antes: Node, depois: Node) => Boolean(antes.compareDocumentPosition(depois) & Node.DOCUMENT_POSITION_FOLLOWING)
+const mensagemDe = (aviso: HTMLElement) => within(aviso).getByText(incerto)
+const enderecos = (aviso: HTMLElement) =>
+  within(aviso)
+    .getAllByRole('link')
+    .map((link) => [link.textContent, link.getAttribute('href')])
+
+describe('one place for the warning', () => {
+  it('stays the same element, with the focus on its link, when the answer is uncertain', async () => {
+    marcar()
+    const responder = segurarEnvios()
+    const rolar = vi.fn()
+    Element.prototype.scrollIntoView = rolar
+    onTestFinished(() => void Reflect.deleteProperty(Element.prototype, 'scrollIntoView'))
+    await abrir(daCantina)
+    const [aviso] = avisos()
+    const link = linkDoAviso()
+    const mensagem = mensagemDe(aviso!)
+
+    await publicar()
+    link.focus()
+    await responder(0, 503)
+
+    expect(avisos()).toHaveLength(1)
+    expect(avisos()[0]).toBe(aviso)
+    expect(link).toHaveFocus()
+    expect(mensagemDe(aviso!)).not.toBe(mensagem)
+    expect(antesDe(escolhaDoRestaurante(), aviso!)).toBe(true)
+    expect(antesDe(aviso!, perguntaDosPratos())).toBe(true)
+    expect(rolar.mock.instances).toContain(aviso)
+  })
+
+  it('keeps the link focused through a second answer without the storage', async () => {
+    for (const metodo of ['getItem', 'setItem', 'removeItem'] as const) {
+      vi.spyOn(Storage.prototype, metodo).mockImplementation(() => {
+        throw new Error('bloqueado')
+      })
+    }
+    const responder = segurarEnvios()
+    await abrir(daCantina)
+    await publicar()
+    await responder(0, 503)
+    const link = linkDoAviso()
+
+    await publicar()
+    link.focus()
+    await responder(1, 503)
+
+    expect(link).toHaveFocus()
+  })
+
+  it.each([
+    ['an invalid grade', async () => {
+      await userEvent.type(screen.getByRole('textbox', { name: 'Nota do prato 1' }), '99')
+    }],
+    ['no connection', async () => {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    }],
+    ['the limit', async () => {
+      aoChamar('POST', '/api/visits', { status: 429, body: {} })
+    }],
+  ])('does not move nor announce again with %s after it', async (_nome, preparar) => {
+    aoChamar('POST', '/api/visits', { status: 503, body: {} })
+    await abrir(daCantina)
+    await publicar()
+    await waitFor(() => expect(avisos()).toHaveLength(1))
+    const [aviso] = avisos()
+    const mensagem = mensagemDe(aviso!)
+    await preparar()
+
+    await publicar()
+    await act(() => new Promise((resolver) => setTimeout(resolver, 20)))
+
+    expect(avisos()).toHaveLength(1)
+    expect(avisos()[0]).toBe(aviso)
+    expect(mensagemDe(aviso!)).toBe(mensagem)
+    expect(antesDe(aviso!, perguntaDosPratos())).toBe(true)
+  })
+
+  it('tells both when the send of one fails with another marked restaurant chosen', async () => {
+    marcar(marca({ restaurante: 'r2' }))
+    const responder = segurarEnvios()
+    await abrir(daCantina)
+    await publicar()
+    await trocar()
+    await escolher(/Forno de Pedra/)
+
+    await responder(0, 503)
+
+    expect(avisos()).toHaveLength(1)
+    expect(enderecos(avisos()[0]!)).toEqual([
+      ['Abrir a página de Forno de Pedra em outra aba', '/r/r2'],
+      ['Abrir a página de Cantina Aurora em outra aba', '/r/r1'],
+    ])
+  })
+})
+
+describe('the stored draft equal to what was published', () => {
+  async function publicarComOutroId(troca: Record<string, unknown>) {
+    const responder = segurarEnvios()
+    const { router } = await abrir()
+    await escolher()
+    await userEvent.type(comentario(), 'Voltaria.')
+    await publicar()
+    window.localStorage.setItem(chave, JSON.stringify({ ...guardado(), id: 'de-outra-aba', ...troca }))
+
+    await responder(0, 201)
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/r/r1'))
+  }
+
+  it('goes away even after another tab took it over', async () => {
+    await publicarComOutroId({ entrada: 'outra', pratos: [{ nome: '', nota: '' }, { nome: '', nota: '' }] })
+
+    expect(guardado()).toBeNull()
+  })
+
+  it.each([
+    ['another comment', { comentario: 'Outra.' }],
+    ['another grade', { estrelas: 2 }],
+    ['another dish', { pratos: [{ nome: 'Sopa', nota: '' }] }],
+    ['another restaurant', { restaurante: { id: 'r2', nome: 'Forno de Pedra' } }],
+  ])('stays with %s', async (_nome, troca) => {
+    await publicarComOutroId(troca)
+
+    expect(guardado()).toMatchObject({ id: 'de-outra-aba' })
   })
 })
