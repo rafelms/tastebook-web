@@ -14,6 +14,7 @@ import { EquipeLayout } from '@/pages/EquipeLayout'
 import { EntrarPage } from '@/pages/EntrarPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { NovaVisitaPage } from '@/pages/NovaVisitaPage'
 import { PerfilPage } from '@/pages/PerfilPage'
 import { PerfilPublicoPage } from '@/pages/PerfilPublicoPage'
 import { RestaurantePage } from '@/pages/RestaurantePage'
@@ -43,13 +44,16 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: '/', element: <HomePage /> },
                   { path: '/mapa', element: <EmBrevePage titulo="Meu mapa" /> },
-                  { path: '/nova-visita', element: <EmBrevePage titulo="Nova visita" /> },
                   { path: '/ranking', element: <EmBrevePage titulo="Ranking" /> },
                   { path: '/perfil', element: <PerfilPage /> },
                   { path: '/u/:username', element: <PerfilPublicoPage /> },
                   { path: '/buscar', element: <BuscarPage /> },
                   { path: '/r/:id', element: <RestaurantePage /> },
                 ],
+              },
+              {
+                element: <AppShell semBarraInferior />,
+                children: [{ path: '/nova-visita', element: <NovaVisitaPage /> }],
               },
               {
                 element: <SomenteAdmin naoAutorizado={<NotFoundPage />} />,

@@ -1,13 +1,23 @@
+import { useRef } from 'react'
 import { Link, Outlet } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
+import { cn } from '@/lib/utils'
 import { BottomNav } from './BottomNav'
 import { SideNav } from './SideNav'
 
-export function AppShell() {
+export function AppShell({ semBarraInferior = false }: { semBarraInferior?: boolean }) {
+  const conteudoRef = useRef<HTMLElement>(null)
+
   return (
     <div className="min-h-dvh">
       <a
         href="#conteudo"
+        onClick={(evento) => {
+          evento.preventDefault()
+          conteudoRef.current?.setAttribute('tabindex', '-1')
+          conteudoRef.current?.focus({ preventScroll: true })
+          conteudoRef.current?.scrollIntoView?.()
+        }}
         className="sr-only z-50 rounded-full bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
       >
         Pular para o conteúdo
@@ -18,10 +28,19 @@ export function AppShell() {
           <Logo />
         </Link>
       </header>
-      <main id="conteudo" className="px-5 pt-6 pb-32 lg:pt-10 lg:pb-12 lg:pl-[calc(16rem+2.5rem)] lg:pr-10">
+      <main
+        id="conteudo"
+        ref={conteudoRef}
+        onBlur={(evento) => {
+          if (evento.target === evento.currentTarget) {
+            evento.currentTarget.removeAttribute('tabindex')
+          }
+        }}
+        className={cn('px-5 pt-6 outline-none lg:pt-10 lg:pb-12 lg:pl-[calc(16rem+2.5rem)] lg:pr-10', semBarraInferior ? 'pb-36' : 'pb-32')}
+      >
         <Outlet />
       </main>
-      <BottomNav />
+      {!semBarraInferior && <BottomNav />}
     </div>
   )
 }

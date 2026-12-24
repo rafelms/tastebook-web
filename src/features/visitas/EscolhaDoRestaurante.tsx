@@ -1,0 +1,177 @@
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { MapPin, Search } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
+import { FieldError } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { MostrarMais } from '@/components/ui/mostrar-mais'
+import { mensagemDoErro } from '@/lib/apiError'
+import { buscarRestaurantes, chavesDoRestaurante, detalhesDoRestaurante } from '@/lib/restaurantes'
+import { normalizarTexto } from '@/lib/texto'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
+
+export type RestauranteEscolhido = { id: string; nome: string; detalhes?: string }
+
+function Busca({ campoRef, erro, onEscolher }: {
+  campoRef: RefObject<HTMLInputElement | null>
+  erro?: string
+  onEscolher: (restaurante: RestauranteEscolhido) => void
+}) {
+  const [texto, setTexto] = useState('')
+  const termo = useDebouncedValue(texto.trim(), 300)
+  const podeBuscar = termo.length >= 2 && texto.trim().length >= 2
+  const lista = useInfiniteQuery({
+    queryKey: chavesDoRestaurante.busca(termo),
+    queryFn: ({ pageParam }) => buscarRestaurantes(termo, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (ultima) => ((ultima.page ?? 0) + 1 < (ultima.totalPages ?? 0) ? (ultima.page ?? 0) + 1 : undefined),
+    enabled: podeBuscar,
+    retry: false,
+  })
+  const itens = lista.data?.pages.flatMap((pagina) => pagina.items ?? []) ?? []
+  const campoId = useId()
+  const erroId = useId()
+  const listaRef = useRef<HTMLUListElement>(null)
+
+  return (
+    <div data-slot="field" className="flex flex-col gap-2">
+      <label htmlFor={campoId} className="text-sm text-muted-foreground">
+        Busque pelo nome ou bairro
+      </label>
+      <div className="relative">
+        <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          ref={campoRef}
+          id={campoId}
+          type="search"
+          autoComplete="off"
+          maxLength={120}
+          className="pl-12"
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={erro ? erroId : undefined}
+          value={texto}
+          onChange={(evento) => setTexto(normalizarTexto(evento.target.value))}
+        />
+      </div>
+      <FieldError id={erroId}>{erro}</FieldError>
+      {!podeBuscar && <p className="text-sm text-muted-foreground">Digite 2 letras ou mais do nome ou do bairro.</p>}
+      {podeBuscar && lista.isPending && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Buscando restaurantes…
+        </p>
+      )}
+      {podeBuscar && lista.isError && !lista.isFetchNextPageError && (
+        <ErroDoBloco erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />
+      )}
+      {podeBuscar && lista.isSuccess && itens.length === 0 && (
+        <p role="status" className="text-muted-foreground">
+          Nenhum restaurante encontrado. Confira o nome.
+        </p>
+      )}
+      {podeBuscar && itens.length > 0 && (
+        <Card className="border-input p-1">
+          <ul ref={listaRef} aria-label="Restaurantes encontrados">
+            {itens.map((restaurante) => (
+              <li key={restaurante.id} className="rounded-xl">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onEscolher({
+                      id: restaurante.id ?? '',
+                      nome: restaurante.name ?? '',
+                      detalhes: detalhesDoRestaurante(restaurante),
+                    })
+                  }
+                  className="flex min-h-14 w-full cursor-pointer flex-col justify-center rounded-xl px-3.5 py-1.5 text-left wrap-anywhere transition-colors duration-200 hover:bg-secondary"
+                >
+                  <span className="font-semibold">{restaurante.name}</span>
+                  <span className="text-sm text-muted-foreground">{detalhesDoRestaurante(restaurante)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      {podeBuscar && (
+        <MostrarMais
+          key={termo}
+          temMais={lista.hasNextPage && (!lista.isError || lista.isFetchNextPageError)}
+          carregando={lista.isFetchingNextPage}
+          erro={lista.isFetchNextPageError ? mensagemDoErro(lista.error) : undefined}
+          ocorrenciaDoErro={lista.errorUpdatedAt}
+          quantidade={itens.length}
+          listaRef={listaRef}
+          tituloRef={campoRef}
+          onCarregar={() => void lista.fetchNextPage()}
+        />
+      )}
+    </div>
+  )
+}
+
+type EscolhaDoRestauranteProps = {
+  escolhido: RestauranteEscolhido | null
+  aviso?: string
+  erro?: string
+  campoRef: RefObject<HTMLInputElement | null>
+  onEscolher: (restaurante: RestauranteEscolhido) => void
+  onTrocar: () => void
+}
+
+export function EscolhaDoRestaurante({ escolhido, aviso, erro, campoRef, onEscolher, onTrocar }: EscolhaDoRestauranteProps) {
+  const tituloId = useId()
+  const trocarRef = useRef<HTMLButtonElement>(null)
+  const focar = useRef<'campo' | 'trocar' | null>(null)
+
+  useEffect(() => {
+    if (focar.current === 'campo') {
+      campoRef.current?.focus()
+    } else if (focar.current === 'trocar') {
+      trocarRef.current?.focus()
+    }
+    focar.current = null
+  }, [escolhido?.id, campoRef])
+
+  return (
+    <section aria-labelledby={tituloId} className="flex flex-col gap-2">
+      <h2 id={tituloId} className="text-xl font-bold">
+        Onde você comeu?
+      </h2>
+      <p role="status" className="text-sm font-medium text-destructive empty:absolute">
+        {aviso}
+      </p>
+      {escolhido ? (
+        <Card className="flex items-center gap-3 py-3 pr-3 pl-4">
+          <MapPin aria-hidden="true" className="size-5 shrink-0 text-brand" />
+          <div className="min-w-0 flex-1 wrap-anywhere">
+            <p className="leading-6 font-semibold">{escolhido.nome}</p>
+            {escolhido.detalhes && <p className="text-sm text-muted-foreground">{escolhido.detalhes}</p>}
+          </div>
+          <Button
+            ref={trocarRef}
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              focar.current = 'campo'
+              onTrocar()
+            }}
+          >
+            Trocar
+          </Button>
+        </Card>
+      ) : (
+        <Busca
+          campoRef={campoRef}
+          erro={erro}
+          onEscolher={(restaurante) => {
+            focar.current = 'trocar'
+            onEscolher(restaurante)
+          }}
+        />
+      )}
+    </section>
+  )
+}

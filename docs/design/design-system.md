@@ -82,6 +82,8 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela; `semNumero` esconde o número quando a nota já aparece ao lado |
 | `CartaoDeVisita` | `ui/cartao-de-visita.tsx` | Uma visita: pessoa, tempo relativo (`lib/tempo.ts`), estrelas, comentário e pratos com nota |
 | `LinkDePessoa` | `ui/link-de-pessoa.tsx` | Nome que leva a `/u/:username`; sem conta, vira "Conta apagada" sem link |
+| `Voltar` | `ui/voltar.tsx` | Volta à tela anterior; em um link direto, leva ao destino `padrao` |
+| `AvisoFixo` | `ui/aviso-fixo.tsx` | Aviso de sucesso preso no topo, em uma região `status` sempre presente |
 | `ErroDoBloco` | `ui/erro-do-bloco.tsx` | Erro de um trecho da tela, com "Tentar de novo" |
 | `Esqueletos` | `ui/esqueletos.tsx` | Três `Skeleton` com o texto anunciado para leitor de tela |
 | `BrandMark`, `Logo` | `brand/` | Marcador mordido (máscara com `useId`) e logo com o nome |
@@ -89,7 +91,7 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `AppShell`, `BottomNav`, `SideNav` | `layout/` | Casca com navegação do celular e do computador |
 | `SeletorDeTema` | `layout/SeletorDeTema.tsx` | Seção "Aparência": `fieldset` com três radios em pílulas de 48 px, ícone Lucide e `Check` na escolhida (não depende só da cor) |
 
-Abaixo de 1024 px o `html` reserva, com `scroll-padding-bottom` (`index.css`), a altura da barra inferior, a área segura e o anel de foco, para o campo focado nunca ficar escondido. A partir de 1024 px a reserva é de 8 px em cima e embaixo, para o anel de foco não ser cortado pela borda da janela. Um aviso fixo no topo leva `data-aviso-fixo`, que reserva espaço em cima em qualquer largura.
+Abaixo de 1024 px o `html` reserva, com `scroll-padding-bottom` (`index.css`), a altura da barra inferior, a área segura e o anel de foco, para o campo focado nunca ficar escondido. Uma tela com botão principal fixo embaixo (nova visita) sai sem a barra de navegação (`AppShell semBarraInferior`) e marca o bloco com `data-acao-fixa`, que ajusta essa reserva; a partir de 1024 px o botão volta ao fim do formulário, à direita. A partir de 1024 px a reserva é de 8 px em cima e embaixo, para o anel de foco não ser cortado pela borda da janela. Um aviso fixo no topo leva `data-aviso-fixo`, que reserva espaço em cima em qualquer largura.
 
 Para um componente novo, primeiro veja se o [catálogo do shadcn/ui](https://ui.shadcn.com/docs/components) tem um equivalente e adapte o código dele aos tokens daqui (o `npx shadcn add` pode ser usado; o `components.json` já aponta para as pastas certas). Componentes com comportamento complexo (diálogo, folha inferior, menu, abas) usam as primitivas do Radix para herdar teclado e ARIA.
 

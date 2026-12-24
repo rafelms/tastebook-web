@@ -1,39 +1,20 @@
-import { ChevronLeft, MapPin, Plus, UtensilsCrossed } from 'lucide-react'
+import { MapPin, Plus, UtensilsCrossed } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
 import { Esqueletos } from '@/components/ui/esqueletos'
 import { Stars } from '@/components/ui/stars'
+import { Voltar } from '@/components/ui/voltar'
 import { ApiError } from '@/lib/apiError'
 import { nomeDaCidade } from '@/lib/cidades'
 import { formatDecimos } from '@/lib/format'
 import type { EstadoNovaVisita } from '@/lib/novaVisita'
-import type { DetalheDoRestaurante } from './api'
+import type { DetalheDoRestaurante } from '@/lib/restaurantes'
 import { Cardapio } from './Cardapio'
 import { useRestaurante } from './hooks'
 import { contar } from './notas'
-
-function Voltar() {
-  const navigate = useNavigate()
-
-  function voltar() {
-    const historico = window.history.state as { idx?: number } | null
-    if (historico?.idx) {
-      void navigate(-1)
-    } else {
-      void navigate('/buscar')
-    }
-  }
-
-  return (
-    <Button variant="ghost" size="sm" onClick={voltar} className="-ml-2 self-start pr-4 pl-2 text-base">
-      <ChevronLeft aria-hidden="true" />
-      Voltar
-    </Button>
-  )
-}
 
 function RestauranteNaoEncontrado() {
   return (
@@ -82,7 +63,7 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
   if (!restaurante) {
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-        <Voltar />
+        <Voltar padrao="/buscar" />
         {consulta.isError ? (
           <>
             <h1 className="text-3xl font-bold tracking-tight">Restaurante</h1>
@@ -99,19 +80,19 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
   }
 
   const resumo = { id, nome: restaurante.name ?? '' }
-  const estado: EstadoNovaVisita = { restaurante: resumo }
+  const estado: EstadoNovaVisita = { restaurante: resumo, veioDaPagina: true }
   const endereco = [restaurante.address, restaurante.city && nomeDaCidade(restaurante.city)]
 
   return (
     <div className="mx-auto grid w-full max-w-xl grid-cols-1 gap-6 xl:max-w-5xl xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr] xl:gap-x-10">
       <div className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-start-1">
-        <Voltar />
+        <Voltar padrao="/buscar" />
         <header className="flex flex-col gap-1.5">
-          <h1 className="text-3xl leading-tight font-bold tracking-tight break-words">{restaurante.name}</h1>
-          <p>{[restaurante.cuisine?.name, restaurante.neighborhood].filter(Boolean).join(' · ')}</p>
+          <h1 className="text-3xl leading-tight font-bold tracking-tight wrap-anywhere">{restaurante.name}</h1>
+          <p className="wrap-anywhere">{[restaurante.cuisine?.name, restaurante.neighborhood].filter(Boolean).join(' · ')}</p>
           <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
             <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <span className="break-words">{endereco.filter(Boolean).join(', ')}</span>
+            <span className="min-w-0 wrap-anywhere">{endereco.filter(Boolean).join(', ')}</span>
           </p>
         </header>
         <NotaDoRestaurante restaurante={restaurante} />

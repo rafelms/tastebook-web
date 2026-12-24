@@ -1,7 +1,6 @@
-import { CircleCheck } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { Alert } from '@/components/ui/alert'
+import { AvisoFixo } from '@/components/ui/aviso-fixo'
 import { useAtualizarMeuPerfil } from '@/features/contas/hooks'
 import type { ContextoDaEquipe } from './useEquipe'
 
@@ -32,14 +31,7 @@ export function EquipeLayout() {
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <div role="status" aria-label="Aviso" className="sticky top-[max(0.5rem,env(safe-area-inset-top))] z-20 empty:absolute">
-        {aviso && (
-          <Alert key={aviso.id} data-aviso-fixo variant="success">
-            <CircleCheck aria-hidden="true" />
-            <p>{aviso.texto}</p>
-          </Alert>
-        )}
-      </div>
+      <AvisoFixo texto={aviso?.texto} chave={aviso?.id} />
       <Outlet context={{ avisar, onSemPermissao } satisfies ContextoDaEquipe} />
     </div>
   )
