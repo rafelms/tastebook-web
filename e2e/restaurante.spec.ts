@@ -239,3 +239,22 @@ test('the restaurant page recovers after losing the connection', async ({ page }
   await mudarRede(false)
   await expect(page.getByRole('list', { name: 'Avaliações de Tortelli de abóbora' })).toBeVisible()
 })
+
+test('line breaks in comments are kept', async ({ page }) => {
+  await simular(page)
+  const comentario = 'Primeira linha.\nSegunda linha.'
+  await page.route(/\/api\/dishes\/p1\/ratings/, (route) =>
+    responder(route, 200, { items: [{ id: 'a1', author: bia, score: 95, comment: comentario }], nextCursor: null }),
+  )
+  await page.route(/\/api\/restaurants\/r1\/visits/, (route) =>
+    responder(route, 200, { items: [{ ...visita(1), comment: comentario }], nextCursor: null }),
+  )
+
+  await buscarEAbrir(page)
+
+  for (const regiao of ['Cardápio da galera', 'Quem já foi']) {
+    const texto = page.getByRole('region', { name: regiao }).getByText('Primeira linha.')
+    await expect(texto).toBeVisible()
+    expect(await texto.innerText()).toBe(comentario)
+  }
+})

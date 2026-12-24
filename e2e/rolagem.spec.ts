@@ -286,3 +286,27 @@ for (const altura of [812, 500]) {
     await expect(page.locator('label').filter({ hasText: /^Cidade$/ })).toBeInViewport({ ratio: 1 })
   })
 }
+
+for (const altura of [812, 500]) {
+  for (const [campo, preencher] of [
+    ['Cidade', (page: Page) => page.getByRole('combobox', { name: 'Cidade' }).fill('pal')],
+    ['Nome', (page: Page) => page.getByLabel('Nome').fill('')],
+  ] as const) {
+    test(`an error in ${campo} of the profile edit shows the label and the message at ${altura}px`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: altura })
+      await page.route(/brasilapi|ibge|\/api\/cities/, (route) => responder(route, 200, []))
+      await entrarNoPerfil(page)
+      await page.getByRole('button', { name: 'Editar perfil' }).click()
+      await preencher(page)
+      const salvar = page.getByRole('button', { name: 'Salvar' })
+      await salvar.focus()
+      await salvar.evaluate((botao, block) => botao.scrollIntoView({ block }), campo === 'Nome' ? ('start' as const) : ('end' as const))
+
+      await salvar.press('Enter')
+
+      await expect(page.getByLabel(campo, { exact: true })).toBeFocused()
+      await expect(page.locator('[data-slot="field-error"]')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('label').filter({ hasText: new RegExp(`^${campo}$`) })).toBeInViewport({ ratio: 1 })
+    })
+  }
+}

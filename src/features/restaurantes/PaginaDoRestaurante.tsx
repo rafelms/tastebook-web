@@ -40,7 +40,7 @@ function RestauranteNaoEncontrado() {
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
       <UtensilsCrossed aria-hidden="true" className="size-14 text-brand" />
       <h1 className="text-3xl font-bold tracking-tight">Restaurante não encontrado</h1>
-      <p className="text-muted-foreground">Ele pode ter saído do cardápio.</p>
+      <p className="text-muted-foreground">Ele pode ter saído do Tastebook.</p>
       <Button asChild variant="outline">
         <Link to="/buscar">Buscar restaurante</Link>
       </Button>

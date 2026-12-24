@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CampoTexto } from '@/components/ui/campo-texto'
 import { Combobox } from '@/components/ui/combobox'
 import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
-import { useManterVisivel } from '@/lib/foco'
+import { focarCampo, useManterVisivel } from '@/lib/foco'
 import { normalizarTexto } from '@/lib/texto'
 import { Card } from '@/components/ui/card'
 import type { MudancasPerfil, Perfil } from './api'
@@ -74,11 +74,11 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
     }
     setTentouEnviar(true)
     if (errosLocais.displayName) {
-      nomeRef.current?.focus()
+      focarCampo(nomeRef.current)
       return
     }
     if (errosLocais.cidade) {
-      cidadeRef.current?.focus()
+      focarCampo(cidadeRef.current)
       return
     }
     const mudancas = mudancasDo(perfil, nome, cidade.cidade?.id, cor)
@@ -92,9 +92,9 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
         const erros = errosDoPerfil(erro)
         setErrosServidor(erros)
         if (erros.campos.displayName) {
-          nomeRef.current?.focus()
+          focarCampo(nomeRef.current)
         } else if (erros.campos.cidade) {
-          cidadeRef.current?.focus()
+          focarCampo(cidadeRef.current)
         }
       },
     })

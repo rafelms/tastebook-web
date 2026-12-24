@@ -35,7 +35,7 @@ export function CartaoDeVisita({ autor, estrelas, comentario, pratos, criadaEm }
           </div>
         </div>
         {estrelas != null && <Stars nota={estrelas} />}
-        {comentario && <p className="leading-6 break-words">{comentario}</p>}
+        {comentario && <p className="leading-6 break-words whitespace-pre-line">{comentario}</p>}
         {pratos && pratos.length > 0 && (
           <ul aria-label="Pratos avaliados" className="flex flex-wrap gap-2">
             {pratos.map((prato) => (

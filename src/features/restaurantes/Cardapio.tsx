@@ -57,7 +57,7 @@ function Avaliacoes({ prato, restaurante }: { prato: Prato; restaurante: Restaur
                   <LinkDePessoa pessoa={avaliacao.author} />
                   {avaliacao.score != null && <span className="text-sage-text">{formatDecimos(avaliacao.score)}</span>}
                 </p>
-                {avaliacao.comment && <p className="mt-0.5 leading-6 break-words">{avaliacao.comment}</p>}
+                {avaliacao.comment && <p className="mt-0.5 leading-6 break-words whitespace-pre-line">{avaliacao.comment}</p>}
               </div>
             </li>
           ))}
