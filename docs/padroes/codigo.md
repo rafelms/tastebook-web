@@ -41,7 +41,7 @@ Os assuntos espelham os módulos da API: `contas`, `social`, `restaurantes`, `vi
 ## Estilo
 
 - Mobile first; menu lateral a partir de `lg:` (1024 px) e terceira coluna a partir de `xl:` (1280 px).
-- Tema claro e escuro pela preferência do sistema; o prefixo `dark:` segue a mesma preferência.
+- Tema claro por padrão, com escolha da pessoa (`lib/tema.ts` e `public/tema.js`); o prefixo `dark:` segue a classe `dark` do `<html>`.
 - Só os tokens semânticos de `src/index.css`, nunca hexadecimal em componente.
 - Regras de interface e acessibilidade na seção 6 do [AGENTS.md](../../AGENTS.md) e no [PRD do front](../produto/prd.md).
 - Sem comentários no código.
