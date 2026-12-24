@@ -18,6 +18,7 @@ export function aoChamar(metodo: Metodo, caminho: string, tratador: Tratador) {
 
 export function limparApi() {
   tratadores.clear()
+  aoChamar('GET', '/api/feed', { status: 200, body: { items: [] } })
 }
 
 function responder(metodo: Metodo, caminho: string, chamada: Chamada = {}) {

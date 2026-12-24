@@ -113,3 +113,18 @@ describe('restaurant search', () => {
     expect(screen.getByText('2 restaurantes')).toBeInTheDocument()
   })
 })
+
+describe('"Tentar de novo" of the search by keyboard', () => {
+  it('leaves the focus on the title', async () => {
+    aoChamar('GET', '/api/restaurants', { status: 503, body: {} })
+    await abrir('/buscar?q=can')
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' })
+    aoChamar('GET', '/api/restaurants', pagina([cantina]))
+
+    botao.focus()
+    await userEvent.keyboard('{Enter}')
+
+    expect(await screen.findByRole('link', { name: 'Cantina Aurora' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Buscar' })).toHaveFocus()
+  })
+})

@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, api, limparApi } from '@/test/apiMock'
@@ -527,5 +527,63 @@ describe('new visit', () => {
     await userEvent.keyboard('{Escape}')
 
     await waitFor(() => expect(comentario()).toHaveFocus())
+  })
+
+  it('closes the suggestions when a press ends in a drag', async () => {
+    await abrirComRestaurante()
+    await userEvent.type(nomeDoPrato(), 'tag')
+    await screen.findAllByRole('option')
+
+    act(() => {
+      fireEvent.mouseDown(document.body)
+      nomeDoPrato().blur()
+    })
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+    fireEvent.dragEnd(document.body)
+
+    await waitFor(() => expect(screen.queryByRole('option')).not.toBeInTheDocument())
+  })
+
+  it('gives the focus back to the field after a second browser back with the question open', async () => {
+    const { router } = renderRota('/')
+    await screen.findByRole('heading', { level: 1, name: /provar hoje/ })
+    await act(() => router.navigate('/nova-visita'))
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Como foi a experiência?' }), 'Rascunho')
+
+    await act(() => router.navigate(-1))
+    await screen.findByRole('alertdialog')
+    await act(() => router.navigate(-1))
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(comentario()).toHaveFocus())
+  })
+})
+
+describe('"Tentar de novo" of the restaurant choice by keyboard', () => {
+  it('leaves the focus on the title of the question', async () => {
+    aoChamar('GET', '/api/restaurants', { status: 503, body: {} })
+    await abrir()
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Busque pelo nome ou bairro' }), 'cant')
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' })
+    aoChamar('GET', '/api/restaurants', { status: 200, body: { items: [], totalPages: 0 } })
+
+    botao.focus()
+    await userEvent.keyboard('{Enter}')
+
+    expect(await screen.findByText('Nenhum restaurante encontrado. Confira o nome.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Onde você comeu?' })).toHaveFocus()
+  })
+
+  it('does not send the form by "Tentar de novo" or "Mostrar mais"', async () => {
+    aoChamar('GET', '/api/restaurants', { status: 503, body: {} })
+    await abrir()
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Busque pelo nome ou bairro' }), 'cant')
+    const tentar = await screen.findByRole('button', { name: 'Tentar de novo' })
+    aoChamar('GET', '/api/restaurants', { status: 200, body: { items: [{ id: 'r1', name: 'Cantina Aurora' }], page: 0, totalPages: 2 } })
+
+    await userEvent.click(tentar)
+    await userEvent.click(await screen.findByRole('button', { name: 'Mostrar mais' }))
+
+    expect(screen.queryByText('Escolha um restaurante.')).not.toBeInTheDocument()
   })
 })

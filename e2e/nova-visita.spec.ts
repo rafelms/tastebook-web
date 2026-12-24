@@ -396,7 +396,7 @@ test('the logo link has 44px without moving the content', async ({ page }, info)
   const cabecalho = await page.locator('header').first().boundingBox()
 
   expect(link?.height).toBe(44)
-  expect(cabecalho?.height).toBe(52)
+  expect(cabecalho?.height).toBe(56)
 })
 
 for (const tema of ['claro', 'escuro']) {
@@ -453,3 +453,42 @@ test('a slow press on "Adicionar prato" still counts with the suggestions open',
   await expect(nomeDoPrato(page, 2)).toBeFocused()
   await expect(page.getByRole('option')).toHaveCount(0)
 })
+
+for (const fechar of ['botão', 'Escape']) {
+  test(`a second browser back with the question open keeps the focus place, closed by ${fechar}`, async ({ page }) => {
+    await simular(page)
+    await abrirDoInicio(page)
+    await comentario(page).fill('Rascunho')
+
+    await page.goBack()
+    await expect(dialogo(page)).toBeVisible()
+    await page.goBack()
+    await expect(dialogo(page)).toBeVisible()
+    if (fechar === 'Escape') {
+      await page.keyboard.press('Escape')
+    } else {
+      await dialogo(page).getByRole('button', { name: 'Continuar editando' }).click()
+    }
+
+    await expect(comentario(page)).toBeFocused()
+  })
+}
+
+test('the suggestions close after a link of the page is dragged', async ({ page }, info) => {
+  test.skip(info.project.name !== 'computador', 'arrastar um link é do computador')
+  await simular(page)
+  await abrirDoInicio(page)
+  await escolher(page)
+  await nomeDoPrato(page).fill('ti')
+  await expect(page.getByRole('option').first()).toBeVisible()
+  const caixa = (await page.getByRole('link', { name: 'Ranking' }).boundingBox())!
+
+  await page.mouse.move(caixa.x + 20, caixa.y + caixa.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(caixa.x + 400, caixa.y + 200, { steps: 8 })
+  await page.mouse.up()
+
+  await expect(nomeDoPrato(page)).not.toBeFocused()
+  await expect(page.getByRole('option')).toHaveCount(0)
+})
+

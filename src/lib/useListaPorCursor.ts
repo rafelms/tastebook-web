@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { ApiError } from '@/lib/apiError'
+import { mantendoAPaginaComErro } from '@/lib/consultas'
 
 type PaginaPorCursor<TItem> = {
   items?: TItem[]
@@ -10,6 +11,7 @@ export function useListaPorCursor<TItem>(
   chave: QueryKey,
   buscar: (cursor: string | undefined) => Promise<PaginaPorCursor<TItem>>,
   onRecomecar: () => void,
+  opcoes?: { staleTime?: number; gcTime?: number; refetchOnWindowFocus?: boolean; refetchOnMount?: boolean; refetchOnReconnect?: (consulta: { state: { data: unknown } }) => boolean },
 ) {
   const queryClient = useQueryClient()
   const consulta = useInfiniteQuery({
@@ -18,6 +20,8 @@ export function useListaPorCursor<TItem>(
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (ultima) => ultima.nextCursor ?? undefined,
     retry: false,
+    ...mantendoAPaginaComErro,
+    ...opcoes,
   })
 
   async function carregarMais() {

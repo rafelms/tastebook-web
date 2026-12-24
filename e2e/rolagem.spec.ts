@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { apiUrl, entrar, focoCoberto, perfilDaAna, responder, simularLogin, simularMeuPerfil } from './simulacao.ts'
+import { apiUrl, entrar, focoCoberto, perfilDaAna, responder, simularLogin, simularMeuPerfil, visitaDoFeed } from './simulacao.ts'
 
 const palmas = { id: 1721000, name: 'Palmas', state: 'TO' }
 
@@ -40,6 +40,9 @@ const navegar = (page: Page, nome: string) =>
 test('opening a screen starts at the top and going back returns to the position', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 500 })
   await entrarNoPerfil(page)
+  await page.route(`${apiUrl}/api/feed**`, (route) =>
+    responder(route, 200, { items: Array.from({ length: 6 }, (_, indice) => ({ ...visitaDoFeed, id: `feed-${indice}` })) }),
+  )
   await navegar(page, 'Início')
   await expect(page.getByRole('heading', { level: 1, name: /provar hoje/ })).toBeVisible()
   await rolar(page, 600)

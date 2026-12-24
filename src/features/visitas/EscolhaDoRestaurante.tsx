@@ -11,11 +11,14 @@ import { mensagemDoErro } from '@/lib/apiError'
 import { buscarRestaurantes, chavesDoRestaurante, detalhesDoRestaurante } from '@/lib/restaurantes'
 import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { mantendoAPaginaComErro } from '@/lib/consultas'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
 export type RestauranteEscolhido = { id: string; nome: string; detalhes?: string }
 
-function Busca({ campoRef, erro, onEscolher }: {
+function Busca({ campoRef, tituloRef, erro, onEscolher }: {
   campoRef: RefObject<HTMLInputElement | null>
+  tituloRef: RefObject<HTMLHeadingElement | null>
   erro?: string
   onEscolher: (restaurante: RestauranteEscolhido) => void
 }) {
@@ -29,11 +32,13 @@ function Busca({ campoRef, erro, onEscolher }: {
     getNextPageParam: (ultima) => ((ultima.page ?? 0) + 1 < (ultima.totalPages ?? 0) ? (ultima.page ?? 0) + 1 : undefined),
     enabled: podeBuscar,
     retry: false,
+    ...mantendoAPaginaComErro,
   })
   const itens = lista.data?.pages.flatMap((pagina) => pagina.items ?? []) ?? []
   const campoId = useId()
   const erroId = useId()
   const listaRef = useRef<HTMLUListElement>(null)
+  const erroDaBusca = useErroDoBloco(lista)
 
   return (
     <div data-slot="field" className="flex flex-col gap-2">
@@ -57,13 +62,13 @@ function Busca({ campoRef, erro, onEscolher }: {
       </div>
       <FieldError id={erroId}>{erro}</FieldError>
       {!podeBuscar && <p className="text-sm text-muted-foreground">Digite 2 letras ou mais do nome ou do bairro.</p>}
-      {podeBuscar && lista.isPending && (
+      {podeBuscar && lista.isPending && !erroDaBusca && (
         <p role="status" className="text-sm text-muted-foreground">
           Buscando restaurantes…
         </p>
       )}
-      {podeBuscar && lista.isError && !lista.isFetchNextPageError && (
-        <ErroDoBloco erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />
+      {podeBuscar && Boolean(erroDaBusca) && (
+        <ErroDoBloco destinoRef={tituloRef} erro={erroDaBusca} carregando={lista.isFetching} onTentarDeNovo={() => void lista.refetch()} />
       )}
       {podeBuscar && lista.isSuccess && itens.length === 0 && (
         <p role="status" className="text-muted-foreground">
@@ -122,6 +127,7 @@ type EscolhaDoRestauranteProps = {
 
 export function EscolhaDoRestaurante({ escolhido, aviso, erro, campoRef, onEscolher, onTrocar }: EscolhaDoRestauranteProps) {
   const tituloId = useId()
+  const tituloRef = useRef<HTMLHeadingElement>(null)
   const trocarRef = useRef<HTMLButtonElement>(null)
   const erroId = `${tituloId}-erro`
   const focar = useRef<'campo' | 'trocar' | null>(null)
@@ -137,7 +143,7 @@ export function EscolhaDoRestaurante({ escolhido, aviso, erro, campoRef, onEscol
 
   return (
     <section data-slot="field" aria-labelledby={tituloId} className="flex flex-col gap-2">
-      <h2 id={tituloId} tabIndex={-1} className="text-xl font-bold">
+      <h2 ref={tituloRef} id={tituloId} tabIndex={-1} className="text-xl font-bold">
         Onde você comeu?
       </h2>
       <p role="status" className="text-sm font-medium text-destructive empty:absolute">
@@ -169,6 +175,7 @@ export function EscolhaDoRestaurante({ escolhido, aviso, erro, campoRef, onEscol
       ) : (
         <Busca
           campoRef={campoRef}
+          tituloRef={tituloRef}
           erro={erro}
           onEscolher={(restaurante) => {
             focar.current = 'trocar'

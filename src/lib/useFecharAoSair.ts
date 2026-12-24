@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+const fimDoAperto = ['mouseup', 'dragend'] as const
+
 export function useFecharAoSair(fechar: () => void) {
   const apertando = useRef(false)
 
@@ -7,10 +9,10 @@ export function useFecharAoSair(fechar: () => void) {
     const apertar = () => (apertando.current = true)
     const soltar = () => (apertando.current = false)
     document.addEventListener('mousedown', apertar, true)
-    document.addEventListener('mouseup', soltar, true)
+    fimDoAperto.forEach((evento) => document.addEventListener(evento, soltar, true))
     return () => {
       document.removeEventListener('mousedown', apertar, true)
-      document.removeEventListener('mouseup', soltar, true)
+      fimDoAperto.forEach((evento) => document.removeEventListener(evento, soltar, true))
     }
   }, [])
 
@@ -20,10 +22,14 @@ export function useFecharAoSair(fechar: () => void) {
         fechar()
       }
     }
-    if (apertando.current) {
-      document.addEventListener('mouseup', () => window.setTimeout(fecharSeSaiu), { once: true })
-    } else {
+    if (!apertando.current) {
       fecharSeSaiu()
+      return
     }
+    const terminar = () => {
+      fimDoAperto.forEach((evento) => document.removeEventListener(evento, terminar))
+      window.setTimeout(fecharSeSaiu)
+    }
+    fimDoAperto.forEach((evento) => document.addEventListener(evento, terminar))
   }
 }

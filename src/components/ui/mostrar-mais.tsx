@@ -1,5 +1,5 @@
 import { CircleAlert, LoaderCircle } from 'lucide-react'
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { focoContinuaEm, useManterVisivel } from '@/lib/foco'
@@ -14,6 +14,7 @@ type MostrarMaisProps = {
   tituloRef: RefObject<HTMLElement | null>
   onCarregar: () => void
   rotulo?: string
+  automatico?: boolean
 }
 
 export function MostrarMais({
@@ -26,10 +27,37 @@ export function MostrarMais({
   tituloRef,
   onCarregar,
   rotulo = 'Mostrar mais',
+  automatico = false,
 }: MostrarMaisProps) {
   const botaoRef = useRef<HTMLButtonElement>(null)
   const anteriorRef = useRef<number | null>(null)
-  useManterVisivel(botaoRef, Boolean(erro), ocorrenciaDoErro)
+  const [pelaPessoa, setPelaPessoa] = useState(false)
+  useManterVisivel(botaoRef, Boolean(erro) && pelaPessoa, ocorrenciaDoErro)
+  const carregarSozinhoRef = useRef(onCarregar)
+  useEffect(() => {
+    carregarSozinhoRef.current = onCarregar
+  })
+  const podeCarregarSozinho = automatico && temMais && !carregando && !erro
+
+  useEffect(() => {
+    const botao = botaoRef.current
+    if (!podeCarregarSozinho || !botao || typeof IntersectionObserver === 'undefined') {
+      return
+    }
+    let carregou = false
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (!carregou && entradas.some((entrada) => entrada.isIntersecting) && !botao.matches(':focus-visible')) {
+          carregou = true
+          setPelaPessoa(false)
+          carregarSozinhoRef.current()
+        }
+      },
+      { rootMargin: '0px 0px 400px 0px' },
+    )
+    observador.observe(botao)
+    return () => observador.disconnect()
+  }, [podeCarregarSozinho, quantidade])
 
   useEffect(() => {
     const anterior = anteriorRef.current
@@ -60,6 +88,7 @@ export function MostrarMais({
       return
     }
     anteriorRef.current = quantidade
+    setPelaPessoa(true)
     onCarregar()
   }
 
@@ -77,7 +106,13 @@ export function MostrarMais({
         </Alert>
       )}
       {temMais && (
-        <Button ref={botaoRef} className="scroll-mb-2" variant="outline" onClick={carregar} aria-disabled={carregando || undefined}>
+        <Button
+          onFocus={() => {
+            if (automatico && carregando) {
+              anteriorRef.current = quantidade
+            }
+          }}
+          ref={botaoRef} type="button" className="scroll-mb-2" variant="outline" onClick={carregar} aria-disabled={carregando || undefined}>
           {carregando && <LoaderCircle aria-hidden="true" className="animate-spin" />}
           {texto}
         </Button>

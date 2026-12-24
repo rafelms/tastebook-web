@@ -14,6 +14,7 @@ import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { useBuscaDeRestaurantes } from './hooks'
 import { contar } from './notas'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
 const minimoDeLetras = 2
 
@@ -79,6 +80,8 @@ export function BuscaRestaurantes() {
     setParametros(novos, { replace: true, preventScrollReset: true })
   }, [termo, parametros, setParametros])
 
+  const erro = useErroDoBloco(lista)
+
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
       <h1 ref={tituloRef} tabIndex={-1} className="text-3xl font-bold tracking-tight">
@@ -107,9 +110,9 @@ export function BuscaRestaurantes() {
       </p>
 
       {!podeBuscar && <p className="py-8 text-center text-muted-foreground">Digite 2 letras ou mais do nome ou do bairro.</p>}
-      {podeBuscar && lista.isPending && <Esqueletos rotulo="Buscando restaurantes…" />}
-      {podeBuscar && lista.isError && !lista.isFetchNextPageError && (
-        <ErroDoBloco erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />
+      {podeBuscar && lista.isPending && !erro && <Esqueletos rotulo="Buscando restaurantes…" />}
+      {podeBuscar && Boolean(erro) && (
+        <ErroDoBloco destinoRef={tituloRef} erro={erro} carregando={lista.isFetching} onTentarDeNovo={() => void lista.refetch()} />
       )}
       {podeBuscar && lista.isSuccess && itens.length === 0 && (
         <p role="status" className="py-8 text-center text-muted-foreground">

@@ -31,7 +31,7 @@ const visita = (numero: number) => ({
   createdAt: new Date().toISOString(),
 })
 
-async function simular(page: Page, { avaliacoes = 1, autor = bia } = {}) {
+async function simular(page: Page, { avaliacoes = 1, autor = bia, comentario = '' } = {}) {
   const rede = { fora: false }
   await simularLogin(page)
   await simularMeuPerfil(page)
@@ -57,12 +57,12 @@ async function simular(page: Page, { avaliacoes = 1, autor = bia } = {}) {
     } else if (caminho.endsWith('/ratings')) {
       const items = caminho.includes('p4')
         ? []
-        : Array.from({ length: avaliacoes }, (_, indice) => ({ id: `a${indice}`, author: autor, score: 95, comment: 'Volto logo.' }))
+        : Array.from({ length: avaliacoes }, (_, indice) => ({ id: `a${indice}`, author: autor, score: 95, comment: comentario || 'Volto logo.' }))
       await responder(route, 200, { items, nextCursor: null })
     } else if (caminho.endsWith('/visits')) {
       const segunda = url.searchParams.has('cursor')
       await responder(route, 200, {
-        items: segunda ? [visita(3)] : [{ ...visita(1), author: autor }, visita(2)],
+        items: segunda ? [visita(3)] : [{ ...visita(1), author: autor, ...(comentario && { comment: comentario }) }, visita(2)],
         nextCursor: segunda ? null : 'abc',
       })
     } else {
@@ -299,4 +299,41 @@ test('long words without spaces never widen the search or the page', async ({ pa
   await expect(page.getByRole('list', { name: /Avaliações de/ })).toBeVisible()
 
   expect(await largura()).toBe(375)
+})
+
+test('long comments of the restaurant page have "Ver mais"', async ({ page }) => {
+  const comentario = 'A massa chega no ponto e o ragu é bem apurado, com um molho que vale a volta. '.repeat(8)
+  await simular(page, { comentario })
+  await page.goto('/r/r1')
+  const quemJaFoi = page.getByRole('region', { name: 'Quem já foi' })
+  const cardapio = page.getByRole('region', { name: 'Cardápio da galera' })
+
+  for (const area of [quemJaFoi, cardapio]) {
+    const botao = area.getByRole('button', { name: 'Ver mais do comentário de Bia Lopes' })
+    await expect(botao).toBeVisible()
+    const texto = area.locator('p', { hasText: 'A massa chega no ponto' }).first()
+    expect((await texto.boundingBox())!.height).toBe(144)
+    expect((await botao.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await botao.click()
+    expect((await texto.boundingBox())!.height).toBeGreaterThan(144)
+  }
+  await expect(quemJaFoi.getByRole('button', { name: /Ver mais do comentário/ })).toHaveCount(0)
+})
+
+test('going back to "Quem já foi" with a failed page does not jump to the end', async ({ page }) => {
+  await simular(page)
+  await page.route(/\/visits\?.*cursor/, (route) => responder(route, 503, {}))
+  await page.goto('/r/r1')
+  const quemJaFoi = page.getByRole('region', { name: 'Quem já foi' })
+  await quemJaFoi.getByRole('button', { name: 'Ver mais visitas' }).click()
+  await expect(quemJaFoi.getByRole('alert')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, 0))
+
+  await quemJaFoi.getByRole('link', { name: 'Bia Lopes' }).first().evaluate((link) => (link as HTMLElement).click())
+  await expect(page.getByRole('heading', { level: 1, name: 'Bia Lopes' })).toBeVisible()
+  await page.goBack()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Cantina Aurora' })).toBeVisible()
+  await page.waitForFunction(() => new Promise((resolver) => setTimeout(() => resolver(true), 500)))
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2)
 })

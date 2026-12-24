@@ -1,4 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { atualizarConsultas } from '@/lib/consultas'
+import { chaveDoFeed } from '@/lib/feed'
 import { chavesDoRestaurante } from '@/lib/restaurantes'
 import { useMutationUnica } from '@/lib/useMutationUnica'
 import { criarVisita, type NovaVisita } from './api'
@@ -20,8 +22,9 @@ export function usePublicarVisita() {
         chavesDoRestaurante.buscas,
         chavesVisitas.doRestaurante(restaurantId),
       ]
+      void queryClient.resetQueries({ queryKey: chaveDoFeed })
       for (const queryKey of chaves) {
-        void queryClient.invalidateQueries({ queryKey })
+        atualizarConsultas(queryClient, queryKey)
       }
     },
   })

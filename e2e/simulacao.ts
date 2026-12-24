@@ -54,7 +54,18 @@ export async function simularLogin(page: Page) {
   await page.route(`${supabaseUrl}/auth/v1/token**`, (route) => responder(route, 200, sessaoFalsa()))
 }
 
+export const visitaDoFeed = {
+  id: 'feed-1',
+  author: { username: 'leo', displayName: 'Léo do Feed', avatarColor: 2 },
+  restaurant: { id: 'feed-r1', name: 'Casa do Feed', neighborhood: 'Centro' },
+  stars: 4,
+  comment: 'Volto logo.',
+  dishes: [{ id: 'feed-p1', name: 'Arroz com pequi', score: 90 }],
+  createdAt: new Date().toISOString(),
+}
+
 export async function simularMeuPerfil(page: Page, perfil: unknown = perfilDaAna) {
+  await page.route(`${apiUrl}/api/feed**`, (route) => responder(route, 200, { items: [visitaDoFeed] }))
   await page.route(`${apiUrl}/api/me`, (route) =>
     perfil ? responder(route, 200, perfil) : responder(route, 404, { status: 404, detail: 'Perfil ainda não cadastrado' }),
   )

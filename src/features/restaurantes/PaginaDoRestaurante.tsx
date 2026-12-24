@@ -1,5 +1,5 @@
 import { MapPin, Plus, UtensilsCrossed } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -15,6 +15,7 @@ import type { DetalheDoRestaurante } from '@/lib/restaurantes'
 import { Cardapio } from './Cardapio'
 import { useRestaurante } from './hooks'
 import { contar } from './notas'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
 function RestauranteNaoEncontrado() {
   return (
@@ -56,6 +57,19 @@ function NotaDoRestaurante({ restaurante }: { restaurante: DetalheDoRestaurante 
 export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactNode }) {
   const consulta = useRestaurante(id)
   const { data: restaurante, error } = consulta
+  const tituloRef = useRef<HTMLHeadingElement>(null)
+  const retomarFocoRef = useRef(false)
+
+  useEffect(() => {
+    if (retomarFocoRef.current && restaurante) {
+      retomarFocoRef.current = false
+      if (document.activeElement === document.body) {
+        tituloRef.current?.focus()
+      }
+    }
+  }, [restaurante])
+
+  const erroVisivel = useErroDoBloco(consulta)
 
   if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
     return <RestauranteNaoEncontrado />
@@ -64,14 +78,26 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
         <Voltar padrao="/buscar" />
-        {consulta.isError ? (
+        {erroVisivel ? (
           <>
-            <h1 className="text-3xl font-bold tracking-tight">Restaurante</h1>
-            <ErroDoBloco erro={error} onTentarDeNovo={() => void consulta.refetch()} />
+            <h1 ref={tituloRef} tabIndex={-1} className="text-3xl font-bold tracking-tight">
+              Restaurante
+            </h1>
+            <ErroDoBloco
+              destinoRef={tituloRef}
+              erro={erroVisivel}
+              carregando={consulta.isFetching}
+              onTentarDeNovo={() => {
+                retomarFocoRef.current = document.activeElement !== document.body
+                void consulta.refetch()
+              }}
+            />
           </>
         ) : (
           <>
-            <h1 className="sr-only">Restaurante</h1>
+            <h1 ref={tituloRef} tabIndex={-1} className="sr-only">
+              Restaurante
+            </h1>
             <Esqueletos rotulo="Carregando restaurante…" className="h-32" />
           </>
         )}
@@ -88,7 +114,9 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
       <div className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-start-1">
         <Voltar padrao="/buscar" />
         <header className="flex flex-col gap-1.5">
-          <h1 className="text-3xl leading-tight font-bold tracking-tight wrap-anywhere">{restaurante.name}</h1>
+          <h1 ref={tituloRef} tabIndex={-1} className="text-3xl leading-tight font-bold tracking-tight wrap-anywhere">
+            {restaurante.name}
+          </h1>
           <p className="wrap-anywhere">{[restaurante.cuisine?.name, restaurante.neighborhood].filter(Boolean).join(' · ')}</p>
           <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
             <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

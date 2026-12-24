@@ -60,6 +60,14 @@ const telas = {
   inicio: { rota: '/', pronta: h1(/provar hoje/) },
   buscar: { rota: '/buscar?q=ca', pronta: (p) => p.getByRole('link', { name: 'Cantina Aurora' }).waitFor() },
   restaurante: { rota: '/r/r1', pronta: (p) => p.getByText('Porção generosa').waitFor() },
+  'nova-visita': { rota: '/nova-visita', pronta: async (p) => {
+    await p.getByRole('searchbox', { name: 'Busque pelo nome ou bairro' }).fill('cant')
+    await p.getByRole('button', { name: /Cantina Aurora/ }).click()
+    await p.getByRole('combobox', { name: 'Nome do prato 1' }).fill('tag')
+    await p.getByRole('option', { name: /Tagliatelle ao ragu/ }).click()
+    await p.getByRole('textbox', { name: 'Nota do prato 1' }).fill('9,5')
+    await p.getByRole('textbox', { name: 'Como foi a experiência?' }).fill('A massa chega no ponto e o ragu é bem apurado.')
+  } },
   perfil: { rota: '/perfil', pronta: h1('Ana Silva') },
   'perfil-editar': { rota: '/perfil', pronta: (p) => p.getByRole('button', { name: 'Editar perfil' }).click() },
   'perfil-publico': { rota: '/u/bia', pronta: h1('Bia Lopes') },
