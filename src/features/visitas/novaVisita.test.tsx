@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, api, limparApi } from '@/test/apiMock'
@@ -368,5 +368,162 @@ describe('new visit', () => {
     await publicar()
 
     expect(await screen.findByText('valor recusado')).toBeInTheDocument()
+  })
+
+  it.each(['Continuar editando', 'Escape'])('gives the focus back after "%s"', async (saida) => {
+    await abrir()
+    await userEvent.type(comentario(), 'Rascunho')
+    const voltar = screen.getByRole('button', { name: 'Voltar' })
+
+    await userEvent.click(voltar)
+    await screen.findByRole('alertdialog')
+    if (saida === 'Escape') {
+      await userEvent.keyboard('{Escape}')
+    } else {
+      await userEvent.click(screen.getByRole('button', { name: saida }))
+    }
+
+    await waitFor(() => expect(voltar).toHaveFocus())
+  })
+
+  it('gives the focus back to the field when the way out was the browser', async () => {
+    const { router } = renderRota('/')
+    await screen.findByRole('heading', { level: 1, name: /provar hoje/ })
+    await router.navigate('/nova-visita')
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Como foi a experiência?' }), 'Rascunho')
+
+    await router.navigate(-1)
+    await screen.findByRole('alertdialog')
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(comentario()).toHaveFocus())
+  })
+
+  it('says the visit may still be published while it is being sent', async () => {
+    await publicarDevagar()
+
+    const dialogo = within(screen.getByRole('alertdialog', { name: 'Sair agora?' }))
+    expect(dialogo.getByText(/Se você sair, ela pode ser publicada mesmo assim/)).toBeInTheDocument()
+    expect(dialogo.getByRole('button', { name: 'Continuar aqui' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['the general alert', {}, () => screen.getByRole('alert')],
+    ['the field with error', { errors: { comment: 'ruim' } }, () => comentario()],
+  ])('goes back to the usual question after a failure and then focuses %s', async (_nome, body, destino) => {
+    let responder: () => void = () => {}
+    aoChamar('POST', '/api/visits', () => new Promise((resolver) => (responder = () => resolver({ status: 400, body }))))
+    await abrirComRestaurante()
+    await publicar()
+    await userEvent.click(screen.getByRole('button', { name: 'Voltar' }))
+    await screen.findByRole('alertdialog', { name: 'Sair agora?' })
+
+    responder()
+    await screen.findByRole('alertdialog', { name: 'Sair sem publicar?' })
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar editando' }))
+
+    await waitFor(() => expect(destino()).toHaveFocus())
+  })
+
+  it('starts from the first option after Escape', async () => {
+    await abrirComRestaurante()
+    await userEvent.type(nomeDoPrato(), 'tag')
+    await screen.findAllByRole('option')
+
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Escape}{ArrowDown}')
+
+    expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it.each([
+    ['the answer is incomplete', { status: 200, body: { items: [massa], page: 0, size: 20, totalItems: 30, totalPages: 2 } }],
+    ['the search fails', { status: 503, body: {} }],
+  ])('offers to use the name, not to create it, when %s', async (_nome, resposta) => {
+    aoChamar('GET', '/api/restaurants/{id}/dishes', resposta)
+    await abrirComRestaurante()
+
+    await userEvent.type(nomeDoPrato(), 'Sushi')
+
+    expect(await screen.findByRole('option', { name: 'Usar “Sushi”' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Cadastrar/ })).not.toBeInTheDocument()
+  })
+
+  it('closes the suggestions when the focus goes to the remove button of another row', async () => {
+    await abrirComRestaurante()
+    await userEvent.click(screen.getByRole('button', { name: 'Adicionar prato' }))
+    await userEvent.type(nomeDoPrato(2), 'tag')
+    await screen.findAllByRole('option')
+
+    await userEvent.tab({ shift: true })
+
+    expect(screen.getByRole('button', { name: 'Remover prato 1' })).toHaveFocus()
+    expect(screen.queryByRole('option')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['stars', () => screen.getByRole('radio', { name: '4 estrelas' })],
+    ['restaurantId', () => screen.getByRole('button', { name: 'Trocar' })],
+  ])('takes the focus to the control of the %s error', async (campo, controle) => {
+    aoChamar('POST', '/api/visits', { status: 400, body: { errors: { [campo]: 'valor recusado' } } })
+    await abrirComRestaurante()
+
+    await publicar()
+
+    await waitFor(() => expect(controle()).toHaveFocus())
+    expect(controle()).toHaveAccessibleDescription('valor recusado')
+  })
+
+  it('goes to the first section when the element of before is gone', async () => {
+    const { router } = await abrir()
+    await userEvent.type(comentario(), 'Rascunho')
+    const passageiro = document.body.appendChild(document.createElement('button'))
+    passageiro.focus()
+    await router.navigate('/')
+    await screen.findByRole('alertdialog')
+    passageiro.remove()
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'Onde você comeu?' })).toHaveFocus())
+  })
+
+  it.each(['{Tab}', 'blur'])('forgets the highlighted option when the list closes by %s', async (saida) => {
+    await abrirComRestaurante()
+    await userEvent.type(nomeDoPrato(), 'tag')
+    await screen.findAllByRole('option')
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+
+    if (saida === 'blur') {
+      await userEvent.click(screen.getByRole('heading', { level: 1 }))
+    } else {
+      await userEvent.tab()
+    }
+    await userEvent.click(nomeDoPrato())
+    await userEvent.keyboard('{ArrowDown}')
+
+    expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('keeps the list open when the press is on its margin', async () => {
+    await abrirComRestaurante()
+    await userEvent.type(nomeDoPrato(), 'tag')
+    await screen.findAllByRole('option')
+
+    await userEvent.click(screen.getByRole('listbox', { name: 'Sugestões para o prato 1' }))
+
+    expect(nomeDoPrato()).toHaveFocus()
+    expect(screen.getAllByRole('option')).toHaveLength(2)
+  })
+
+  it('returns to the last focused field when the button does not take the focus', async () => {
+    await abrir()
+    await userEvent.type(comentario(), 'Rascunho')
+    act(() => comentario().blur())
+
+    act(() => screen.getByRole('button', { name: 'Voltar' }).click())
+    await screen.findByRole('alertdialog')
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(comentario()).toHaveFocus())
   })
 })

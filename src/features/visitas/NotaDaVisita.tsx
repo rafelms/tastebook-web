@@ -7,7 +7,7 @@ export function NotaDaVisita({ valor, erro, onChange }: { valor: number; erro?: 
   const grupo = useId()
 
   return (
-    <fieldset aria-describedby={erro ? `${grupo}-erro` : undefined} className="min-w-0">
+    <fieldset data-slot="field" aria-describedby={erro ? `${grupo}-erro` : undefined} className="min-w-0">
       <legend className="text-xl font-bold">Que nota você dá para a visita?</legend>
       <div className="flex items-center gap-1 pt-2">
         {[1, 2, 3, 4, 5].map((estrelas) => (
@@ -20,6 +20,8 @@ export function NotaDaVisita({ valor, erro, onChange }: { valor: number; erro?: 
               name={grupo}
               value={estrelas}
               checked={valor === estrelas}
+              aria-invalid={erro && valor === estrelas ? true : undefined}
+              aria-describedby={erro && valor === estrelas ? `${grupo}-erro` : undefined}
               aria-label={estrelas === 1 ? '1 estrela' : `${estrelas} estrelas`}
               onChange={() => onChange(estrelas)}
               className="absolute inset-0 cursor-pointer appearance-none rounded-full outline-none"

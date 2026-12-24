@@ -290,3 +290,166 @@ for (const altura of [812, 500]) {
     })
   }
 }
+
+const comentario = (page: Page) => page.getByRole('textbox', { name: 'Como foi a experiência?' })
+const saidasDaTela = (page: Page, celular: boolean) => ({
+  voltar: page.getByRole('button', { name: 'Voltar' }),
+  link: page.getByRole('link', { name: celular ? 'Tastebook, início' : 'Ranking' }),
+})
+
+for (const controle of ['voltar', 'link'] as const) {
+  for (const [abrir, fechar] of [
+    ['clique', 'botão'],
+    ['clique', 'Escape'],
+    ['teclado', 'botão'],
+    ['teclado', 'Escape'],
+    ['toque', 'botão'],
+  ] as const) {
+    test(`the focus returns to "${controle}" opened by ${abrir} and closed by ${fechar}`, async ({ page }, info) => {
+      const celular = info.project.name === 'celular'
+      test.skip(abrir === 'toque' && !celular, 'só o projeto de celular tem toque')
+      await simular(page)
+      await abrirDoInicio(page)
+      await comentario(page).fill('Rascunho')
+      const alvo = saidasDaTela(page, celular)[controle]
+
+      if (abrir === 'teclado') {
+        await alvo.focus()
+        await page.keyboard.press('Enter')
+      } else if (abrir === 'toque') {
+        await alvo.tap()
+      } else {
+        await alvo.click()
+      }
+      await expect(dialogo(page)).toBeVisible()
+      if (fechar === 'Escape') {
+        await page.keyboard.press('Escape')
+      } else {
+        await dialogo(page).getByRole('button', { name: 'Continuar editando' }).click()
+      }
+
+      await expect(dialogo(page)).toBeHidden()
+      await expect(alvo).toBeFocused()
+    })
+  }
+}
+
+for (const fechar of ['botão', 'Escape']) {
+  test(`the focus returns to the field after the browser back, closed by ${fechar}`, async ({ page }) => {
+    await simular(page)
+    await abrirDoInicio(page)
+    await comentario(page).fill('Rascunho')
+
+    await page.goBack()
+    await expect(dialogo(page)).toBeVisible()
+    if (fechar === 'Escape') {
+      await page.keyboard.press('Escape')
+    } else {
+      await dialogo(page).getByRole('button', { name: 'Continuar editando' }).click()
+    }
+
+    await expect(comentario(page)).toBeFocused()
+  })
+}
+
+test('a failure with the question open takes the focus to the warning', async ({ page }, info) => {
+  if (info.project.name === 'celular') {
+    await page.setViewportSize({ width: 375, height: 500 })
+  }
+  await simular(page)
+  await abrirDoInicio(page)
+  await escolher(page)
+  let liberar: () => void = () => {}
+  const espera = new Promise<void>((resolver) => (liberar = resolver))
+  await page.route(/\/api\/visits$/, async (route) => {
+    if (route.request().method() === 'POST') {
+      await espera
+    }
+    await responder(route, 503, {})
+  })
+  await comentario(page).fill('Rascunho')
+  await publicar(page).click()
+  await page.getByRole('button', { name: 'Voltar' }).click()
+  await expect(page.getByRole('alertdialog', { name: 'Sair agora?' })).toBeVisible()
+
+  liberar()
+  await expect(dialogo(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  const aviso = page.getByRole('alert')
+  await expect(aviso).toBeFocused()
+  await expect
+    .poll(async () => {
+      const [doAviso, daBarra] = await Promise.all([aviso.boundingBox(), page.locator('[data-acao-fixa]').boundingBox()])
+      const limite = (page.viewportSize()?.width ?? 0) < 1024 ? (daBarra?.y ?? 0) : (page.viewportSize()?.height ?? 0)
+      return (doAviso?.y ?? -1) >= 0 && (doAviso?.y ?? 0) + (doAviso?.height ?? 0) <= limite
+    })
+    .toBe(true)
+})
+
+test('the logo link has 44px without moving the content', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'o cabeçalho é só do celular')
+  await simular(page)
+  await abrirDoInicio(page)
+
+  const link = await page.getByRole('link', { name: 'Tastebook, início' }).boundingBox()
+  const cabecalho = await page.locator('header').first().boundingBox()
+
+  expect(link?.height).toBe(44)
+  expect(cabecalho?.height).toBe(52)
+})
+
+for (const tema of ['claro', 'escuro']) {
+  test(`the outline of the active suggestion is whole in the ${tema} theme`, async ({ page }) => {
+    await page.addInitScript((valor) => window.localStorage.setItem('tastebook:tema', valor), tema)
+    await page.setViewportSize({ width: 375, height: 812 })
+    await simular(page)
+    await abrirDoInicio(page)
+    await escolher(page)
+    await nomeDoPrato(page).fill('ti')
+    await expect(page.getByRole('option')).toHaveCount(3)
+
+    for (let passo = 0; passo < 3; passo++) {
+      await page.keyboard.press('ArrowDown')
+      const contorno = await page.getByRole('option', { selected: true }).evaluate((opcao) => {
+        const estilo = getComputedStyle(opcao)
+        return [estilo.outlineStyle, estilo.outlineWidth, estilo.outlineOffset]
+      })
+      expect(contorno).toEqual(['solid', '3px', '-3px'])
+    }
+  })
+}
+
+test('a suggestion can be tapped', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'só o projeto de celular tem toque')
+  await simular(page)
+  await abrirDoInicio(page)
+  await escolher(page)
+  await nomeDoPrato(page).fill('tag')
+
+  await page.getByRole('option', { name: /Tagliatelle/ }).tap()
+
+  await expect(nomeDoPrato(page)).toHaveValue('Tagliatelle ao ragu')
+  await nomeDoPrato(page).fill('tir')
+  await expect(page.getByRole('option').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Adicionar prato' }).tap()
+  await expect(nomeDoPrato(page, 2)).toBeFocused()
+})
+
+test('a slow press on "Adicionar prato" still counts with the suggestions open', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 1400 })
+  await simular(page)
+  await abrirDoInicio(page)
+  await escolher(page)
+  await nomeDoPrato(page).fill('ti')
+  await expect(page.getByRole('option').first()).toBeVisible()
+  const caixa = (await page.getByRole('button', { name: 'Adicionar prato' }).boundingBox())!
+
+  await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(200)
+  await page.mouse.up()
+
+  await expect(nomeDoPrato(page, 2)).toBeFocused()
+  await expect(page.getByRole('option')).toHaveCount(0)
+})

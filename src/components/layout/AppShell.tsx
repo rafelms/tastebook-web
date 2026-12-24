@@ -24,7 +24,7 @@ export function AppShell({ semBarraInferior = false }: { semBarraInferior?: bool
       </a>
       <SideNav />
       <header className="flex items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] lg:hidden">
-        <Link to="/" aria-label="Tastebook, início" className="rounded-full">
+        <Link to="/" aria-label="Tastebook, início" className="-my-1.5 flex min-h-11 items-center rounded-full">
           <Logo />
         </Link>
       </header>

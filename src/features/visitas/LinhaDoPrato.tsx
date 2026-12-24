@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Plus, X } from 'lucide-react'
+import { Check, Plus, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Card } from '@/components/ui/card'
 import { FieldError } from '@/components/ui/field'
@@ -8,6 +8,7 @@ import { formatDecimos } from '@/lib/format'
 import { chavesDoRestaurante, listarPratos } from '@/lib/restaurantes'
 import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { useFecharAoSair } from '@/lib/useFecharAoSair'
 import { cn } from '@/lib/utils'
 import { chaveDoNome, maximoDoNomeDoPrato, type LinhaDePrato } from './pratos'
 
@@ -19,7 +20,8 @@ type LinhaDoPratoProps = {
   erroDoNome?: string
   erroDaNota?: string
   onMudar: (troca: Partial<LinhaDePrato>) => void
-  onAbrir: (aberta: boolean) => void
+  onAbrir: () => void
+  onFechar: () => void
   onRemover: () => void
 }
 
@@ -32,6 +34,7 @@ export function LinhaDoPrato({
   erroDaNota,
   onMudar,
   onAbrir,
+  onFechar,
   onRemover,
 }: LinhaDoPratoProps) {
   const id = useId()
@@ -47,6 +50,7 @@ export function LinhaDoPrato({
   })
   const respondeu = termo === nome && (sugestoes.isSuccess || sugestoes.isError)
   const encontrados = respondeu ? (sugestoes.data?.items ?? []) : []
+  const listaCompleta = sugestoes.isSuccess && (sugestoes.data.totalItems ?? 0) <= (sugestoes.data.items?.length ?? 0)
   const jaExiste = encontrados.some((prato) => chaveDoNome(prato.name ?? '') === chaveDoNome(nome))
   const opcoes = respondeu ? [
     ...encontrados.map((prato) => ({
@@ -57,6 +61,10 @@ export function LinhaDoPrato({
     ...(jaExiste ? [] : [{ nome, nota: '', novo: true }]),
   ] : []
   const mostrar = aberta && Boolean(restauranteId) && nome.length > 0 && opcoes.length > 0
+  const sairDoCampo = useFecharAoSair(() => {
+    setAtivo(-1)
+    onFechar()
+  })
   const assinatura = opcoes.map((opcao) => opcao.nome).join('\n')
   const [assinaturaVista, setAssinaturaVista] = useState(assinatura)
   const linhaRef = useRef<HTMLLIElement>(null)
@@ -80,21 +88,22 @@ export function LinhaDoPrato({
 
   function escolher(escolhido: string) {
     onMudar({ nome: escolhido })
-    onAbrir(false)
+    onFechar()
     setAtivo(-1)
   }
 
   function aoTeclar(evento: KeyboardEvent<HTMLInputElement>) {
     if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp') {
       evento.preventDefault()
-      onAbrir(true)
+      onAbrir()
       setAtivo((atual) => Math.min(Math.max(atual + (evento.key === 'ArrowDown' ? 1 : -1), 0), opcoes.length - 1))
     } else if (evento.key === 'Enter' && mostrar && opcoes[ativo]) {
       evento.preventDefault()
       escolher(opcoes[ativo].nome)
     } else if (evento.key === 'Escape' && mostrar) {
       evento.preventDefault()
-      onAbrir(false)
+      setAtivo(-1)
+      onFechar()
     }
   }
 
@@ -119,10 +128,11 @@ export function LinhaDoPrato({
           value={linha.nome}
           onChange={(evento) => {
             onMudar({ nome: normalizarTexto(evento.target.value) })
-            onAbrir(true)
+            onAbrir()
             setAtivo(-1)
           }}
           onKeyDown={aoTeclar}
+          onBlur={(evento) => sairDoCampo(evento.currentTarget)}
         />
         <Input
           aria-label={`Nota do prato ${numero}`}
@@ -147,10 +157,11 @@ export function LinhaDoPrato({
           <X aria-hidden="true" className="size-5" />
         </button>
       </div>
-      <Card className={cn('border-input p-1', !mostrar && 'hidden')}>
+      <Card className={cn('border-input p-1', !mostrar && 'hidden')} onMouseDown={(evento) => evento.preventDefault()}>
         <ul
           id={listaId}
           role="listbox"
+          tabIndex={-1}
           aria-label={`Sugestões para o prato ${numero}`}
           className="max-h-[min(18rem,40dvh)] overflow-y-auto"
         >
@@ -161,17 +172,22 @@ export function LinhaDoPrato({
                 id={`${listaId}-${indice}`}
                 role="option"
                 aria-selected={indice === ativo}
-                onMouseDown={(evento) => evento.preventDefault()}
                 onClick={() => escolher(opcao.nome)}
                 className={cn(
-                  'flex min-h-12 cursor-pointer items-center gap-2 rounded-xl px-3.5 wrap-anywhere hover:bg-secondary aria-selected:bg-secondary aria-selected:outline-2 aria-selected:outline-ring',
+                  'flex min-h-12 cursor-pointer items-center gap-2 rounded-xl px-3.5 wrap-anywhere hover:bg-secondary aria-selected:bg-secondary aria-selected:outline-3 aria-selected:-outline-offset-3 aria-selected:outline-ring aria-selected:outline-solid',
                   opcao.novo ? 'sticky bottom-0 bg-secondary font-semibold' : 'scroll-mb-12',
                 )}
               >
                 {opcao.novo ? (
                   <>
-                    <Plus aria-hidden="true" className="size-5 shrink-0" />
-                    <span className="min-w-0">Cadastrar “{opcao.nome}”</span>
+                    {listaCompleta ? (
+                      <Plus aria-hidden="true" className="size-5 shrink-0" />
+                    ) : (
+                      <Check aria-hidden="true" className="size-5 shrink-0" />
+                    )}
+                    <span className="min-w-0">
+                      {listaCompleta ? 'Cadastrar' : 'Usar'} “{opcao.nome}”
+                    </span>
                   </>
                 ) : (
                   <>

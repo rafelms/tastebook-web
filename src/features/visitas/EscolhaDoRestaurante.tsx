@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { MapPin, Search } from 'lucide-react'
+import { Search, Utensils } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -123,6 +123,7 @@ type EscolhaDoRestauranteProps = {
 export function EscolhaDoRestaurante({ escolhido, aviso, erro, campoRef, onEscolher, onTrocar }: EscolhaDoRestauranteProps) {
   const tituloId = useId()
   const trocarRef = useRef<HTMLButtonElement>(null)
+  const erroId = `${tituloId}-erro`
   const focar = useRef<'campo' | 'trocar' | null>(null)
 
   useEffect(() => {
@@ -135,16 +136,17 @@ export function EscolhaDoRestaurante({ escolhido, aviso, erro, campoRef, onEscol
   }, [escolhido?.id, campoRef])
 
   return (
-    <section aria-labelledby={tituloId} className="flex flex-col gap-2">
-      <h2 id={tituloId} className="text-xl font-bold">
+    <section data-slot="field" aria-labelledby={tituloId} className="flex flex-col gap-2">
+      <h2 id={tituloId} tabIndex={-1} className="text-xl font-bold">
         Onde você comeu?
       </h2>
       <p role="status" className="text-sm font-medium text-destructive empty:absolute">
         {aviso}
       </p>
+      {escolhido && <FieldError id={erroId}>{erro}</FieldError>}
       {escolhido ? (
         <Card className="flex items-center gap-3 py-3 pr-3 pl-4">
-          <MapPin aria-hidden="true" className="size-5 shrink-0 text-brand" />
+          <Utensils aria-hidden="true" className="size-6 shrink-0 text-brand" />
           <div className="min-w-0 flex-1 wrap-anywhere">
             <p className="leading-6 font-semibold">{escolhido.nome}</p>
             {escolhido.detalhes && <p className="text-sm text-muted-foreground">{escolhido.detalhes}</p>}
@@ -154,6 +156,8 @@ export function EscolhaDoRestaurante({ escolhido, aviso, erro, campoRef, onEscol
             type="button"
             variant="secondary"
             size="sm"
+            data-invalido={erro ? true : undefined}
+            aria-describedby={erro ? erroId : undefined}
             onClick={() => {
               focar.current = 'campo'
               onTrocar()

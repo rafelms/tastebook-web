@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { CircleAlert, LoaderCircle, Plus } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useBlocker } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -75,12 +75,34 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     linhas.filter((linha) => !linhaVazia(linha)).map((linha) => `${linha.nome}|${linha.nota}`).join('\n') !==
       (pratoInicial ? `${pratoInicial}|` : '')
 
-  const bloqueio = useBlocker(
-    ({ currentLocation, nextLocation }) => sujo && !publicada.current && currentLocation.pathname !== nextLocation.pathname,
-  )
+  const focoAnteriorRef = useRef<Element | null>(null)
+  const errouComEleAbertoRef = useRef(false)
+  const bloqueioAbertoRef = useRef(false)
+  const bloqueio = useBlocker(({ currentLocation, nextLocation }) => {
+    const bloquear = sujo && !publicada.current && currentLocation.pathname !== nextLocation.pathname
+    if (bloquear) {
+      focoAnteriorRef.current = document.activeElement
+    }
+    return bloquear
+  })
+
+  useEffect(() => {
+    bloqueioAbertoRef.current = bloqueio.state === 'blocked'
+  }, [bloqueio.state])
 
   const locais = errosDaLinha(linhas)
   const erroDoRestaurante = servidor.restaurante ?? (tentouEnviar && !escolhido ? 'Escolha um restaurante.' : undefined)
+
+  function focarErro() {
+    const invalido = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido]')
+    if (invalido) {
+      focarCampo(invalido)
+    } else {
+      avisoRef.current?.focus()
+      avisoRef.current?.scrollIntoView?.({ block: 'nearest' })
+    }
+    return Boolean(invalido ?? avisoRef.current)
+  }
 
   useEffect(() => {
     const alvo = focoPendente.current
@@ -96,7 +118,11 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     if (tentativas === 0) {
       return
     }
-    const invalido = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    if (bloqueioAbertoRef.current) {
+      errouComEleAbertoRef.current = true
+      return
+    }
+    const invalido = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido]')
     if (invalido) {
       focarCampo(invalido)
     } else if (avisoRef.current) {
@@ -131,14 +157,6 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     focoPendente.current = restantes[posicao]?.id ?? restantes[posicao - 1]?.id ?? 'adicionar'
     setLinhas(restantes)
     setAberta(null)
-  }
-
-  function aoFocar(evento: FocusEvent<HTMLFormElement>) {
-    const alvo: EventTarget = evento.target
-    const campo = alvo instanceof HTMLInputElement || alvo instanceof HTMLTextAreaElement
-    if (campo && !(alvo.dataset.campo === 'nome' && Number(alvo.dataset.linha) === aberta)) {
-      setAberta(null)
-    }
   }
 
   function aoTeclar(evento: KeyboardEvent<HTMLFormElement>) {
@@ -191,7 +209,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={enviar} onFocus={aoFocar} onKeyDown={aoTeclar} className="flex flex-col gap-7">
+    <form ref={formRef} noValidate onSubmit={enviar} onKeyDown={aoTeclar} className="flex flex-col gap-7">
       <EscolhaDoRestaurante
         escolhido={restaurante}
         aviso={avisoDoRestaurante}
@@ -207,7 +225,6 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
           setAberta(null)
         }}
       />
-      {escolhido && <FieldError>{servidor.restaurante}</FieldError>}
 
       <NotaDaVisita
         valor={estrelas}
@@ -245,7 +262,8 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
                     erroDoNome={doServidor?.nome ?? (tentouEnviar || local?.repetido ? local?.nome : undefined)}
                     erroDaNota={doServidor?.nota ?? (tentouEnviar ? local?.nota : undefined)}
                     onMudar={(troca) => mudarLinha(linha.id, troca)}
-                    onAbrir={(abrir) => setAberta(abrir ? linha.id : null)}
+                    onAbrir={() => setAberta(linha.id)}
+                    onFechar={() => setAberta((atual) => (atual === linha.id ? null : atual))}
                     onRemover={() => remover(linha.id)}
                   />
                 )
@@ -288,7 +306,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
       </div>
 
       {servidor.geral && (
-        <Alert ref={avisoRef} role="alert" variant="destructive" className="scroll-my-2">
+        <Alert ref={avisoRef} tabIndex={-1} role="alert" variant="destructive" className="scroll-my-2">
           <CircleAlert aria-hidden="true" />
           <div className="flex flex-col items-start gap-1">
             <p>{servidor.geral}</p>
@@ -311,7 +329,14 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
         </Button>
       </div>
 
-      <ConfirmacaoDeSaida bloqueio={bloqueio} />
+      <ConfirmacaoDeSaida
+        bloqueio={bloqueio}
+        enviando={publicar.isPending}
+        focoAnteriorRef={focoAnteriorRef}
+        errouComEleAbertoRef={errouComEleAbertoRef}
+        focarErro={focarErro}
+        focarReserva={() => formRef.current?.querySelector('h2')?.focus()}
+      />
     </form>
   )
 }
