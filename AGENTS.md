@@ -93,6 +93,8 @@ Quando o agente tiver estas skills disponíveis, ele as usa em todo trabalho que
 
 Sem as skills, siga as regras abaixo e o PRD do front, que já trazem o essencial.
 
+**Dúvida de como montar uma tela:** antes do código, a proposta é montada no Claude Design, no celular e no computador, e só é implementada depois da aprovação do humano. No time de agentes do front, quem monta é o supervisor.
+
 ### Conferir no navegador antes de aprovar
 
 Toda mudança que altera uma tela ou componente é conferida no navegador antes de ser dada como pronta ou ir para aprovação. O agente pode usar a ferramenta de navegador do Claude Code (o navegador embutido do app ou o Claude in Chrome) para abrir o front rodando localmente (`npm run dev` ou `npm run preview`), navegar pelas telas, interagir e tirar prints. A conferência cobre:
