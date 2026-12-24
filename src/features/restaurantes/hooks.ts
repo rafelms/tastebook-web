@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/lib/apiError'
+import { mantendoAPaginaComErro } from '@/lib/consultas'
 import { useMutationUnica } from '@/lib/useMutationUnica'
 import {
   criarRestaurante,
@@ -111,6 +112,7 @@ export function useBuscaDeRestaurantes(termo: string, habilitada: boolean) {
     getNextPageParam: proximaPagina,
     enabled: habilitada,
     retry: false,
+    ...mantendoAPaginaComErro,
   })
 }
 
@@ -125,5 +127,6 @@ export function usePratos(id: string) {
     initialPageParam: 0,
     getNextPageParam: proximaPagina,
     retry: false,
+    ...mantendoAPaginaComErro,
   })
 }

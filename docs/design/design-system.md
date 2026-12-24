@@ -89,7 +89,7 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 | `LinkDePessoa` | `ui/link-de-pessoa.tsx` | Nome que leva a `/u/:username`; sem conta, vira "Conta apagada" sem link |
 | `Voltar` | `ui/voltar.tsx` | Volta à tela anterior; em um link direto, leva ao destino `padrao` |
 | `AvisoFixo` | `ui/aviso-fixo.tsx` | Aviso de sucesso preso no topo, em uma região `status` sempre presente |
-| `ErroDoBloco` | `ui/erro-do-bloco.tsx` | Erro de um trecho da tela, com "Tentar de novo". Se o foco estava no botão quando o bloco sai, vai para o título da seção (nas avaliações de um prato, para "Avaliar este prato") |
+| `ErroDoBloco` | `ui/erro-do-bloco.tsx` | Erro de um trecho da tela, com "Tentar de novo". Durante a nova tentativa o bloco fica no lugar e o botão mostra o ícone girando e "Tentando de novo…" (`aria-disabled`); só sai quando a resposta chega. Se o foco estava no botão quando o bloco sai, vai para o título da seção (nas avaliações de um prato, para "Avaliar este prato") |
 | `Esqueletos` | `ui/esqueletos.tsx` | Três `Skeleton` com o texto anunciado para leitor de tela |
 | `BrandMark`, `Logo` | `brand/` | Marcador mordido (máscara com `useId`) e logo com o nome |
 | `GoogleLogo` | `brand/` | "G" do Google no botão "Continuar com Google". Única exceção à regra de não usar hexadecimal em componente: as cores são as da marca Google, que não podem mudar |

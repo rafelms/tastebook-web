@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils'
 import { listarAvaliacoes } from './api'
 import { usePratos } from './hooks'
 import { contar } from './notas'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
 const nenhumAberto = 'nenhum'
 
@@ -42,10 +43,14 @@ function Avaliacoes({ prato, restaurante }: { prato: Prato; restaurante: Restaur
   )
   const estado: EstadoNovaVisita = { restaurante, prato: { id, nome: prato.name ?? '' }, veioDaPagina: true }
 
+  const erro = useErroDoBloco(lista)
+
   return (
     <div ref={painelRef} className="flex flex-col gap-4 px-4 pt-1 pb-4">
-      {lista.isPending && <Esqueletos rotulo="Carregando avaliações…" className="h-16" />}
-      {lista.isError && !lista.isFetchNextPageError && !lista.isFetching && <ErroDoBloco destinoRef={linkRef} erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isPending && !erro && <Esqueletos rotulo="Carregando avaliações…" className="h-16" />}
+      {Boolean(erro) && (
+        <ErroDoBloco destinoRef={linkRef} erro={erro} carregando={lista.isFetching} onTentarDeNovo={() => void lista.refetch()} />
+      )}
       {lista.isSuccess && lista.itens.length === 0 && (
         <p className="leading-6 text-muted-foreground">Ninguém deu nota para este prato ainda.</p>
       )}
@@ -74,7 +79,7 @@ function Avaliacoes({ prato, restaurante }: { prato: Prato; restaurante: Restaur
       )}
       <MostrarMais
         rotulo="Ver mais avaliações"
-        temMais={lista.hasNextPage}
+        temMais={lista.hasNextPage && (!lista.isError || lista.isFetchNextPageError)}
         carregando={lista.isFetchingNextPage}
         erro={lista.isFetchNextPageError ? mensagemDoErro(lista.error) : undefined}
         ocorrenciaDoErro={lista.errorUpdatedAt}
@@ -173,13 +178,17 @@ export function Cardapio({ restaurante }: { restaurante: Restaurante }) {
     setParametros(novos, { replace: true, preventScrollReset: true, state })
   }
 
+  const erro = useErroDoBloco(lista)
+
   return (
     <section aria-labelledby={tituloId} className="flex flex-col gap-3">
       <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-xl font-bold">
         Cardápio da galera
       </h2>
-      {lista.isPending && <Esqueletos rotulo="Carregando o cardápio…" />}
-      {lista.isError && !lista.isFetchNextPageError && !lista.isFetching && <ErroDoBloco destinoRef={tituloRef} erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isPending && !erro && <Esqueletos rotulo="Carregando o cardápio…" />}
+      {Boolean(erro) && (
+        <ErroDoBloco destinoRef={tituloRef} erro={erro} carregando={lista.isFetching} onTentarDeNovo={() => void lista.refetch()} />
+      )}
       {lista.isSuccess && itens.length === 0 && (
         <p className="text-muted-foreground">Ninguém colocou um prato no cardápio ainda.</p>
       )}

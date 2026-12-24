@@ -12,6 +12,7 @@ import { focarSeContinuaDentro } from '@/lib/foco'
 import { useListaPorCursor } from '@/lib/useListaPorCursor'
 import { listarFeed } from './api'
 import { EsqueletoDoFeed } from './EsqueletoDoFeed'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
 const validade = 30_000
 const umaMeiaHora = 30 * 60_000
@@ -47,14 +48,22 @@ export function Feed() {
     { staleTime: Infinity, gcTime: umaMeiaHora, refetchOnWindowFocus: false, refetchOnMount: false, refetchOnReconnect: semDados },
   )
 
+  const erro = useErroDoBloco(lista)
+
   return (
     <section ref={secaoRef} aria-labelledby={tituloId} className="flex flex-col gap-4">
       <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-xl font-bold">
         Da sua mesa para a galera
       </h2>
-      {lista.isPending && <EsqueletoDoFeed />}
-      {lista.isError && !lista.isFetchNextPageError && (
-        <ErroDoBloco destinoRef={tituloRef} erro={lista.error} mensagem={mensagemDoFeed(lista.error)} onTentarDeNovo={() => void lista.refetch()} />
+      {lista.isPending && !erro && <EsqueletoDoFeed />}
+      {Boolean(erro) && (
+        <ErroDoBloco
+          destinoRef={tituloRef}
+          erro={erro}
+          mensagem={mensagemDoFeed(erro)}
+          carregando={lista.isFetching}
+          onTentarDeNovo={() => void lista.refetch()}
+        />
       )}
       {lista.isSuccess && lista.itens.length === 0 && (
         <div className="flex flex-col items-start gap-3">
@@ -86,7 +95,7 @@ export function Feed() {
       )}
       <MostrarMais
         automatico={!recomecou}
-        temMais={lista.hasNextPage}
+        temMais={lista.hasNextPage && (!lista.isError || lista.isFetchNextPageError)}
         carregando={lista.isFetchingNextPage}
         erro={lista.isFetchNextPageError ? mensagemDoFeed(lista.error) : undefined}
         ocorrenciaDoErro={lista.errorUpdatedAt}

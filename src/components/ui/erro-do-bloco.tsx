@@ -1,4 +1,4 @@
-import { CircleAlert } from 'lucide-react'
+import { CircleAlert, LoaderCircle } from 'lucide-react'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -8,10 +8,11 @@ type ErroDoBlocoProps = {
   erro: unknown
   mensagem?: string
   destinoRef: RefObject<HTMLElement | null>
+  carregando: boolean
   onTentarDeNovo: () => void
 }
 
-export function ErroDoBloco({ erro, mensagem, destinoRef, onTentarDeNovo }: ErroDoBlocoProps) {
+export function ErroDoBloco({ erro, mensagem, destinoRef, carregando, onTentarDeNovo }: ErroDoBlocoProps) {
   const botaoRef = useRef<HTMLButtonElement>(null)
 
   useLayoutEffect(() => {
@@ -29,8 +30,20 @@ export function ErroDoBloco({ erro, mensagem, destinoRef, onTentarDeNovo }: Erro
       <CircleAlert aria-hidden="true" />
       <div className="flex flex-col items-start gap-2">
         <p>{mensagem ?? mensagemDoErro(erro)}</p>
-        <Button ref={botaoRef} type="button" variant="outline" size="sm" onClick={onTentarDeNovo}>
-          Tentar de novo
+        <Button
+          ref={botaoRef}
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-disabled={carregando || undefined}
+          onClick={() => {
+            if (!carregando) {
+              onTentarDeNovo()
+            }
+          }}
+        >
+          {carregando && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+          {carregando ? 'Tentando de novo…' : 'Tentar de novo'}
         </Button>
       </div>
     </Alert>

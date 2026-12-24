@@ -329,9 +329,9 @@ describe('"Tentar de novo" by keyboard', () => {
   })
 
   it.each([
-    ['works', true, 'Cantina Aurora'],
-    ['fails again', false, 'Restaurante'],
-  ])('leaves the focus on the title of the page when it %s', async (_nome, funciona, titulo) => {
+    ['on the title of the page when it works', true],
+    ['on the button when it fails again', false],
+  ])('leaves the focus %s', async (_nome, funciona) => {
     aoChamar('GET', '/api/restaurants/{id}', falha(503))
     renderRota('/r/r1')
     await screen.findByRole('alert', {}, { timeout: 4000 })
@@ -340,7 +340,9 @@ describe('"Tentar de novo" by keyboard', () => {
 
     await tentar(() => within(document.body))
 
-    await screen.findByRole('button', { name: funciona ? 'Voltar' : 'Tentar de novo' })
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: titulo })).toHaveFocus())
+    const destino = () =>
+      funciona ? screen.getByRole('heading', { level: 1, name: 'Cantina Aurora' }) : screen.getByRole('button', { name: 'Tentar de novo' })
+    await screen.findByRole(funciona ? 'heading' : 'button', { name: funciona ? 'Cantina Aurora' : 'Tentar de novo' })
+    await waitFor(() => expect(destino()).toHaveFocus())
   })
 })

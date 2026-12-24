@@ -11,6 +11,8 @@ import { mensagemDoErro } from '@/lib/apiError'
 import { buscarRestaurantes, chavesDoRestaurante, detalhesDoRestaurante } from '@/lib/restaurantes'
 import { normalizarTexto } from '@/lib/texto'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { mantendoAPaginaComErro } from '@/lib/consultas'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
 export type RestauranteEscolhido = { id: string; nome: string; detalhes?: string }
 
@@ -30,11 +32,13 @@ function Busca({ campoRef, tituloRef, erro, onEscolher }: {
     getNextPageParam: (ultima) => ((ultima.page ?? 0) + 1 < (ultima.totalPages ?? 0) ? (ultima.page ?? 0) + 1 : undefined),
     enabled: podeBuscar,
     retry: false,
+    ...mantendoAPaginaComErro,
   })
   const itens = lista.data?.pages.flatMap((pagina) => pagina.items ?? []) ?? []
   const campoId = useId()
   const erroId = useId()
   const listaRef = useRef<HTMLUListElement>(null)
+  const erroDaBusca = useErroDoBloco(lista)
 
   return (
     <div data-slot="field" className="flex flex-col gap-2">
@@ -58,13 +62,13 @@ function Busca({ campoRef, tituloRef, erro, onEscolher }: {
       </div>
       <FieldError id={erroId}>{erro}</FieldError>
       {!podeBuscar && <p className="text-sm text-muted-foreground">Digite 2 letras ou mais do nome ou do bairro.</p>}
-      {podeBuscar && lista.isPending && (
+      {podeBuscar && lista.isPending && !erroDaBusca && (
         <p role="status" className="text-sm text-muted-foreground">
           Buscando restaurantes…
         </p>
       )}
-      {podeBuscar && lista.isError && !lista.isFetchNextPageError && !lista.isFetching && (
-        <ErroDoBloco destinoRef={tituloRef} erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />
+      {podeBuscar && Boolean(erroDaBusca) && (
+        <ErroDoBloco destinoRef={tituloRef} erro={erroDaBusca} carregando={lista.isFetching} onTentarDeNovo={() => void lista.refetch()} />
       )}
       {podeBuscar && lista.isSuccess && itens.length === 0 && (
         <p role="status" className="text-muted-foreground">

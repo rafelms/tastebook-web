@@ -15,6 +15,7 @@ import type { DetalheDoRestaurante } from '@/lib/restaurantes'
 import { Cardapio } from './Cardapio'
 import { useRestaurante } from './hooks'
 import { contar } from './notas'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
 function RestauranteNaoEncontrado() {
   return (
@@ -68,6 +69,8 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
     }
   }, [restaurante])
 
+  const erroVisivel = useErroDoBloco(consulta)
+
   if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
     return <RestauranteNaoEncontrado />
   }
@@ -75,14 +78,15 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
     return (
       <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
         <Voltar padrao="/buscar" />
-        {consulta.isError ? (
+        {erroVisivel ? (
           <>
             <h1 ref={tituloRef} tabIndex={-1} className="text-3xl font-bold tracking-tight">
               Restaurante
             </h1>
             <ErroDoBloco
               destinoRef={tituloRef}
-              erro={error}
+              erro={erroVisivel}
+              carregando={consulta.isFetching}
               onTentarDeNovo={() => {
                 retomarFocoRef.current = document.activeElement !== document.body
                 void consulta.refetch()

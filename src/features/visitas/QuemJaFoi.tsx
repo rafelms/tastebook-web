@@ -8,6 +8,7 @@ import { focarSeContinuaDentro } from '@/lib/foco'
 import { useListaPorCursor } from '@/lib/useListaPorCursor'
 import { listarVisitasDoRestaurante } from './api'
 import { chavesVisitas } from './hooks'
+import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
 export function QuemJaFoi({ restauranteId }: { restauranteId: string }) {
   const tituloId = useId()
@@ -20,13 +21,17 @@ export function QuemJaFoi({ restauranteId }: { restauranteId: string }) {
   )
   const listaRef = useRef<HTMLUListElement>(null)
 
+  const erro = useErroDoBloco(lista)
+
   return (
     <section ref={secaoRef} aria-labelledby={tituloId} className="flex flex-col gap-3">
       <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-xl font-bold">
         Quem já foi
       </h2>
-      {lista.isPending && <Esqueletos rotulo="Carregando visitas…" className="h-32" />}
-      {lista.isError && !lista.isFetchNextPageError && !lista.isFetching && <ErroDoBloco destinoRef={tituloRef} erro={lista.error} onTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isPending && !erro && <Esqueletos rotulo="Carregando visitas…" className="h-32" />}
+      {Boolean(erro) && (
+        <ErroDoBloco destinoRef={tituloRef} erro={erro} carregando={lista.isFetching} onTentarDeNovo={() => void lista.refetch()} />
+      )}
       {lista.isSuccess && lista.itens.length === 0 && <p className="text-muted-foreground">Seja o primeiro a ir.</p>}
       {lista.itens.length > 0 && (
         <ul ref={listaRef} className="flex flex-col gap-3">
@@ -46,7 +51,7 @@ export function QuemJaFoi({ restauranteId }: { restauranteId: string }) {
       )}
       <MostrarMais
         rotulo="Ver mais visitas"
-        temMais={lista.hasNextPage}
+        temMais={lista.hasNextPage && (!lista.isError || lista.isFetchNextPageError)}
         carregando={lista.isFetchingNextPage}
         erro={lista.isFetchNextPageError ? mensagemDoErro(lista.error) : undefined}
         ocorrenciaDoErro={lista.errorUpdatedAt}
