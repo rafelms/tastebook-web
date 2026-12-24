@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { CircleAlert, Plus } from 'lucide-react'
+import { CircleAlert, History, Plus } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useBlocker } from 'react-router'
 import { Alert } from '@/components/ui/alert'
@@ -10,37 +10,57 @@ import { focarCampo } from '@/lib/foco'
 import type { EstadoNovaVisita } from '@/lib/novaVisita'
 import { buscarRestaurante, chavesDoRestaurante, detalhesDoRestaurante } from '@/lib/restaurantes'
 import { ConfirmacaoDeSaida } from './ConfirmacaoDeSaida'
-import { lerErrosDaVisita, semErros, type ErrosDoServidor } from './erros'
+import { envioIncerto, ficouSemConfirmacao, lerErrosDaVisita, semErros, type ErrosDoServidor } from './erros'
 import { EscolhaDoRestaurante, type RestauranteEscolhido } from './EscolhaDoRestaurante'
 import { usePublicarVisita } from './hooks'
 import { LinhaDoPrato } from './LinhaDoPrato'
 import { NotaDaVisita } from './NotaDaVisita'
 import { errosDaLinha, lerNota, linhaVazia, maximoDePratos, type LinhaDePrato } from './pratos'
+import {
+  descartarRascunho,
+  encerrarRascunho,
+  estrelasIniciais,
+  formularioSujo,
+  gravarRascunho,
+  maximoDoComentario,
+  novoIdDeRascunho,
+  type ConteudoDaVisita,
+  type Rascunho,
+} from './rascunho'
 import { Spinner } from '@/components/ui/spinner'
 
-const estrelasIniciais = 4
-const maximoDoComentario = 2000
+const textoDaRecuperacao = 'Recuperamos o que você tinha preenchido.'
 const controlesSemQuebra = /[^\P{Cc}\n]/gu
 
 export type VisitaPublicada = { restauranteId: string; veioDaPaginaDele: boolean }
 
 type NovaVisitaFormProps = {
   inicial?: EstadoNovaVisita
+  devolvido?: Rascunho
+  usuarioId: string
+  entrada: string
+  focarAoAbrir?: boolean
+  onRecomecar: () => void
   onPublicada: (publicada: VisitaPublicada) => void
 }
 
-export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
+export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAoAbrir, onRecomecar, onPublicada }: NovaVisitaFormProps) {
   const [pratoInicial] = useState(inicial?.prato?.nome ?? '')
   const [idInicial, setIdInicial] = useState(inicial?.restaurante.id)
-  const [escolhido, setEscolhido] = useState<RestauranteEscolhido | null>(inicial?.restaurante ?? null)
+  const [escolhido, setEscolhido] = useState<RestauranteEscolhido | null>(devolvido ? devolvido.restaurante : (inicial?.restaurante ?? null))
   const [avisoDoRestaurante, setAvisoDoRestaurante] = useState<string>()
-  const [estrelas, setEstrelas] = useState(estrelasIniciais)
-  const [linhas, setLinhas] = useState<LinhaDePrato[]>([{ id: 1, nome: pratoInicial, nota: '' }])
-  const proximaLinha = useRef(2)
+  const [estrelas, setEstrelas] = useState(devolvido?.estrelas ?? estrelasIniciais)
+  const [linhas, setLinhas] = useState<LinhaDePrato[]>(() =>
+    (devolvido?.pratos ?? [{ nome: pratoInicial, nota: '' }]).map((prato, indice) => ({ ...prato, id: indice + 1 })),
+  )
+  const proximaLinha = useRef(linhas.length + 1)
   const [aberta, setAberta] = useState<number | null>(null)
-  const [comentario, setComentario] = useState('')
+  const [comentario, setComentario] = useState(devolvido?.comentario ?? '')
   const [tentouEnviar, setTentouEnviar] = useState(false)
-  const [servidor, setServidor] = useState<ErrosDoServidor>(semErros)
+  const [servidor, setServidor] = useState<ErrosDoServidor>(devolvido?.semConfirmacao ? envioIncerto : semErros)
+  const [avisoNoTopo, setAvisoNoTopo] = useState(Boolean(devolvido?.semConfirmacao))
+  const [restauranteEnviado, setRestauranteEnviado] = useState(devolvido?.semConfirmacao)
+  const [anuncio, setAnuncio] = useState('')
   const [tentativas, setTentativas] = useState(0)
   const publicar = usePublicarVisita()
   const publicada = useRef(false)
@@ -69,18 +89,59 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     detalhes: escolhido.detalhes ?? (detalhe.data ? detalhesDoRestaurante(detalhe.data) : undefined),
   }
 
-  const sujo =
-    comentario !== '' ||
-    estrelas !== estrelasIniciais ||
-    escolhido?.id !== idInicial ||
-    linhas.filter((linha) => !linhaVazia(linha)).map((linha) => `${linha.nome}|${linha.nota}`).join('\n') !==
-      (pratoInicial ? `${pratoInicial}|` : '')
+  const conteudo: ConteudoDaVisita = {
+    restaurante: escolhido && { id: escolhido.id, nome: escolhido.nome },
+    estrelas,
+    pratos: linhas.map(({ nome, nota }) => ({ nome, nota })),
+    comentario,
+  }
+  const sujo = formularioSujo(conteudo, idInicial, pratoInicial)
+  const conteudoEmTexto = JSON.stringify(conteudo)
+
+  const [rascunhoId] = useState(() => devolvido?.id ?? novoIdDeRascunho())
+  const recuperou = devolvido !== undefined
+  const gravadoRef = useRef(devolvido ? conteudoEmTexto : undefined)
+  const semConfirmacaoRef = useRef(devolvido?.semConfirmacao ?? null)
+
+  function guardarRascunho() {
+    gravadoRef.current = conteudoEmTexto
+    gravarRascunho(usuarioId, { ...conteudo, id: rascunhoId, entrada, semConfirmacao: semConfirmacaoRef.current }, sujo)
+  }
+
+  useEffect(() => {
+    if (publicada.current) {
+      return
+    }
+    if (!sujo && semConfirmacaoRef.current === null) {
+      if (gravadoRef.current !== undefined) {
+        gravadoRef.current = undefined
+        descartarRascunho(rascunhoId)
+      }
+    } else if (gravadoRef.current !== conteudoEmTexto) {
+      guardarRascunho()
+    }
+  })
+
+  useEffect(() => {
+    if (focarAoAbrir) {
+      formRef.current?.querySelector('h2')?.focus()
+    }
+  }, [focarAoAbrir])
+
+  useEffect(() => {
+    if (!recuperou) {
+      return
+    }
+    const timer = window.setTimeout(() => setAnuncio(textoDaRecuperacao), 100)
+    return () => window.clearTimeout(timer)
+  }, [recuperou])
 
   const focoAnteriorRef = useRef<Element | null>(null)
   const errouComEleAbertoRef = useRef(false)
   const bloqueioAbertoRef = useRef(false)
   const bloqueio = useBlocker(({ currentLocation, nextLocation }) => {
-    const bloquear = sujo && !publicada.current && currentLocation.pathname !== nextLocation.pathname
+    const preenchido = sujo || semConfirmacaoRef.current !== null
+    const bloquear = preenchido && !publicada.current && currentLocation.pathname !== nextLocation.pathname
     const comFoco = document.activeElement
     if (bloquear && !comFoco?.closest('[data-slot="alert-dialog-content"]')) {
       focoAnteriorRef.current = comFoco
@@ -174,6 +235,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     }
     setTentouEnviar(true)
     setAberta(null)
+    setAvisoNoTopo(false)
     const temErro = !escolhido || locais.some((erro) => erro.nome || erro.nota)
     if (temErro) {
       setServidor(semErros)
@@ -187,12 +249,19 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     }
     const enviadas = linhas.filter((linha) => !linhaVazia(linha))
     setServidor(semErros)
+    const antes = semConfirmacaoRef.current
+    semConfirmacaoRef.current = escolhido.id
+    setRestauranteEnviado(escolhido.id)
+    guardarRascunho()
     publicar.mutate(
       {
-        restaurantId: escolhido.id,
-        stars: estrelas,
-        comment: comentario.trim() ? comentario : undefined,
-        dishes: enviadas.map((linha) => ({ name: linha.nome.trim(), score: lerNota(linha.nota) ?? undefined })),
+        visita: {
+          restaurantId: escolhido.id,
+          stars: estrelas,
+          comment: comentario.trim() ? comentario : undefined,
+          dishes: enviadas.map((linha) => ({ name: linha.nome.trim(), score: lerNota(linha.nota) ?? undefined })),
+        },
+        rascunho: { id: rascunhoId, antes },
       },
       {
         onSuccess: () => {
@@ -203,6 +272,9 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
           })
         },
         onError: (erro) => {
+          if (!ficouSemConfirmacao(erro)) {
+            semConfirmacaoRef.current = antes
+          }
           setServidor(lerErrosDaVisita(erro, enviadas.map((linha) => linha.id)))
           setTentativas((atual) => atual + 1)
         },
@@ -210,8 +282,50 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
     )
   }
 
+  const avisoGeral = servidor.geral && (
+    <Alert ref={avisoRef} tabIndex={-1} role="alert" variant="destructive" className="scroll-my-2">
+      <CircleAlert aria-hidden="true" />
+      <div className="flex flex-col items-start gap-1">
+        <p>{servidor.geral}</p>
+        {servidor.incerto && restauranteEnviado && (
+          <Link to={`/r/${restauranteEnviado}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold underline">
+            Abrir a página do restaurante em outra aba
+          </Link>
+        )}
+      </div>
+    </Alert>
+  )
+
   return (
     <form ref={formRef} noValidate onSubmit={enviar} onKeyDown={aoTeclar} className="flex flex-col gap-7">
+      {recuperou && (
+        <Alert>
+          <History aria-hidden="true" />
+          <div className="flex flex-col items-start gap-2">
+            <p aria-hidden="true">{textoDaRecuperacao}</p>
+            <p role="status" className="sr-only">
+              {anuncio}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-disabled={publicar.isPending || undefined}
+              onClick={() => {
+                if (!publicar.isPending) {
+                  encerrarRascunho(rascunhoId)
+                  onRecomecar()
+                }
+              }}
+            >
+              Começar de novo
+            </Button>
+          </div>
+        </Alert>
+      )}
+
+      {avisoNoTopo && avisoGeral}
+
       <EscolhaDoRestaurante
         escolhido={restaurante}
         aviso={avisoDoRestaurante}
@@ -307,19 +421,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
         <FieldError id={`${comentarioId}-erro`}>{servidor.comentario}</FieldError>
       </div>
 
-      {servidor.geral && (
-        <Alert ref={avisoRef} tabIndex={-1} role="alert" variant="destructive" className="scroll-my-2">
-          <CircleAlert aria-hidden="true" />
-          <div className="flex flex-col items-start gap-1">
-            <p>{servidor.geral}</p>
-            {servidor.incerto && escolhido && (
-              <Link to={`/r/${escolhido.id}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold underline">
-                Abrir a página do restaurante em outra aba
-              </Link>
-            )}
-          </div>
-        </Alert>
-      )}
+      {!avisoNoTopo && avisoGeral}
 
       <div
         data-acao-fixa
@@ -338,6 +440,7 @@ export function NovaVisitaForm({ inicial, onPublicada }: NovaVisitaFormProps) {
         errouComEleAbertoRef={errouComEleAbertoRef}
         focarErro={focarErro}
         focarReserva={() => formRef.current?.querySelector('h2')?.focus()}
+        aoSair={() => encerrarRascunho(rascunhoId)}
       />
     </form>
   )

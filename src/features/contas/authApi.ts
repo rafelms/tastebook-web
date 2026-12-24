@@ -1,5 +1,6 @@
 import { isAuthError } from '@supabase/supabase-js'
 import { mensagemGenerica, mensagemLimite, mensagemSemConexao } from '@/lib/apiError'
+import { apagarRascunho } from '@/lib/rascunhoDaVisita'
 import { supabase } from '@/lib/supabase'
 
 export async function entrar(email: string, senha: string) {
@@ -51,9 +52,15 @@ export async function entrarComGoogle() {
 
 export async function sair() {
   const { error } = await supabase.auth.signOut({ scope: 'local' })
-  if (error) {
-    throw error
+  if (!error) {
+    apagarRascunho()
+    return
   }
+  const { data } = await supabase.auth.getSession()
+  if (!data.session) {
+    apagarRascunho()
+  }
+  throw error
 }
 
 const mensagensPorCodigo: Record<string, string> = {

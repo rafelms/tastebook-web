@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { entrar, focoCoberto, responder, simularLogin, simularMeuPerfil } from './simulacao.ts'
+import { entrar, focoCoberto, responder, simularLogin, simularMeuPerfil, supabaseUrl } from './simulacao.ts'
 
 const palmas = { id: 1721000, name: 'Palmas', state: 'TO' }
 const restaurante = {
@@ -492,3 +492,93 @@ test('the suggestions close after a link of the page is dragged', async ({ page 
   await expect(page.getByRole('option')).toHaveCount(0)
 })
 
+
+const chaveDoRascunho = 'tastebook:rascunho-da-visita'
+const recuperamos = (page: Page) => page.getByText('Recuperamos o que você tinha preenchido.').filter({ visible: true }).first()
+const rascunhoGuardado = (page: Page) => page.evaluate((chave) => localStorage.getItem(chave), chaveDoRascunho)
+
+async function vencerASessao(page: Page) {
+  await page.route(`${supabaseUrl}/auth/v1/token**`, (route) =>
+    route.request().url().includes('grant_type=refresh_token')
+      ? responder(route, 400, { error: 'invalid_grant', error_description: 'Invalid Refresh Token' })
+      : route.fallback(),
+  )
+  await page.evaluate(() => {
+    const chave = Object.keys(localStorage).find((item) => item.endsWith('-auth-token'))!
+    localStorage.setItem(chave, JSON.stringify({ ...JSON.parse(localStorage.getItem(chave)!), expires_at: 1 }))
+  })
+}
+
+test('the login expires in the middle of a visit, and it is published after signing in again', async ({ page }) => {
+  const { envios } = await simular(page)
+  await abrirDoInicio(page)
+  await escolher(page)
+  await page.getByRole('radio', { name: '5 estrelas' }).check()
+  await page.getByRole('textbox', { name: 'Como foi a experiência?' }).fill('Ficou pela metade.')
+  await vencerASessao(page)
+
+  await nomeDoPrato(page).fill('tag')
+
+  await expect(page.getByLabel('E-mail')).toBeVisible()
+  expect(await rascunhoGuardado(page)).toContain('Ficou pela metade.')
+  await entrar(page)
+  await expect(titulo(page, 'Nova visita')).toBeVisible()
+  await expect(recuperamos(page)).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Como foi a experiência?' })).toHaveValue('Ficou pela metade.')
+  await expect(page.getByRole('radio', { name: '5 estrelas' })).toBeChecked()
+  await expect(nomeDoPrato(page)).toHaveValue('tag')
+
+  await publicar(page).click()
+
+  await expect(page.getByText('Visita publicada!')).toBeVisible()
+  expect(envios).toEqual([{ restaurantId: 'r1', stars: 5, comment: 'Ficou pela metade.', dishes: [{ name: 'tag' }] }])
+  expect(await rascunhoGuardado(page)).toBeNull()
+})
+
+test('a reload while publishing brings the visit back with the warning before the questions', async ({ page }) => {
+  await simular(page)
+  await page.route(/\/api\/visits$/, (route) =>
+    route.request().method() === 'POST' ? new Promise(() => {}) : route.fallback(),
+  )
+  await abrirDoInicio(page)
+  await escolher(page)
+  await page.getByRole('textbox', { name: 'Como foi a experiência?' }).fill('Enviando.')
+  await publicar(page).click()
+  await expect(page.getByRole('button', { name: 'Publicando…' })).toBeVisible()
+
+  await page.reload()
+
+  await expect(recuperamos(page)).toBeVisible()
+  const alerta = page.getByRole('alert')
+  await expect(alerta).toContainText('Não deu para confirmar se a visita foi publicada.')
+  await expect(alerta.getByRole('link', { name: 'Abrir a página do restaurante em outra aba' })).toHaveAttribute('href', '/r/r1')
+  await expect(alerta).toBeInViewport()
+  const doAlerta = (await alerta.boundingBox())!
+  const daPergunta = (await page.getByRole('heading', { level: 2, name: 'Onde você comeu?' }).boundingBox())!
+  expect(doAlerta.y).toBeLessThan(daPergunta.y)
+
+  await page.getByRole('button', { name: 'Começar de novo' }).click()
+
+  await expect(alerta).toHaveCount(0)
+  await expect(page.getByRole('textbox', { name: 'Como foi a experiência?' })).toHaveValue('')
+  expect(await rascunhoGuardado(page)).toBeNull()
+})
+
+test('publishing without changing anything from the restaurant page comes back after a reload', async ({ page }) => {
+  await simular(page)
+  await page.route(/\/api\/visits$/, (route) =>
+    route.request().method() === 'POST' ? new Promise(() => {}) : route.fallback(),
+  )
+  await page.goto('/r/r1')
+  await page.getByRole('main').getByRole('link', { name: 'Registrar visita' }).filter({ visible: true }).first().click()
+  await expect(titulo(page, 'Nova visita')).toBeVisible()
+  await publicar(page).click()
+  await expect(page.getByRole('button', { name: 'Publicando…' })).toBeVisible()
+
+  await page.reload()
+
+  await expect(recuperamos(page)).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('Não deu para confirmar se a visita foi publicada.')
+  await expect(page.getByRole('button', { name: 'Trocar' })).toBeVisible()
+  await expect(page.getByText('Cantina Aurora')).toBeVisible()
+})

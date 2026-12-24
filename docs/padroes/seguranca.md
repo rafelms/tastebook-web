@@ -12,6 +12,11 @@
 - O token vai só para a API Spring, no cabeçalho `Authorization`, pelo `lib/api.ts`. Nunca em URL, log ou armazenamento próprio.
 - A tela nunca decide sozinha o que a pessoa pode fazer: quem decide é a API. Esconder um botão é só conforto, não proteção.
 
+## Dados guardados no navegador
+
+- Em `localStorage`, além da sessão do Supabase e do tema, só o rascunho da nova visita: restaurante, estrelas, pratos com nota e comentário, guardado quando há algo preenchido ou uma publicação sem resposta certa. Ele é preso ao id da conta, vale 24 horas desde a última mudança e é apagado ao publicar, ao sair sem publicar, ao sair da conta e quando outra conta entra. Nada dele vai para URL, console ou serviço externo, e o que é lido é validado antes de voltar à tela.
+- Num aparelho compartilhado, o rascunho de um login expirado fica no `localStorage` até outra conta entrar, ou até o app ser aberto depois do prazo; a tela nunca o mostra a outra conta.
+
 ## Conteúdo de usuário
 
 - Texto de usuário é mostrado só como texto pelo React. Nada de `dangerouslySetInnerHTML`.
