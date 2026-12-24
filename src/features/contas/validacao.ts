@@ -11,6 +11,10 @@ export function normalizarUsuario(texto: string) {
   return texto.replace(/^@/, '').replace(/\s/g, '').toLowerCase()
 }
 
+export function normalizarTexto(texto: string) {
+  return texto.replace(/\r\n|[\t\n\r]/g, ' ')
+}
+
 export function usuarioValido(usuario: string) {
   return padraoUsuario.test(usuario)
 }

@@ -9,7 +9,7 @@ import { errosDoPerfil, type CampoDoPerfil, type ErrosDoPerfil } from './errosDo
 import { useCriarPerfil, useDisponibilidadeUsuario } from './hooks'
 import { useCampoCidade } from './useCampoCidade'
 import { useDebouncedValue } from './useDebouncedValue'
-import { erroCidadePendente, erroDoNome, erroDoUsuario, nomeMaximo, normalizarUsuario, usuarioMaximo, usuarioValido } from './validacao'
+import { erroCidadePendente, erroDoNome, erroDoUsuario, nomeMaximo, normalizarTexto, normalizarUsuario, usuarioMaximo, usuarioValido } from './validacao'
 
 function useStatusDoUsuario(usuario: string) {
   const atrasado = useDebouncedValue(usuario, 400)
@@ -127,7 +127,7 @@ export function CadastroForm() {
         maxLength={nomeMaximo}
         value={nome}
         onChange={(evento) => {
-          setNome(evento.target.value)
+          setNome(normalizarTexto(evento.target.value))
           limparErroDoServidor('displayName')
         }}
         onBlur={() => setTocados((atual) => ({ ...atual, nome: true }))}
