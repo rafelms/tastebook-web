@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -52,6 +53,13 @@ async function abrir(caminho = '/r/r1') {
   const resultado = renderRota(caminho)
   await screen.findByRole('heading', { level: 1, name: 'Cantina Aurora' })
   return resultado
+}
+
+async function reconectar() {
+  await act(async () => {
+    onlineManager.setOnline(false)
+    onlineManager.setOnline(true)
+  })
 }
 
 beforeEach(() => {
@@ -304,6 +312,33 @@ describe('restaurant page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Voltar' }))
 
     expect(router.state.location.pathname).toBe('/buscar')
+  })
+
+  it('recovers by itself when the connection comes back', async () => {
+    aoChamar('GET', '/api/restaurants/{id}', () => Promise.reject(new TypeError('Failed to fetch')))
+    renderRota('/r/r1')
+    await screen.findByRole('alert')
+    aoChamar('GET', '/api/restaurants/{id}', { status: 200, body: restaurante })
+
+    await reconectar()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cantina Aurora' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['the menu', '/api/restaurants/{id}/dishes', paginas([massa, burrata]), /Tagliatelle ao ragu/],
+    ['the ratings', '/api/dishes/{id}/ratings', porCursor([avaliacao]), 'Volto logo.'],
+    ['who has been there', '/api/restaurants/{id}/visits', porCursor([visita]), 'A massa chega no ponto.'],
+  ])('recovers %s by itself when the connection comes back', async (_bloco, caminho, resposta, conteudo) => {
+    aoChamar('GET', caminho, () => Promise.reject(new TypeError('Failed to fetch')))
+    await abrir()
+    await screen.findByRole('alert')
+    aoChamar('GET', caminho, resposta)
+
+    await reconectar()
+
+    const achado = typeof conteudo === 'string' ? screen.findByText(conteudo) : screen.findByRole('button', { name: conteudo })
+    expect(await achado).toBeInTheDocument()
   })
 })
 
