@@ -97,7 +97,7 @@ Foco sobre o que flutua: nas abas da barra e no "Voltar" o contorno é por dentr
 - **Inter Variable** (`@fontsource-variable/inter`), servida pelo próprio site, sem chamar o Google Fonts.
 - Uma família só, em quatro pesos: 400 (texto), 500 (rótulos), 600 (botões, nomes), 700 e 800 (títulos, notas e logo).
 - Escala: 14 px (apoio), 16 px (corpo, mínimo para texto corrido), 22 px (título de seção), 36–60 px (título da tela, peso 800, `tracking` -0,035em, altura de linha 1 a 1,05). Na página do restaurante a nota geral vai de 88 a 168 px; nas telas cheias o título vai de 52 a 88 px.
-- Títulos grandes são limitados também pela largura da tela (`min(rem, vw)`), para uma palavra longa não quebrar ao meio com o texto ampliado.
+- Títulos grandes são limitados também pela largura da tela (`min(rem, vw)`), para uma palavra longa não quebrar ao meio com o texto ampliado. Nas telas cheias, em Restaurantes e nos formulários da equipe e no perfil, o teto também acompanha o espaço do título (`cqw` ou a largura que sobra ao lado do menu).
 - Títulos em uma cor só, sem palavra em itálico.
 - Altura de linha 1,5 no corpo; o corte de comentário em 6 linhas depende dela. `tracking` apertado só em títulos e notas.
 - Notas com algarismos tabulares onde ficam em coluna.
@@ -115,6 +115,8 @@ Foco sobre o que flutua: nas abas da barra e no "Voltar" o contorno é por dentr
 `TopoColorido` (`layout/`) é o campo de cor do topo, com o marcador mordido grande e cortado por trás (`aria-hidden`). Ele sangra até as bordas, passa por baixo do cabeçalho do celular (que muda para a cor do texto do topo) e do menu lateral, e por baixo da área segura; o conteúdo não. Com `comVoltar`, o cabeçalho mostra só o marcador, à direita, como link para o início.
 
 Buscar, Restaurantes da equipe e os formulários de restaurante usam o campo, com o título e, nas listas, o campo de busca opaco em cápsula. Em Meu perfil e no perfil de outra pessoa o topo usa a cor de avatar da pessoa (`data-tom` de 0 a 7; sem cor, a mesma que o `Avatar` tira do nome) e `neutro` enquanto o perfil carrega. No escuro o fundo é uma versão fechada do mesmo matiz, com texto claro.
+
+A estrutura inicial, a espera da conferência e a tela pronta têm o bloco colorido na mesma altura, pelas utilidades `topo-*` (`index.css`); ao mudar o topo de uma tela, atualize a utilidade dela. Elas valem para conteúdo de tamanho comum: nome longo, perfil sem cidade e nova visita com restaurante escolhido ou rascunho recuperado mudam a altura quando o dado chega.
 
 | Nº | Cor | Claro: fundo, forma, texto | Contraste (fundo / forma) | Escuro: fundo, forma, texto | Contraste (fundo / forma) |
 |---|---|---|---|---|---|
@@ -148,7 +150,7 @@ Buscar, Restaurantes da equipe e os formulários de restaurante usam o campo, co
 | `Alert` | `ui/alert.tsx` | Aviso em cartão: `default`, `destructive` (erro), `success` e `flutuante` (sucesso sobre vidro); o papel (`alert` ou `status`) é dado por quem usa |
 | `Skeleton` | `ui/skeleton.tsx` | Bloco pulsante em `secondary` para o estado de carregando; parado com movimento reduzido |
 | `Stars` | `ui/stars.tsx` | Estrelas em mostarda com o número ao lado e texto para leitor de tela; `semNumero` esconde o número quando a nota já aparece ao lado; `naCorDoTexto` para o campo colorido |
-| `CartaoDeVisita` | `ui/cartao-de-visita.tsx` | Uma visita, como item de lista agrupada: pessoa, tempo relativo (`lib/tempo.ts`), estrelas (ao lado da pessoa a partir de 360 px), comentário e pratos com nota em formato de cardápio. No feed, uma linha própria com o restaurante (ícone de talheres) leva a `/r/:id`; o nome do cartão junta pessoa e restaurante |
+| `CartaoDeVisita` | `ui/cartao-de-visita.tsx` | Uma visita, como item de lista agrupada: pessoa, tempo relativo (`lib/tempo.ts`), estrelas (ao lado da pessoa quando o cartão tem 17rem ou mais; senão, numa linha própria), comentário e pratos com nota em formato de cardápio. No feed, uma linha própria com o restaurante (ícone de talheres) leva a `/r/:id`; o nome do cartão junta pessoa e restaurante |
 | `TextoLongo` | `ui/texto-longo.tsx` | Comentário cortado em 6 linhas, com "Ver mais" e "Ver menos" (44 px, `aria-expanded`, nome com o autor). O botão só aparece quando há corte, também depois de mudar a largura. Aberto, continua assim até a pessoa sair da conta ou recarregar o site |
 | `LinkDePessoa` | `ui/link-de-pessoa.tsx` | Nome que leva a `/u/:username`; sem conta, vira "Conta apagada" sem link |
 | `Voltar` | `ui/voltar.tsx` | Volta à tela anterior; em um link direto, leva ao destino `padrao`. No celular é um botão redondo de vidro, de 48 px, fixo no canto, só com a seta (o nome continua "Voltar"); no computador tem o texto. Marca `data-voltar-fixo`, que reserva o espaço dele na rolagem e põe os avisos do topo ao lado dele |
@@ -159,11 +161,11 @@ Buscar, Restaurantes da equipe e os formulários de restaurante usam o campo, co
 | `CarregandoTela` | `ui/carregando-tela.tsx` | `Spinner` com "Carregando…", para tela sem esqueleto |
 | `BotaoTentarDeNovo` | `ui/botao-tentar-de-novo.tsx` | "Tentar de novo" com o estado "Tentando de novo…", sem segundo pedido; se sair com o foco, leva-o a `destinoRef` |
 | `EsperaLonga` | `layout/EsperaLonga.tsx` | Depois de 5 segundos de espera, "Estamos acordando a cozinha. Pode levar um minutinho.", fixo no topo, centralizado no conteúdo (com ou sem menu lateral), sem empurrar o conteúdo, numa região que fica sempre na página e é anunciada uma vez. Quem espera se registra com `useEspera` (`lib/espera.ts`): conferência, esqueletos, spinner de tela e "Tentando de novo…" |
-| `EstruturaNeutra` | `layout/EstruturaNeutra.tsx` | Logo, topo colorido ou folha de vidro e blocos claros, no formato da tela, para quem ainda não tem sessão conferida. A mesma estrutura está escrita no `index.html`, para enquanto o site baixa; `public/estrutura.js` escolhe a variante e, sem JavaScript, ela fica escondida |
+| `EstruturaNeutra` | `layout/EstruturaNeutra.tsx` | Logo, topo colorido ou folha de vidro e blocos claros, no formato da tela, para quem ainda não tem sessão conferida. Nas rotas com "Voltar", o logo já fica à direita. A mesma estrutura está escrita no `index.html`, para enquanto o site baixa; `public/estrutura.js` escolhe a variante e, sem JavaScript, ela fica escondida |
 | `BrandMark`, `Logo` | `brand/` | Marcador mordido (máscara com `useId`) e logo com o nome |
 | `GoogleLogo` | `brand/` | "G" do Google no botão "Continuar com Google". Única exceção à regra de não usar hexadecimal em componente: as cores são as da marca Google, que não podem mudar |
-| `AppShell`, `BottomNav`, `SideNav` | `layout/` | Casca com navegação. No celular, cápsula de vidro com Início, Mapa, Ranking e Perfil (rótulo sempre visível, 12 px, `aria-current`) e, a 8 px, "Nova visita" num círculo de 64 px. No computador, menu lateral de vidro flutuando a 16 px das bordas |
-| `SimpleShell` | `layout/SimpleShell.tsx` | Telas sem navegação (Entrar e Cadastro): campo colorido com a folha de vidro, de 440 px no computador; `larga` (Cadastro), 560 px |
+| `AppShell`, `BottomNav`, `SideNav` | `layout/` | Casca com navegação. No celular, cápsula de vidro com Início, Mapa, Ranking e Perfil (rótulo sempre visível, 12 px, `aria-current`) e, a 8 px, "Nova visita" num círculo de 64 px. No computador, menu lateral de vidro flutuando a 16 px das bordas. "Pular para o conteúdo" aparece, com o foco, numa pílula `card` com texto e contorno `foreground`, visível sobre o campo de qualquer cor e sobre o fundo |
+| `SimpleShell` | `layout/SimpleShell.tsx` | Telas sem navegação (Entrar e Cadastro): campo colorido com a folha de vidro, de 440 px no computador; `larga` (Cadastro), 560 px. Enquanto o Cadastro confere o perfil, a folha já tem a altura do formulário (`folha-reservada`) |
 | `TelaCheia` | `layout/TelaCheia.tsx` | Campo colorido na tela toda, com título grande, uma frase e as ações: "Em breve", "Página não encontrada", restaurante ou perfil não encontrado e erro ao abrir perfil. Dentro da casca, no celular, termina 104 px antes do fim, para a barra ficar sobre o creme; fora dela, é o próprio `main` (`semCasca`) |
 | `SeletorDeTema` | `layout/SeletorDeTema.tsx` | Seção "Aparência": `fieldset` com três radios em linhas de 56 px num cartão só, ícone Lucide e `Check` na escolhida (não depende só da cor). Em `/perfil`, só aparece quando o perfil chega; até lá, um esqueleto do mesmo formato, para nada tocável mudar de lugar |
 
@@ -207,6 +209,6 @@ Pares novos usados nos avisos: `sage-text` sobre `card` 5,02:1 (claro) e 7,51:1 
 |---|---|
 | Até 1023 px | Uma coluna, barra inferior flutuante, conteúdo com `pb-32` para não ficar sob a barra |
 | 1024 px (`lg`) | Menu lateral flutuante de 240 px; topo colorido de ponta a ponta; conteúdo central até 720 px no Início, no Buscar e na lista da Equipe, e 640 px em Nova visita, Meu perfil e formulários de restaurante |
-| 1280 px (`xl`) | Restaurante em duas colunas (até 1040 px), com a nota grande ao lado do nome. A coluna de destaques do Início volta junto com o ranking |
+| 1280 px (`xl`) | Restaurante em duas colunas (até 1040 px), com a nota grande ao lado do nome, quando o conteúdo tem 52rem ou mais (variante `lado`); com o texto ampliado, fica em uma coluna. A coluna de destaques do Início volta junto com o ranking |
 
 De 320 px em diante não há rolagem horizontal, nem com o texto a 200%.

@@ -8,7 +8,7 @@ const alertVariants = cva('flex items-start gap-3 rounded-2xl border px-4 py-3 t
       default: 'border-border bg-card text-card-foreground',
       destructive: 'border-destructive bg-card text-destructive',
       success: 'border-oliva bg-card text-oliva',
-      flutuante: 'vidro vidro-denso min-h-12 items-center gap-[min(0.5rem,2.5vw)] border-sage px-[min(0.75rem,2.5vw)] py-1 text-sm leading-5 [&_svg]:mt-0 [&_svg]:text-sage',
+      flutuante: 'vidro vidro-denso min-h-12 items-center gap-[min(0.5rem,2.5vw)] border-sage contrast-more:border-foreground px-[min(0.75rem,2.5vw)] py-1 text-sm leading-5 [&_svg]:mt-0 [&_svg]:text-sage',
     },
   },
   defaultVariants: {

@@ -30,5 +30,9 @@ export function RotaDeCadastro() {
   if (status === 'carregando' && !temSessaoGuardada()) {
     return <EstruturaNeutra larga />
   }
-  return <SimpleShell larga>{conferindo ? <CarregandoTela /> : undefined}</SimpleShell>
+  return (
+    <SimpleShell larga reservada={conferindo}>
+      {conferindo ? <CarregandoTela /> : undefined}
+    </SimpleShell>
+  )
 }

@@ -14,8 +14,8 @@ import type { EstadoNovaVisita } from '@/lib/novaVisita'
 import type { DetalheDoRestaurante } from '@/lib/restaurantes'
 import { cn } from '@/lib/utils'
 import { Cardapio } from './Cardapio'
-import { EsqueletoDoRestaurante } from './EsqueletoDoRestaurante'
-import { classeDaNota, classeDoRegistrar, formaDoRestaurante, grideDoConteudo, grideDoTopo } from './formato'
+import { EsqueletoDoConteudo, EsqueletoDoTopo } from './EsqueletoDoRestaurante'
+import { classeDaNota, classeDoRegistrar, formaDoRestaurante, grideDoConteudo, grideDoTopo, paginaDoRestaurante } from './formato'
 import { useRestaurante } from './hooks'
 import { contar } from './notas'
 import { useErroDoBloco } from '@/lib/useErroDoBloco'
@@ -39,10 +39,10 @@ function NotaDoRestaurante({ restaurante }: { restaurante: DetalheDoRestaurante 
         <p>Sem avaliações ainda.</p>
       ) : (
         <>
-          <p className="text-[length:clamp(min(5.5rem,28vw),36vw,min(8.5rem,42.5vw))] leading-[0.95] font-extrabold tracking-[-0.05em] xl:text-[10.5rem]">
+          <p className="text-[length:min(clamp(min(5.5rem,28vw),36vw,min(8.5rem,42.5vw)),44cqw)] leading-[0.95] font-extrabold tracking-[-0.05em] lado:text-[10.5rem]">
             {formatDecimos(nota)}
           </p>
-          <div className="flex min-w-28 flex-1 flex-col gap-1.5 pb-2 xl:max-w-36">
+          <div className="flex min-w-28 flex-1 flex-col gap-1.5 pb-2 lado:max-w-36">
             <Stars nota={Math.round(nota / 20)} semNumero naCorDoTexto />
             <p className="text-sm leading-snug">
               Média de {contar(restaurante.ratingCount ?? 0, 'avaliação de prato', 'avaliações de pratos')}
@@ -76,17 +76,63 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
   if (naoExiste) {
     return <RestauranteNaoEncontrado tituloRef={tituloRef} />
   }
-  if (!restaurante) {
-    return erroVisivel ? (
-      <div className="flex flex-col gap-8">
-        <TopoColorido comVoltar classeDaForma={formaDoRestaurante}>
-          <div className={grideDoTopo}>
-            <Voltar padrao="/buscar" />
-            <h1 ref={tituloRef} tabIndex={-1} className="text-[length:min(2.25rem,12vw)] leading-tight font-extrabold tracking-[-0.03em] xl:col-start-1">
+
+  const carregando = !restaurante && !erroVisivel
+  const resumo = { id, nome: restaurante?.name ?? '' }
+  const estado: EstadoNovaVisita = { restaurante: resumo, veioDaPagina: true }
+  const endereco = [restaurante?.address, restaurante?.city && nomeDaCidade(restaurante.city)]
+
+  return (
+    <div className={paginaDoRestaurante}>
+      {carregando && (
+        <h1 ref={tituloRef} tabIndex={-1} className="sr-only">
+          Restaurante
+        </h1>
+      )}
+      <TopoColorido comVoltar classeDaForma={formaDoRestaurante}>
+        <div className={grideDoTopo}>
+          <Voltar padrao="/buscar" />
+          {restaurante ? (
+            <>
+              <header className="flex min-w-0 flex-col gap-1.5 lado:col-start-1">
+                <h1
+                  ref={tituloRef}
+                  tabIndex={-1}
+                  className="text-[length:min(2.25rem,12vw)] leading-tight font-extrabold tracking-[-0.03em] wrap-anywhere lg:text-5xl"
+                >
+                  {restaurante.name}
+                </h1>
+                <p className="wrap-anywhere">{[restaurante.cuisine?.name, restaurante.neighborhood].filter(Boolean).join(' · ')}</p>
+                <p className="flex items-start gap-1.5 text-sm">
+                  <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  <span className="min-w-0 wrap-anywhere">{endereco.filter(Boolean).join(', ')}</span>
+                </p>
+              </header>
+              <NotaDoRestaurante restaurante={restaurante} />
+              <Button asChild variant="solido" className={classeDoRegistrar}>
+                <Link to="/nova-visita" state={estado}>
+                  <Plus aria-hidden="true" />
+                  Registrar visita
+                </Link>
+              </Button>
+            </>
+          ) : erroVisivel ? (
+            <h1 ref={tituloRef} tabIndex={-1} className="text-[length:min(2.25rem,12vw)] leading-tight font-extrabold tracking-[-0.03em] lado:col-start-1">
               Restaurante
             </h1>
+          ) : (
+            <EsqueletoDoTopo />
+          )}
+        </div>
+      </TopoColorido>
+      {restaurante ? (
+        <div className={grideDoConteudo}>
+          <div className="min-w-0">
+            <Cardapio restaurante={resumo} />
           </div>
-        </TopoColorido>
+          <div className="min-w-0">{aoLado}</div>
+        </div>
+      ) : erroVisivel ? (
         <div className="mx-auto w-full max-w-xl">
           <ErroDoBloco
             destinoRef={tituloRef}
@@ -98,55 +144,9 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
             }}
           />
         </div>
-      </div>
-    ) : (
-      <>
-        <h1 ref={tituloRef} tabIndex={-1} className="sr-only">
-          Restaurante
-        </h1>
-        <EsqueletoDoRestaurante voltar={<Voltar padrao="/buscar" />} />
-      </>
-    )
-  }
-
-  const resumo = { id, nome: restaurante.name ?? '' }
-  const estado: EstadoNovaVisita = { restaurante: resumo, veioDaPagina: true }
-  const endereco = [restaurante.address, restaurante.city && nomeDaCidade(restaurante.city)]
-
-  return (
-    <div className="flex flex-col gap-8">
-      <TopoColorido comVoltar classeDaForma={formaDoRestaurante}>
-        <div className={grideDoTopo}>
-          <Voltar padrao="/buscar" />
-          <header className="flex min-w-0 flex-col gap-1.5 xl:col-start-1">
-            <h1
-              ref={tituloRef}
-              tabIndex={-1}
-              className="text-[length:min(2.25rem,12vw)] leading-tight font-extrabold tracking-[-0.03em] wrap-anywhere lg:text-5xl"
-            >
-              {restaurante.name}
-            </h1>
-            <p className="wrap-anywhere">{[restaurante.cuisine?.name, restaurante.neighborhood].filter(Boolean).join(' · ')}</p>
-            <p className="flex items-start gap-1.5 text-sm">
-              <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              <span className="min-w-0 wrap-anywhere">{endereco.filter(Boolean).join(', ')}</span>
-            </p>
-          </header>
-          <NotaDoRestaurante restaurante={restaurante} />
-          <Button asChild variant="solido" className={classeDoRegistrar}>
-            <Link to="/nova-visita" state={estado}>
-              <Plus aria-hidden="true" />
-              Registrar visita
-            </Link>
-          </Button>
-        </div>
-      </TopoColorido>
-      <div className={grideDoConteudo}>
-        <div className="min-w-0">
-          <Cardapio restaurante={resumo} />
-        </div>
-        <div className="min-w-0">{aoLado}</div>
-      </div>
+      ) : (
+        <EsqueletoDoConteudo />
+      )}
     </div>
   )
 }

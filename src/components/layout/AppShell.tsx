@@ -18,7 +18,7 @@ export function AppShell({ semBarraInferior = false, children }: { semBarraInfer
           conteudoRef.current?.focus({ preventScroll: true })
           conteudoRef.current?.scrollIntoView?.()
         }}
-        className="sr-only z-50 rounded-full bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+        className="sr-only z-50 rounded-full bg-card px-4 py-3 font-semibold text-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:px-4 focus:py-3 focus:outline-3 focus:outline-offset-0 focus:outline-foreground"
       >
         Pular para o conteúdo
       </a>

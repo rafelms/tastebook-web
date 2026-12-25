@@ -1,6 +1,7 @@
 import { TopoColorido } from '@/components/layout/TopoColorido'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEspera } from '@/lib/espera'
+import { cn } from '@/lib/utils'
 import { coluna, formaDoPerfil } from './formato'
 
 export function PerfilSkeleton({ comAcoes = false }: { comAcoes?: boolean }) {
@@ -8,7 +9,7 @@ export function PerfilSkeleton({ comAcoes = false }: { comAcoes?: boolean }) {
 
   return (
     <TopoColorido tom="neutro" classeDaForma={formaDoPerfil}>
-      <div role="status" className={`${coluna} flex flex-col gap-5 lg:pt-6`}>
+      <div role="status" className={cn(coluna, 'flex flex-col gap-5 lg:pt-6', comAcoes && 'max-[20.625rem]:min-h-[19.5rem]')}>
         <span className="sr-only">Carregando perfil…</span>
         <div className="flex items-center gap-4">
           <Skeleton className="size-22 rounded-full" />

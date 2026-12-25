@@ -28,18 +28,18 @@ export function TelaCheia({ titulo, tituloRef, mensagem, alerta = false, semCasc
       <div aria-hidden="true" data-slot="forma-do-topo" className="pointer-events-none absolute inset-0 overflow-hidden">
         <BrandMark className="absolute top-24 -right-28 h-[38.75rem] w-auto text-topo-forma lg:top-15 lg:right-15 lg:h-[56rem]" />
       </div>
-      <div className="relative flex flex-col items-start">
+      <div className="@container relative flex flex-col items-start">
         <h1
           ref={tituloRef}
           tabIndex={tituloRef ? -1 : undefined}
-          className="max-w-[9em] text-[length:min(3.25rem,13vw)] leading-[0.98] font-extrabold tracking-[-0.04em] wrap-anywhere lg:text-[5.5rem]"
+          className="max-w-[9em] text-[length:min(3.25rem,13vw,16cqw)] leading-[0.98] font-extrabold tracking-[-0.04em] wrap-anywhere lg:text-[length:min(5.5rem,15cqw)]"
         >
           {titulo}
         </h1>
         <p role={alerta ? 'alert' : undefined} className="mt-4 mb-6 max-w-[18.75rem] text-lg">
           {mensagem}
         </p>
-        {children && <div className="flex flex-wrap gap-3">{children}</div>}
+        {children && <div className="flex max-w-full flex-wrap gap-3 [&_[data-slot=button]]:px-[min(1.5rem,9cqw)]">{children}</div>}
       </div>
     </Elemento>
   )

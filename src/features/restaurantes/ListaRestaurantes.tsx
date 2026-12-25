@@ -141,7 +141,7 @@ export function ListaRestaurantes({ onAviso, onSemPermissao }: ListaRestaurantes
     <div className="flex flex-col">
       <TopoColorido>
         <div className={cn(coluna, 'items-start gap-5 lg:pt-4')}>
-          <h1 ref={tituloRef} tabIndex={-1} className="text-[length:min(2.625rem,11vw)] leading-[1.02] font-extrabold tracking-[-0.035em] wrap-anywhere lg:text-[3.5rem]">
+          <h1 ref={tituloRef} tabIndex={-1} className="text-[length:min(2.625rem,11vw)] leading-[1.02] font-extrabold tracking-[-0.035em] wrap-anywhere lg:text-[length:min(3.5rem,calc((100vw-21rem)/7))]">
             Restaurantes
           </h1>
           <Button asChild variant="solido" className="min-h-13">

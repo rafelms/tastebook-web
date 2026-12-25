@@ -21,7 +21,7 @@ function Formulario({ titulo, restaurante }: { titulo: string; restaurante?: Res
   return (
     <div className="flex flex-col">
       <TopoColorido>
-        <h1 className="mx-auto w-full max-w-[40rem] text-[length:min(2.375rem,11vw)] leading-[1.02] font-extrabold tracking-[-0.035em] wrap-anywhere lg:pt-4 lg:text-[3.25rem]">
+        <h1 className="mx-auto w-full max-w-[40rem] text-[length:min(2.375rem,11vw)] leading-[1.02] font-extrabold tracking-[-0.035em] wrap-anywhere lg:pt-4 lg:text-[length:min(3.25rem,calc((100vw-21rem)/7))]">
           {titulo}
         </h1>
       </TopoColorido>

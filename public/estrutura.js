@@ -19,12 +19,23 @@
     }
   } else if (caminho === '/') {
     topo = 'inicio'
-  } else if (caminho === '/perfil' || /^\/u\/[^/]+$/.test(caminho)) {
+  } else if (caminho === '/perfil') {
     topo = 'perfil'
+  } else if (/^\/u\/[^/]+$/.test(caminho)) {
+    topo = 'publico'
   } else if (/^\/r\/[^/]+$/.test(caminho)) {
     topo = 'restaurante'
-  } else if (caminho === '/buscar' || caminho === '/nova-visita' || /^\/equipe\/restaurantes(\/[^/]+)?$/.test(caminho)) {
-    topo = 'campo'
+  } else if (caminho === '/buscar') {
+    topo = 'buscar'
+  } else if (caminho === '/nova-visita') {
+    topo = 'nova'
+  } else if (caminho === '/equipe/restaurantes') {
+    topo = 'equipe'
+  } else if (/^\/equipe\/restaurantes\/[^/]+$/.test(caminho)) {
+    topo = 'formulario'
   }
   raiz.dataset.topo = topo
+  if (topo === 'restaurante' || topo === 'nova') {
+    raiz.dataset.voltar = 'fixo'
+  }
 })()

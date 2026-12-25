@@ -4,6 +4,14 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@custom-variant lado {
+  @media (width >= 80rem) {
+    @container pagina (width >= 52rem) {
+      @slot;
+    }
+  }
+}
+
 :root {
   --radius: 1.25rem;
   --margem: min(1.25rem, 6.25vw);
@@ -141,6 +149,126 @@
 
   --shadow-flutuante: var(--sombra-flutuante);
   --shadow-acao: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.14), var(--sombra-flutuante);
+}
+
+@utility folha-reservada {
+  min-height: 66.1875rem;
+
+  @media (width >= 21.25rem) {
+    min-height: 64.5625rem;
+  }
+
+  @media (width >= 23.4375rem) {
+    min-height: 63.3125rem;
+  }
+
+  @media (width >= 25.75rem) {
+    min-height: 58.4375rem;
+  }
+
+  @media (width >= 30rem) {
+    min-height: 56.9375rem;
+  }
+
+  @media (width >= 40rem) {
+    min-height: 53.4375rem;
+  }
+
+  @media (width >= 64rem) {
+    min-height: 55.4375rem;
+  }
+}
+
+@utility topo-inicio {
+  height: 15rem;
+
+  @media (width >= 40rem) {
+    height: 12.125rem;
+  }
+
+  @media (width >= 64rem) {
+    height: 18.25rem;
+  }
+
+  @media (width >= 80rem) {
+    height: 14.5rem;
+  }
+}
+
+@utility topo-buscar {
+  height: 7.5625rem;
+
+  @media (width >= 64rem) {
+    height: 9.4375rem;
+  }
+}
+
+@utility topo-restaurante {
+  height: 19.6875rem;
+
+  @media (width < 21.25rem) {
+    height: 23.125rem;
+  }
+
+  @media (width >= 64rem) {
+    height: 24.6875rem;
+  }
+
+  @media (width >= 80rem) {
+    height: 15.625rem;
+  }
+}
+
+@utility topo-perfil {
+  height: 15.75rem;
+
+  @media (width < 20.625rem) {
+    height: 19.5rem;
+  }
+
+  @media (width >= 64rem) {
+    height: 17.25rem;
+  }
+}
+
+@utility topo-publico {
+  height: 11.5rem;
+
+  @media (width >= 64rem) {
+    height: 13rem;
+  }
+}
+
+@utility topo-nova {
+  height: 14.75rem;
+
+  @media (width < 23.4375rem) {
+    height: 16rem;
+  }
+
+  @media (width >= 64rem) {
+    height: 19.625rem;
+  }
+}
+
+@utility topo-equipe {
+  height: 11.75rem;
+
+  @media (width >= 64rem) {
+    height: 13.6875rem;
+  }
+}
+
+@utility topo-formulario {
+  height: 2.4375rem;
+
+  @media (width < 20.625rem) {
+    height: 4.5rem;
+  }
+
+  @media (width >= 64rem) {
+    height: 4.3125rem;
+  }
 }
 
 @utility vidro {

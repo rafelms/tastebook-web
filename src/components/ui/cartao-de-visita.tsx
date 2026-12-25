@@ -27,7 +27,7 @@ export function CartaoDeVisita({ id, autor, restaurante, estrelas, comentario, p
   return (
     <article
       aria-labelledby={restaurante ? `${tituloId} ${restauranteId}` : tituloId}
-      className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 px-(--margem) py-5"
+      className="@container grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 px-(--margem) py-5"
     >
       <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3">
         <Avatar nome={nomeDaPessoa(autor)} cor={autor?.avatarColor ?? undefined} className="size-[min(2.75rem,14vw)] text-[length:min(0.875rem,4.375vw)]" />
@@ -60,7 +60,7 @@ export function CartaoDeVisita({ id, autor, restaurante, estrelas, comentario, p
       )}
       {estrelas != null && <Stars
           nota={estrelas}
-          className="col-span-2 min-[22.5rem]:col-span-1 min-[22.5rem]:col-start-2 min-[22.5rem]:row-start-1 min-[22.5rem]:self-center"
+          className="col-span-2 @[17rem]:col-span-1 @[17rem]:col-start-2 @[17rem]:row-start-1 @[17rem]:self-center"
         />}
       {comentario && (
         <TextoLongo id={id ?? tituloId} texto={comentario} de={nomeDaPessoa(autor)} className="col-span-2" />
