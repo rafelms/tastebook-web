@@ -1,4 +1,4 @@
-import { focusManager } from '@tanstack/react-query'
+import { focusManager, onlineManager } from '@tanstack/react-query'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -216,5 +216,16 @@ describe('list with a failed next page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Publicar visita' }))
 
     expect(await screen.findByText('A visita nova.')).toBeInTheDocument()
+  })
+
+  it('is not asked again when the connection comes back', async () => {
+    await falharASeguinte()
+
+    await act(async () => {
+      onlineManager.setOnline(false)
+      onlineManager.setOnline(true)
+    })
+
+    expect(pedidos('/api/restaurants/{id}/visits')).toBe(2)
   })
 })

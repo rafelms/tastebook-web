@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, limparApi } from '@/test/apiMock'
@@ -90,5 +90,17 @@ describe('routes', () => {
     aoChamar('GET', '/api/me', { status: 200, body: perfilDaAna })
     await userEvent.setup().click(screen.getByRole('button', { name: 'Tentar de novo' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'O que vamos provar hoje?' })).toBeInTheDocument()
+  })
+
+  it('moves the focus to the content with the skip link, without navigating', async () => {
+    const { router } = renderRota('/ranking')
+    await screen.findByRole('heading', { level: 1, name: 'Ranking' })
+    const antes = router.state.location.key
+
+    const seguiuOLink = fireEvent.click(screen.getByRole('link', { name: 'Pular para o conteúdo' }))
+
+    expect(seguiuOLink).toBe(false)
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(router.state.location.key).toBe(antes)
   })
 })

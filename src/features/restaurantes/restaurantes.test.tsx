@@ -85,6 +85,13 @@ beforeEach(() => {
   aoChamar('GET', '/api/cities', pagina([palmas]))
 })
 
+async function reconectar() {
+  await act(async () => {
+    onlineManager.setOnline(false)
+    onlineManager.setOnline(true)
+  })
+}
+
 describe('access', () => {
   it.each(['/equipe/restaurantes', '/equipe/restaurantes/novo', '/equipe/restaurantes/r1'])(
     'shows page not found at %s to who is not admin',
@@ -374,6 +381,16 @@ describe('create', () => {
 
     expect(await screen.findByRole('option', { name: 'Peixes' })).toBeInTheDocument()
   })
+
+  it('focuses the field the API refused', async () => {
+    aoChamar('POST', '/api/admin/restaurants', problema(400, 'Campos inválidos', { name: 'erro do nome' }))
+    await abrirNovo()
+    await preencher()
+
+    await salvar()
+
+    await waitFor(() => expect(screen.getByLabelText('Nome')).toHaveFocus())
+  })
 })
 
 describe('edit', () => {
@@ -459,6 +476,20 @@ describe('without connection', () => {
 
     expect(queryClient.getQueryState(['contas', 'me'])?.status).toBe('error')
     expect(screen.getByLabelText('Nome')).toHaveValue('Sushi do Lago')
+  })
+
+  it('loads the list by itself when the connection comes back', async () => {
+    aoChamar('GET', '/api/admin/restaurants', () => Promise.reject(new TypeError('Failed to fetch')))
+    await abrirLista()
+    await screen.findByRole('alert')
+    aoChamar('GET', '/api/admin/restaurants', {
+      status: 200,
+      body: { items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 },
+    })
+
+    await reconectar()
+
+    expect(await screen.findByText('Nada por aqui ainda.')).toBeInTheDocument()
   })
 })
 

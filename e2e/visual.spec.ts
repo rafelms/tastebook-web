@@ -102,13 +102,58 @@ for (const tema of temas) {
   })
 }
 
+async function simularTextosLongos(page: Page) {
+  const palavra = 'Pneumoultramicroscopicossilicovulcanocon'.padEnd(45, 'x')
+  const autor = { username: 'bia', displayName: 'Bia'.repeat(20), avatarColor: 1 }
+  const longo = { ...restaurante, name: palavra, address: palavra, neighborhood: palavra, cuisine: { id: 1, name: palavra } }
+  const pagina = (items: unknown[]) => ({ items, page: 0, size: 20, totalItems: items.length, totalPages: 1 })
+  const prato = { id: 'p1', name: palavra, rating: 91, ratingCount: 12, addedBy: { ...autor, displayName: palavra } }
+  const nota = { id: 'p1', name: palavra, score: 95 }
+  const visita = { id: 'v1', author: autor, stars: 5, comment: palavra, dishes: [nota], createdAt: new Date().toISOString() }
+  await page.route(/\/api\/restaurants\?/, (route) => responder(route, 200, pagina([longo])))
+  await page.route(/\/api\/restaurants\/r1$/, (route) => responder(route, 200, longo))
+  await page.route(/\/api\/restaurants\/r1\/dishes/, (route) => responder(route, 200, pagina([prato])))
+  await page.route(/\/api\/dishes\/p1\/ratings/, (route) =>
+    responder(route, 200, { items: [{ id: 'a1', author: autor, score: 95, comment: palavra }], nextCursor: null }),
+  )
+  await page.route(/\/api\/restaurants\/r1\/visits/, (route) => responder(route, 200, { items: [visita], nextCursor: null }))
+  return palavra
+}
+
 test('at 320px no screen with data scrolls sideways', async ({ page }) => {
   await preparar(page)
+  const palavra = await simularTextosLongos(page)
   await page.setViewportSize({ width: 320, height: 800 })
+  const semRolagemLateral = async (onde: string) =>
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), onde).toBeLessThanOrEqual(320)
 
-  for (const rota of ['/', '/r/r1', '/nova-visita', '/perfil', '/buscar']) {
-    await page.goto(rota)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), rota).toBeLessThanOrEqual(320)
-  }
+  await page.goto('/')
+  await expect(page.getByRole('article').first()).toBeVisible()
+  await semRolagemLateral('/')
+
+  await page.goto('/perfil')
+  await expect(page.getByRole('button', { name: 'Editar perfil' })).toBeVisible()
+  await semRolagemLateral('/perfil')
+
+  await page.goto('/buscar?q=pne')
+  await expect(page.getByRole('link', { name: palavra })).toBeVisible()
+  await semRolagemLateral('/buscar')
+
+  await page.goto('/r/r1')
+  await expect(page.getByRole('region', { name: 'Quem já foi' }).getByRole('article')).toBeVisible()
+  await expect(page.getByRole('list', { name: /Avaliações de/ })).toBeVisible()
+  await semRolagemLateral('/r/r1')
+  const linksDoAutor = page.locator('main a[href="/u/bia"]')
+  await expect(linksDoAutor).not.toHaveCount(0)
+  const vazando = await linksDoAutor.evaluateAll(
+    (links) => links.filter((link) => link.getBoundingClientRect().right > link.closest('article')!.getBoundingClientRect().right).length,
+  )
+  expect(vazando).toBe(0)
+
+  await page.goto('/nova-visita')
+  await page.getByRole('searchbox', { name: 'Busque pelo nome ou bairro' }).fill('pne')
+  await page.getByRole('button', { name: new RegExp(palavra) }).click()
+  await page.getByRole('combobox', { name: 'Nome do prato 1' }).fill('x'.repeat(80))
+  await expect(page.getByRole('option', { name: /Cadastrar/ })).toBeVisible()
+  await semRolagemLateral('/nova-visita')
 })

@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -51,6 +52,18 @@ async function chegarAoFim() {
     ultimo?.()
     await Promise.resolve()
   })
+}
+
+async function reconectar() {
+  await act(async () => {
+    onlineManager.setOnline(false)
+    onlineManager.setOnline(true)
+  })
+}
+
+function focoDeMouse(elemento: HTMLElement) {
+  const original = elemento.matches.bind(elemento)
+  elemento.matches = ((seletor: string) => seletor !== ':focus-visible' && original(seletor)) as typeof elemento.matches
 }
 
 beforeEach(() => {
@@ -216,6 +229,50 @@ describe('feed', () => {
 
     await achar('v1')
     expect(pedidos()).toHaveLength(total)
+  })
+
+  it('loads by itself when the connection comes back', async () => {
+    aoChamar('GET', '/api/feed', () => Promise.reject(new TypeError('Failed to fetch')))
+    renderRota('/')
+    await screen.findByRole('alert')
+    aoChamar('GET', '/api/feed', pagina([visita('v1')]))
+
+    await reconectar()
+
+    expect(await achar('v1')).toBeInTheDocument()
+  })
+
+  it('does not ask a failed next page again when the connection comes back', async () => {
+    aoChamar('GET', '/api/feed', emDuasPaginas({ status: 503, body: {} }))
+    renderRota('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Mostrar mais' }))
+    await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    await reconectar()
+
+    expect(pedidos()).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument()
+  })
+
+  it('brings the next pages by itself again after "Tentar de novo" by mouse', async () => {
+    simularObservador()
+    const terceira = (chamada: Chamada) =>
+      chamada.params?.query?.cursor === 'def' ? pagina([visita('v3')]) : pagina([visita('v2')], 'def')
+    aoChamar('GET', '/api/feed', emDuasPaginas({ status: 503, body: {} }))
+    renderRota('/')
+    await achar('v1')
+    await chegarAoFim()
+    await screen.findByRole('alert')
+    aoChamar('GET', '/api/feed', terceira)
+    const botao = screen.getByRole('button', { name: 'Tentar de novo' })
+    focoDeMouse(botao)
+    await userEvent.click(botao)
+    await achar('v2')
+    expect(botao).toHaveFocus()
+
+    await chegarAoFim()
+
+    expect(await achar('v3')).toBeInTheDocument()
   })
 })
 

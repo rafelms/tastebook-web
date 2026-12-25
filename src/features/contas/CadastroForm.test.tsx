@@ -1,6 +1,7 @@
+import { onlineManager } from '@tanstack/react-query'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, api, limparApi, type Chamada } from '@/test/apiMock'
 import { naoEncontrado, palmas, perfilDaAna, portoNacional } from '@/test/perfis'
 import { renderRota } from '@/test/renderRota'
@@ -255,6 +256,8 @@ describe('CadastroForm', () => {
 })
 
 describe('CadastroForm while creating', () => {
+  afterEach(() => onlineManager.setOnline(true))
+
   beforeEach(() => {
     limparApi()
     prepararSessao(sessaoFalsa)
@@ -286,6 +289,21 @@ describe('CadastroForm while creating', () => {
     await act(async () => liberar())
 
     await waitFor(() => expect(screen.getByLabelText('Nome')).toHaveFocus())
+    expect(api.POST).toHaveBeenCalledTimes(1)
+  })
+
+  it('says at once that there is no connection and does not create the profile later', async () => {
+    api.POST.mockClear()
+    aoChamar('POST', '/api/me', () => Promise.reject(new TypeError('Failed to fetch')))
+    await abrirCadastro()
+    await userEvent.type(screen.getByLabelText('@usuário'), 'ana.silva')
+    await userEvent.type(screen.getByLabelText('Nome'), 'Ana Silva')
+    act(() => onlineManager.setOnline(false))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar perfil' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Confira sua conexão')
+    await act(async () => onlineManager.setOnline(true))
     expect(api.POST).toHaveBeenCalledTimes(1)
   })
 })
