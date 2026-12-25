@@ -48,5 +48,15 @@ export function NovoRestaurantePage() {
 export function EditarRestaurantePage() {
   const { id } = useParams()
   const restaurante = useRestauranteDaLista(id)
-  return restaurante ? <Formulario key={id} titulo="Editar restaurante" restaurante={restaurante} /> : <Navigate to={lista} replace />
+  if (restaurante) {
+    return <Formulario key={id} titulo="Editar restaurante" restaurante={restaurante} />
+  }
+  return (
+    <>
+      <Navigate to={lista} replace />
+      <TopoColorido>
+        <div aria-hidden="true" className="topo-equipe" />
+      </TopoColorido>
+    </>
+  )
 }

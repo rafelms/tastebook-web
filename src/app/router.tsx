@@ -50,7 +50,7 @@ export const routes: RouteObject[] = [
             children: [
               { path: '/equipe/restaurantes', element: <RestaurantesPage /> },
               { path: '/equipe/restaurantes/novo', element: <NovoRestaurantePage />, handle: formulario },
-              { path: '/equipe/restaurantes/:id', element: <EditarRestaurantePage />, handle: formulario },
+              { path: '/equipe/restaurantes/:id', element: <EditarRestaurantePage /> },
             ],
           },
         ],

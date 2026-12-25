@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ListaAgrupada } from '@/components/ui/lista-agrupada'
 import { Pontilhado } from '@/components/ui/pontilhado'
+import { Skeleton } from '@/components/ui/skeleton'
 import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
 import { Esqueletos } from '@/components/ui/esqueletos'
 import { LinkDePessoa } from '@/components/ui/link-de-pessoa'
 import { MostrarMais } from '@/components/ui/mostrar-mais'
 import { TextoLongo } from '@/components/ui/texto-longo'
 import { mensagemDoErro } from '@/lib/apiError'
+import { useEspera } from '@/lib/espera'
 import { focarSeContinuaDentro } from '@/lib/foco'
 import { formatDecimos } from '@/lib/format'
 import type { EstadoNovaVisita } from '@/lib/novaVisita'
@@ -163,7 +165,35 @@ function ItemDoCardapio({ prato, restaurante, aberto, onAlternar }: ItemDoCardap
   )
 }
 
-export function Cardapio({ restaurante }: { restaurante: Restaurante }) {
+function EsqueletoDoCardapio({ comNotas }: { comNotas: boolean }) {
+  useEspera(true)
+
+  return (
+    <div role="status" className="divide-y divide-border">
+      <span className="sr-only">Carregando o cardápio…</span>
+      {(comNotas ? [0, 1, 2] : [0, 1]).map((linha) => (
+        <div key={linha}>
+          <div className="flex flex-col gap-1 py-4 pr-[min(1rem,5vw)] pl-(--margem)">
+            <Skeleton className="h-6 w-1/2" />
+            <Skeleton className="h-5 w-3/4" />
+          </div>
+          {comNotas && linha === 0 && (
+            <div className="flex flex-col gap-4 px-(--margem) pt-1 pb-5">
+              <div className="flex flex-col gap-3">
+                <Skeleton className="h-16" />
+                <Skeleton className="h-16" />
+                <Skeleton className="h-16" />
+              </div>
+              <Skeleton className="h-12 rounded-full" />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function Cardapio({ restaurante, temNotas }: { restaurante: Restaurante; temNotas: boolean }) {
   const lista = usePratos(restaurante.id)
   const itens = lista.data?.pages.flatMap((pagina) => pagina.items ?? []) ?? []
   const [parametros, setParametros] = useSearchParams()
@@ -187,7 +217,6 @@ export function Cardapio({ restaurante }: { restaurante: Restaurante }) {
       <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-[1.375rem] leading-tight font-bold tracking-tight">
         Cardápio da galera
       </h2>
-      {lista.isPending && !erro && <Esqueletos rotulo="Carregando o cardápio…" />}
       {Boolean(erro) && (
         <ErroDoBloco destinoRef={tituloRef} erro={erro} carregando={lista.isFetching} onTentarDeNovo={() => void lista.refetch()} />
       )}
@@ -195,6 +224,7 @@ export function Cardapio({ restaurante }: { restaurante: Restaurante }) {
         <p className="text-muted-foreground">Ninguém colocou um prato no cardápio ainda.</p>
       )}
       <Card className="divide-y divide-border overflow-visible">
+        {lista.isPending && !erro && <EsqueletoDoCardapio comNotas={temNotas} />}
         {itens.length > 0 && (
           <ListaAgrupada ref={listaRef} className="rounded-none border-0 bg-transparent">
             {itens.map((prato) => (

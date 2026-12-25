@@ -12,6 +12,7 @@ const restaurante = {
   rating: 87,
   ratingCount: 3,
 }
+const prato = { id: 'p1', name: 'Tagliatelle ao ragu', rating: 87, ratingCount: 3 }
 
 function segurador() {
   let soltar = () => {}
@@ -50,8 +51,8 @@ async function preparar(page: Page, { comSessao = true, meuPerfil = perfilDaAna 
     } else if (url.pathname.startsWith('/api/profiles/')) {
       await responder(route, 200, { username: 'bia', displayName: 'Bia Lopes' })
     } else if (url.pathname.endsWith('/dishes')) {
-      await responder(route, 200, { items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 })
-    } else if (url.pathname.endsWith('/visits')) {
+      await responder(route, 200, { items: [prato], page: 0, size: 20, totalItems: 1, totalPages: 1 })
+    } else if (url.pathname.endsWith('/ratings') || url.pathname.endsWith('/visits')) {
       await responder(route, 200, { items: [] })
     } else {
       await responder(route, 200, restaurante)

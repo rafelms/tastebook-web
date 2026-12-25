@@ -128,7 +128,7 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
       {restaurante ? (
         <div className={grideDoConteudo}>
           <div className="min-w-0">
-            <Cardapio restaurante={resumo} />
+            <Cardapio restaurante={resumo} temNotas={(restaurante.ratingCount ?? 0) > 0} />
           </div>
           <div className="min-w-0">{aoLado}</div>
         </div>

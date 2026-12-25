@@ -29,10 +29,10 @@
     topo = 'buscar'
   } else if (caminho === '/nova-visita') {
     topo = 'nova'
-  } else if (caminho === '/equipe/restaurantes') {
-    topo = 'equipe'
-  } else if (/^\/equipe\/restaurantes\/[^/]+$/.test(caminho)) {
+  } else if (caminho === '/equipe/restaurantes/novo') {
     topo = 'formulario'
+  } else if (/^\/equipe\/restaurantes(\/[^/]+)?$/.test(caminho)) {
+    topo = 'equipe'
   }
   raiz.dataset.topo = topo
   if (topo === 'restaurante' || topo === 'nova') {
