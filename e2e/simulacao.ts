@@ -105,7 +105,20 @@ export async function focoCoberto(page: Page) {
     )
     const limite = Math.min(barra?.top ?? innerHeight, acao?.getBoundingClientRect().top ?? innerHeight)
     const teto = Math.max(0, ...Array.from(document.querySelectorAll('[data-aviso-fixo]'), (fixo) => fixo.getBoundingClientRect().bottom))
-    const coberto = caixa.bottom + anel > limite + 0.5 || caixa.top - anel < teto - 0.5
+    const voltar = document.querySelector('[data-voltar-fixo]')
+    const doVoltar = voltar && voltar !== alvo && getComputedStyle(voltar).position === 'fixed' ? voltar.getBoundingClientRect() : undefined
+    const sobOVoltar =
+      doVoltar !== undefined &&
+      caixa.left < doVoltar.right &&
+      caixa.top - anel < doVoltar.bottom - 0.5 &&
+      caixa.bottom > doVoltar.top &&
+      !alvo.contains(
+        document.elementFromPoint(
+          (Math.max(caixa.left, doVoltar.left) + Math.min(caixa.right, doVoltar.right)) / 2,
+          (Math.max(caixa.top, doVoltar.top) + Math.min(caixa.bottom, doVoltar.bottom)) / 2,
+        ),
+      )
+    const coberto = sobOVoltar || caixa.bottom + anel > limite + 0.5 || caixa.top - anel < teto - 0.5
     return coberto ? `${alvo.getAttribute('aria-label') ?? alvo.getAttribute('name') ?? alvo.textContent}: ${Math.round(caixa.top)}-${Math.round(caixa.bottom)} de ${Math.round(teto)}-${Math.round(limite)}` : null
   })
 }

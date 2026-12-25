@@ -40,8 +40,8 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 ### Agente Frontend
 
 - Implementa só o que o supervisor passou, seguindo [codigo.md](../docs/padroes/codigo.md), [testes.md](../docs/padroes/testes.md), [seguranca.md](../docs/padroes/seguranca.md) e a seção 6 do AGENTS.md.
-- Todo código novo ou alterado vem com testes: Vitest e Testing Library ao lado do arquivo (`*.test.ts(x)`), Playwright em `e2e/` no celular (Pixel 7) e no computador, buscando por `getByRole`.
-- Antes de reportar, roda `npm run lint`, `npm run typecheck`, `npm test` e, quando a tarefa pedir, `npm run test:e2e` e `npm run build`.
+- Todo comportamento novo ou alterado vem com teste no nível mais simples que o cubra, conforme [testes.md](../docs/padroes/testes.md): Vitest e Testing Library ao lado do arquivo (`*.test.ts(x)`) como padrão; Playwright em `e2e/` só para processo crítico. Busca por `getByRole`.
+- Antes de reportar, roda `npm run lint`, `npm run typecheck`, `npm test` e só o ponta a ponta do fluxo que mexeu (`npm run test:e2e -- e2e/<arquivo>.spec.ts`). A suíte completa fica com a CI ([Onde cada teste roda](#onde-cada-teste-roda)).
 - Em mudança de tela, usa as skills `ui-ux-pro-max`, `design` e `ui-styling` (se não aparecerem na sessão, avisa o supervisor) e confere no navegador: 375, 1024 e 1440 px, temas claro e escuro, teclado e foco, estados, console sem erros.
 - Roda `npm run api:types` quando o supervisor avisar que o contrato da API mudou.
 - Não decide fora da documentação, não cria assunto novo em `src/features` sem o humano, não mexe fora da pasta, não escreve em `desenvolvimento/`, não fala com o backend.
@@ -51,16 +51,16 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 
 - Só trabalha quando o supervisor pede `QA F-xx`.
 - Em cada pedido:
-  1. roda `npm run lint`, `npm run typecheck`, `npm test` e, quando indicado, `npm run test:e2e` e `npm run build`;
+  1. não repete a suíte que a CI já roda ([Onde cada teste roda](#onde-cada-teste-roda)); só roda um comando se o supervisor pedir ou para investigar um problema;
   2. confere os critérios de aceite, um a um;
-  3. revisa se os testes cobrem a mudança: `getByRole`, estados de carregando, vazio, erro e sucesso, celular e computador no e2e;
+  3. revisa se os testes cobrem regra de negócio e processo crítico, sem excesso, conforme [testes.md](../docs/padroes/testes.md); medida visual, foco e rolagem são conferidos no navegador, só nas telas que mudaram, sem exigir teste permanente;
   4. em mudança de tela, confere no navegador em 375, 1024 e 1440 px, temas claro e escuro, teclado e foco visível, alvos de 44 px, contraste e console (AGENTS.md seção 6 e UX-01 a UX-12 do PRD do front);
   5. confere as regras do AGENTS.md: sem `any`, imports com `@/`, só tokens do design system, só ícones Lucide, `mocks/` só importado por `pages/`, textos em português do Brasil, nenhum segredo.
 - Sobe o servidor local numa porta própria (`npm run dev -- --port 5180`) e encerra o que subiu.
 - Não altera nada no repositório (nem `src/`, `e2e/`, testes, docs, configs, `package.json`, `desenvolvimento/`). Falha ou teste faltando vira item do relatório. Temporários só no scratchpad dele.
 - Reporta só ao supervisor:
   - `QA F-xx: APROVADO` ou `REPROVADO`;
-  - comandos rodados e resultado, com contagens;
+  - comandos rodados, se houve, e resultado, com contagens;
   - critérios de aceite, cada um ok ou falhou;
   - problemas com gravidade (bloqueante, importante, menor), onde (`arquivo:linha` ou tela, largura e tema), como reproduzir, esperado e obtido;
   - prints e achados do navegador;
@@ -125,6 +125,19 @@ Buscador ────────┘
 - Cada etapa do MVP entrega API e front juntos; o plano da etapa fica no repositório da API, em [desenvolvimento/](https://github.com/rafelms/tastebook/blob/main/desenvolvimento/README.md), e é a referência comum. O time do backend descreve o lado dele em `desenvolvimento/agentes.md` daquele repositório.
 - Regras de negócio não são copiadas para cá: o front aponta para a documentação da API.
 - Se um dos mensageiros não estiver ativo, os avisos do backend chegam ao supervisor do front pelo humano ou pelo supervisor do backend.
+
+## Onde cada teste roda
+
+Decisão do humano em 25/12/2026, para valer a partir da primeira tarefa depois da `F-10`. A própria `F-10` ainda roda a suíte completa no computador, porque muda todas as telas.
+
+| Onde | O que roda |
+|---|---|
+| Agente Frontend, no computador | Lint, tipos, unitários e de componente, e só o ponta a ponta do fluxo que mexeu |
+| QA, no computador | Só o que a CI não faz: conferir a tela e o design e tentar quebrar os fluxos alterados |
+| CI, em cada PR | Tudo: lint, tipos, unitários e de componente, build e todos os ponta a ponta |
+
+- O merge só acontece com a CI verde. Falha de ponta a ponta em outro fluxo aparece no PR; o supervisor repassa ao Agente Frontend.
+- O que é testado em cada nível está em [testes.md](../docs/padroes/testes.md).
 
 ## Worktree compartilhado
 

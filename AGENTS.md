@@ -131,7 +131,7 @@ Uma tela pode usar dados falsos de `src/mocks/` enquanto a API dela não existe.
 
 ## 7. Testes
 
-Todo código novo ou alterado vem com testes. Unitários e de componente com Vitest e Testing Library, ao lado do arquivo testado (`*.test.ts(x)`); fluxos completos com Playwright em `e2e/`, no celular (Pixel 7) e no computador. Os testes buscam elementos pelo papel e pelo nome acessível (`getByRole`), o que também confere a acessibilidade. Detalhe em [docs/padroes/testes.md](docs/padroes/testes.md).
+Todo comportamento novo ou alterado vem com teste, no nível mais simples que o cubra: unitário e de componente como padrão, integração só em pontos sensíveis e ponta a ponta só em processos críticos. Medida visual não vira teste permanente; é conferida no navegador a cada entrega. Unitários e de componente usam Vitest e Testing Library, ao lado do arquivo testado (`*.test.ts(x)`); os ponta a ponta usam Playwright em `e2e/`, no celular (Pixel 7) e no computador. Os testes buscam elementos pelo papel e pelo nome acessível (`getByRole`), o que também confere a acessibilidade. Detalhe em [docs/padroes/testes.md](docs/padroes/testes.md).
 
 ## 8. Segurança
 

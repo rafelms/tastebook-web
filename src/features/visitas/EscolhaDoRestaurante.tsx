@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { Search, Utensils } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -143,24 +143,27 @@ export function EscolhaDoRestaurante({ escolhido, aviso, erro, campoRef, onEscol
 
   return (
     <section data-slot="field" aria-labelledby={tituloId} className="flex flex-col gap-2">
-      <h2 ref={tituloRef} id={tituloId} tabIndex={-1} className="text-xl font-bold">
+      <h2 ref={tituloRef} id={tituloId} tabIndex={-1} className="font-semibold">
         Onde você comeu?
       </h2>
-      <p role="status" className="text-sm font-medium text-destructive empty:absolute">
+      <p role="status" className="self-start rounded-lg bg-card px-3 py-2 text-sm font-medium text-destructive empty:absolute empty:p-0">
         {aviso}
       </p>
-      {escolhido && <FieldError id={erroId}>{erro}</FieldError>}
+      {escolhido && (
+        <FieldError id={erroId} className="self-start rounded-lg bg-card px-3 py-2">
+          {erro}
+        </FieldError>
+      )}
       {escolhido ? (
-        <Card className="flex items-center gap-3 py-3 pr-3 pl-4">
-          <Utensils aria-hidden="true" className="size-6 shrink-0 text-brand" />
+        <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1 wrap-anywhere">
-            <p className="leading-6 font-semibold">{escolhido.nome}</p>
-            {escolhido.detalhes && <p className="text-sm text-muted-foreground">{escolhido.detalhes}</p>}
+            <p className="text-2xl leading-tight font-bold tracking-tight">{escolhido.nome}</p>
+            {escolhido.detalhes && <p className="text-sm">{escolhido.detalhes}</p>}
           </div>
           <Button
             ref={trocarRef}
             type="button"
-            variant="secondary"
+            variant="solido"
             size="sm"
             data-invalido={erro ? true : undefined}
             aria-describedby={erro ? erroId : undefined}
@@ -171,17 +174,19 @@ export function EscolhaDoRestaurante({ escolhido, aviso, erro, campoRef, onEscol
           >
             Trocar
           </Button>
-        </Card>
+        </div>
       ) : (
-        <Busca
-          campoRef={campoRef}
-          tituloRef={tituloRef}
-          erro={erro}
-          onEscolher={(restaurante) => {
-            focar.current = 'trocar'
-            onEscolher(restaurante)
-          }}
-        />
+        <Card className="overflow-visible p-4">
+          <Busca
+            campoRef={campoRef}
+            tituloRef={tituloRef}
+            erro={erro}
+            onEscolher={(restaurante) => {
+              focar.current = 'trocar'
+              onEscolher(restaurante)
+            }}
+          />
+        </Card>
       )}
     </section>
   )

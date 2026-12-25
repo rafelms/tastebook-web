@@ -1,22 +1,20 @@
-import { Logo } from '@/components/brand/Logo'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEspera } from '@/lib/espera'
+import { SimpleShell } from './SimpleShell'
 
-export function EstruturaNeutra() {
+export function EstruturaNeutra({ larga = false }: { larga?: boolean }) {
   useEspera(true, true)
 
   return (
-    <div role="status" className="flex min-h-dvh flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
-      <span className="sr-only">Carregando…</span>
-      <div className="mx-auto w-full max-w-lg">
-        <Logo />
+    <SimpleShell larga={larga}>
+      <div role="status" className="flex flex-col gap-4">
+        <span className="sr-only">Carregando…</span>
+        <Skeleton className="bg-foreground/10 h-10 w-2/3" />
+        <Skeleton className="bg-foreground/10 h-13 rounded-full" />
+        <Skeleton className="bg-foreground/10 h-12 rounded-lg" />
+        <Skeleton className="bg-foreground/10 h-12 rounded-lg" />
+        <Skeleton className="bg-foreground/10 h-14 rounded-full" />
       </div>
-      <div className="mx-auto flex w-full max-w-lg flex-col gap-4 py-8">
-        <Skeleton className="h-10 w-2/3" />
-        <Skeleton className="h-14 rounded-full" />
-        <Skeleton className="h-32" />
-        <Skeleton className="h-32" />
-      </div>
-    </div>
+    </SimpleShell>
   )
 }

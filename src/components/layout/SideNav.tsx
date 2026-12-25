@@ -1,16 +1,18 @@
 import { Link, NavLink } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import { navItems } from './navItems'
 
 export function SideNav() {
   const principal = navItems.filter((item) => !item.destaque)
   const acao = navItems.find((item) => item.destaque)
   return (
-    <aside data-slot="menu-lateral" className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-8 border-r border-border px-5 py-8 lg:flex">
-      <Link to="/" aria-label="Tastebook, início" className="rounded-full px-3">
-        <Logo />
+    <aside
+      data-slot="menu-lateral"
+      className="vidro vidro-medio fixed inset-y-4 left-4 z-30 hidden w-60 flex-col gap-4 overflow-y-auto rounded-[2rem] px-3 pt-5 pb-3 lg:flex"
+    >
+      <Link to="/" aria-label="Tastebook, início" className="flex min-h-11 items-center rounded-full px-3">
+        <Logo className="[&_svg]:text-current" />
       </Link>
       <nav aria-label="Principal">
         <ul className="flex flex-col gap-1">
@@ -19,22 +21,21 @@ export function SideNav() {
               <NavLink
                 to={to}
                 end={to === '/'}
-                className={({ isActive }) =>
-                  cn(
-                    'flex h-12 items-center gap-3 rounded-full px-4 font-semibold transition-colors duration-200',
-                    isActive ? 'bg-nav text-nav-foreground' : 'hover:bg-secondary',
-                  )
-                }
+                className="flex h-12 items-center gap-3 rounded-[1.25rem] px-4 font-medium transition-colors duration-200 hover:bg-selecionado aria-[current=page]:bg-selecionado aria-[current=page]:font-bold"
               >
-                <Icon aria-hidden="true" className="size-5" />
-                {label}
+                {({ isActive }) => (
+                  <>
+                    <Icon aria-hidden="true" className="size-5" strokeWidth={isActive ? 2.4 : 1.9} />
+                    {label}
+                  </>
+                )}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
       {acao && (
-        <Button asChild>
+        <Button asChild className="w-full rounded-[1.25rem]">
           <Link to={acao.to}>
             <acao.icon aria-hidden="true" />
             {acao.label}

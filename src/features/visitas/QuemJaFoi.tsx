@@ -2,6 +2,7 @@ import { useId, useRef } from 'react'
 import { CartaoDeVisita } from '@/components/ui/cartao-de-visita'
 import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
 import { Esqueletos } from '@/components/ui/esqueletos'
+import { ListaAgrupada } from '@/components/ui/lista-agrupada'
 import { MostrarMais } from '@/components/ui/mostrar-mais'
 import { mensagemDoErro } from '@/lib/apiError'
 import { focarSeContinuaDentro } from '@/lib/foco'
@@ -25,7 +26,7 @@ export function QuemJaFoi({ restauranteId }: { restauranteId: string }) {
 
   return (
     <section ref={secaoRef} aria-labelledby={tituloId} className="flex flex-col gap-3">
-      <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-xl font-bold">
+      <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-[1.375rem] leading-tight font-bold tracking-tight">
         Quem já foi
       </h2>
       {lista.isPending && !erro && <Esqueletos rotulo="Carregando visitas…" className="h-32" />}
@@ -34,9 +35,9 @@ export function QuemJaFoi({ restauranteId }: { restauranteId: string }) {
       )}
       {lista.isSuccess && lista.itens.length === 0 && <p className="text-muted-foreground">Seja o primeiro a ir.</p>}
       {lista.itens.length > 0 && (
-        <ul ref={listaRef} className="flex flex-col gap-3">
+        <ListaAgrupada ref={listaRef}>
           {lista.itens.map((visita) => (
-            <li key={visita.id} className="rounded-2xl">
+            <li key={visita.id} className="first:rounded-t-2xl last:rounded-b-2xl">
               <CartaoDeVisita
                 id={visita.id}
                 autor={visita.author}
@@ -47,7 +48,7 @@ export function QuemJaFoi({ restauranteId }: { restauranteId: string }) {
               />
             </li>
           ))}
-        </ul>
+        </ListaAgrupada>
       )}
       <MostrarMais
         rotulo="Ver mais visitas"

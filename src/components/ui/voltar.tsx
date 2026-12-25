@@ -18,9 +18,15 @@ export function Voltar({ padrao }: { padrao: string }) {
   }
 
   return (
-    <Button type="button" variant="ghost" size="sm" onClick={voltar} className="-ml-2 self-start pr-4 pl-2 text-base">
-      <ChevronLeft aria-hidden="true" />
-      Voltar
+    <Button
+      type="button"
+      data-voltar-fixo
+      variant="livre"
+      onClick={voltar}
+      className="vidro-medio self-start justify-self-start max-lg:vidro max-lg:fixed max-lg:top-[max(0.75rem,env(safe-area-inset-top))] max-lg:left-4 max-lg:z-30 max-lg:size-12 max-lg:p-0 max-lg:focus-visible:-outline-offset-4 max-lg:focus-visible:outline-foreground lg:-ml-2 lg:h-11 lg:pr-4 lg:pl-2 lg:hover:bg-current/10"
+    >
+      <ChevronLeft aria-hidden="true" className="max-lg:size-6!" />
+      <span className="max-lg:sr-only">Voltar</span>
     </Button>
   )
 }

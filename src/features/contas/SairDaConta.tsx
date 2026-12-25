@@ -13,7 +13,7 @@ export function SairDaConta() {
           type="button"
           onClick={() => sair.mutate()}
           disabled={sair.isPending}
-          className="min-h-11 cursor-pointer rounded-full px-2 font-semibold text-brand-text underline-offset-4 hover:underline disabled:opacity-50"
+          className="min-h-11 cursor-pointer rounded-full px-2 font-semibold text-brand-text underline underline-offset-4 disabled:opacity-50"
         >
           {sair.isPending ? 'Saindo…' : 'Sair'}
         </button>

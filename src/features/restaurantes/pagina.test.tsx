@@ -67,6 +67,19 @@ beforeEach(() => {
 })
 
 describe('restaurant page', () => {
+  it('keeps the focus on "Voltar" when the restaurant fails to load', async () => {
+    let falhar: ((resposta: ReturnType<typeof falha>) => void) | undefined
+    aoChamar('GET', '/api/restaurants/{id}', () => new Promise<ReturnType<typeof falha>>((resolver) => (falhar = resolver)))
+    renderRota('/r/r1')
+    await waitFor(() => expect(falhar).toBeDefined())
+    screen.getByRole('button', { name: 'Voltar' }).focus()
+
+    await act(async () => falhar!(falha(500)))
+    await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    expect(screen.getByRole('button', { name: 'Voltar' })).toHaveFocus()
+  })
+
   it('shows the header, the rating in tenths and the stars rounded', async () => {
     await abrir()
 

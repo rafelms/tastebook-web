@@ -14,7 +14,7 @@ async function abrirPerfil(page: Page) {
 
 async function esperarTema(page: Page, tema: 'claro' | 'escuro') {
   await expect(page.locator('body')).toHaveCSS('background-color', tema === 'claro' ? fundoClaro : fundoEscuro)
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', tema === 'claro' ? '#F6EFE6' : '#1F1B18')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', tema === 'claro' ? '#C8481D' : '#8F3414')
 }
 
 test.beforeEach(async ({ page }) => {

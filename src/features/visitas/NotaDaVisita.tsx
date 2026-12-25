@@ -8,8 +8,8 @@ export function NotaDaVisita({ valor, erro, onChange }: { valor: number; erro?: 
 
   return (
     <fieldset data-slot="field" aria-describedby={erro ? `${grupo}-erro` : undefined} className="min-w-0">
-      <legend className="text-xl font-bold">Que nota você dá para a visita?</legend>
-      <div className="flex items-center gap-1 pt-2">
+      <legend className="text-[1.375rem] leading-tight font-bold tracking-tight">Que nota você dá para a visita?</legend>
+      <div className="-ml-0.5 flex flex-wrap items-center gap-1 pt-2.5 pb-0.5">
         {[1, 2, 3, 4, 5].map((estrelas) => (
           <label
             key={estrelas}
@@ -28,11 +28,11 @@ export function NotaDaVisita({ valor, erro, onChange }: { valor: number; erro?: 
             />
             <Star
               aria-hidden="true"
-              className={cn('pointer-events-none size-9', estrelas <= valor ? 'fill-mustard text-mustard' : 'text-input')}
+              className={cn('pointer-events-none size-9.5', estrelas <= valor ? 'fill-mustard text-mustard' : 'text-input')}
             />
           </label>
         ))}
-        <span aria-live="polite" className="ml-2 font-semibold whitespace-nowrap">
+        <span aria-live="polite" className="ml-1.5 font-semibold whitespace-nowrap">
           {valor} de 5
         </span>
       </div>

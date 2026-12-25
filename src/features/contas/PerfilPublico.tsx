@@ -1,11 +1,16 @@
-import { RotateCcw, UserRoundX } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Link, Navigate } from 'react-router'
+import { TelaCheia } from '@/components/layout/TelaCheia'
+import { TopoColorido } from '@/components/layout/TopoColorido'
+import { tomDoAvatar } from '@/components/ui/avatar-cores'
 import { BotaoTentarDeNovo } from '@/components/ui/botao-tentar-de-novo'
 import { Button } from '@/components/ui/button'
 import { ApiError, mensagemDoErro } from '@/lib/apiError'
 import { focarConteudo, focoContinuaEm } from '@/lib/foco'
 import { useErroDoBloco } from '@/lib/useErroDoBloco'
+import { cn } from '@/lib/utils'
+import { coluna, formaDoPerfil } from './formato'
 import { useMeuPerfil, usePerfil } from './hooks'
 import { PerfilCabecalho } from './PerfilCabecalho'
 import { PerfilSkeleton } from './PerfilSkeleton'
@@ -13,16 +18,11 @@ import { useContagemDeFalhas } from '@/lib/useContagemDeFalhas'
 
 function PerfilNaoEncontrado({ tituloRef }: { tituloRef: RefObject<HTMLHeadingElement | null> }) {
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
-      <UserRoundX aria-hidden="true" className="size-14 text-brand" />
-      <h1 ref={tituloRef} tabIndex={-1} className="text-3xl font-bold tracking-tight">
-        Perfil não encontrado
-      </h1>
-      <p className="text-muted-foreground">Confira se o @usuário está certo.</p>
-      <Button asChild variant="outline">
+    <TelaCheia titulo="Perfil não encontrado" tituloRef={tituloRef} mensagem="Confira se o @usuário está certo.">
+      <Button asChild variant="solido" className="min-h-13.5">
         <Link to="/">Voltar para o início</Link>
       </Button>
-    </div>
+    </TelaCheia>
   )
 }
 
@@ -53,22 +53,28 @@ export function PerfilPublico({ username }: { username: string }) {
     return <PerfilNaoEncontrado tituloRef={tituloRef} />
   }
   if (perfil.data) {
+    const nome = perfil.data.displayName ?? perfil.data.username ?? ''
     return (
-      <div className="mx-auto w-full max-w-xl">
-        <PerfilCabecalho perfil={perfil.data} />
-      </div>
+      <TopoColorido tom={tomDoAvatar(nome, perfil.data.avatarColor)} classeDaForma={formaDoPerfil}>
+        <div className={cn(coluna, 'lg:pt-6')}>
+          <PerfilCabecalho perfil={perfil.data} />
+        </div>
+      </TopoColorido>
     )
   }
   if (ultimoErro) {
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
-        <h1 className="text-3xl font-bold tracking-tight">Não deu para abrir o perfil</h1>
-        <p role="alert" className="text-muted-foreground">
+      <TelaCheia
+        alerta
+        titulo="Não deu para abrir o perfil"
+        mensagem={
           <span key={falhas} data-slot="mensagem">
             {mensagemDoErro(ultimoErro)}
           </span>
-        </p>
+        }
+      >
         <BotaoTentarDeNovo
+          variant="solido"
           carregando={perfil.isFetching}
           icone={<RotateCcw aria-hidden="true" />}
           onTentarDeNovo={() => {
@@ -76,7 +82,7 @@ export function PerfilPublico({ username }: { username: string }) {
             void perfil.refetch()
           }}
         />
-      </div>
+      </TelaCheia>
     )
   }
   return <PerfilSkeleton />

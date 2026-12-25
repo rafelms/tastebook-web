@@ -7,7 +7,6 @@ import { Combobox } from '@/components/ui/combobox'
 import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
 import { focarCampo, useManterVisivel } from '@/lib/foco'
 import { normalizarTexto } from '@/lib/texto'
-import { Card } from '@/components/ui/card'
 import type { MudancasPerfil, Perfil } from './api'
 import { CorAvatarPicker } from './CorAvatarPicker'
 import { errosDoPerfil, type CampoDoPerfil, type ErrosDoPerfil } from './errosDoPerfil'
@@ -102,12 +101,11 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
   }
 
   return (
-    <Card asChild>
-      <section aria-labelledby="editar-perfil-titulo" className="p-6">
-        <h2 id="editar-perfil-titulo" ref={tituloRef} tabIndex={-1} className="mb-6 text-xl font-bold">
+      <section aria-labelledby="editar-perfil-titulo">
+        <h2 id="editar-perfil-titulo" ref={tituloRef} tabIndex={-1} className="mb-5 text-[1.375rem] leading-tight font-bold tracking-tight">
           Editar perfil
         </h2>
-        <form noValidate onSubmit={enviar} className="flex flex-col gap-6">
+        <form noValidate onSubmit={enviar} className="flex flex-col gap-5">
           <CampoTexto
             ref={nomeRef}
             rotulo="Nome"
@@ -144,16 +142,15 @@ export function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFo
           )}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <Button type="button" variant="outline" onClick={onCancelar} disabled={editar.isPending}>
+            <Button type="button" variant="secondary" className="min-h-13.5" onClick={onCancelar} disabled={editar.isPending}>
               Cancelar
             </Button>
-            <Button ref={botaoRef} className="scroll-mb-2" type="submit" aria-disabled={editar.isPending || undefined}>
+            <Button ref={botaoRef} className="min-h-13.5 scroll-mb-2" type="submit" aria-disabled={editar.isPending || undefined}>
               {editar.isPending && <Spinner />}
               {editar.isPending ? 'Salvando…' : 'Salvar'}
             </Button>
           </div>
         </form>
       </section>
-    </Card>
   )
 }

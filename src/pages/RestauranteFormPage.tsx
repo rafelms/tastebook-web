@@ -1,4 +1,5 @@
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { TopoColorido } from '@/components/layout/TopoColorido'
 import type { Restaurante } from '@/features/restaurantes/api'
 import { FormRestaurante } from '@/features/restaurantes/FormRestaurante'
 import { useRestauranteDaLista } from '@/features/restaurantes/hooks'
@@ -18,18 +19,24 @@ function Formulario({ titulo, restaurante }: { titulo: string; restaurante?: Res
   const voltar = () => void navigate(`${lista}${filtrosDeOrigem(location.state)}`)
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold tracking-tight">{titulo}</h1>
-      <FormRestaurante
-        restaurante={restaurante}
-        onSalvo={() => {
-          avisar(restaurante ? 'Alterações salvas.' : 'Restaurante cadastrado.')
-          voltar()
-        }}
-        onSemMudanca={voltar}
-        onCancelar={voltar}
-        onSemPermissao={onSemPermissao}
-      />
+    <div className="flex flex-col">
+      <TopoColorido>
+        <h1 className="mx-auto w-full max-w-[40rem] text-[length:min(2.375rem,11vw)] leading-[1.02] font-extrabold tracking-[-0.035em] wrap-anywhere lg:pt-4 lg:text-[length:min(3.25rem,calc((100vw-21rem)/7))]">
+          {titulo}
+        </h1>
+      </TopoColorido>
+      <div className="mx-auto w-full max-w-[40rem] pt-7">
+        <FormRestaurante
+          restaurante={restaurante}
+          onSalvo={() => {
+            avisar(restaurante ? 'Alterações salvas.' : 'Restaurante cadastrado.')
+            voltar()
+          }}
+          onSemMudanca={voltar}
+          onCancelar={voltar}
+          onSemPermissao={onSemPermissao}
+        />
+      </div>
     </div>
   )
 }
@@ -41,5 +48,15 @@ export function NovoRestaurantePage() {
 export function EditarRestaurantePage() {
   const { id } = useParams()
   const restaurante = useRestauranteDaLista(id)
-  return restaurante ? <Formulario key={id} titulo="Editar restaurante" restaurante={restaurante} /> : <Navigate to={lista} replace />
+  if (restaurante) {
+    return <Formulario key={id} titulo="Editar restaurante" restaurante={restaurante} />
+  }
+  return (
+    <>
+      <Navigate to={lista} replace />
+      <TopoColorido>
+        <div aria-hidden="true" className="topo-equipe" />
+      </TopoColorido>
+    </>
+  )
 }

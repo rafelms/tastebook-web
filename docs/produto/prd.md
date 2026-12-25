@@ -14,7 +14,7 @@ Este documento trata só da experiência no front: telas, navegação, layout, e
 
 1. **Celular primeiro.** Cada tela nasce para uma mão só, com o polegar alcançando as ações principais. O computador ganha mais colunas, não outra lógica.
 2. **Registrar em menos de 1 minuto.** "Nova visita" está a um toque de qualquer tela.
-3. **Simples e calmo.** Fundo neutro, uma cor de ação, cartões grandes e arredondados, texto curto. Nada compete com as fotos dos pratos.
+3. **Simples e calmo.** Um campo de cor no topo, o resto em fundo neutro, uma ação principal por tela, texto curto. Vidro só no que flutua. Nada compete com as fotos dos pratos.
 4. **Acessível por padrão.** Contraste AA, alvos de toque de 44 px, teclado no computador, leitor de tela com rótulos de verdade. Não é etapa final, é critério de pronto.
 5. **Português do Brasil, segunda pessoa.** "Conte onde você comeu", decimais com vírgula (9,5), tempo relativo ("há 2 h").
 
@@ -26,7 +26,7 @@ Este documento trata só da experiência no front: telas, navegação, layout, e
 | Protótipo mobile e desktop do produto (nome antigo "Garfada", descartado) | Conteúdo das telas: feed, nova visita, mapa, restaurante, ranking, perfil, coluna lateral no computador |
 | Paleta Brasa Moderna (PRD do produto, seção 10) | Cores da marca, ajustadas para contraste AA conforme [design-system.md](../design/design-system.md) |
 
-O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
+O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura. O visual atual é o desenho Liquid Glass, aprovado em 24/12/2026 e detalhado no design system.
 
 ## 3. Identidade aplicada
 
@@ -39,8 +39,8 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 
 | Contexto | Padrão |
 |---|---|
-| Celular (até 1023 px) | Logo no topo. Barra inferior flutuante em pílula com Início, Mapa, Nova visita (botão central em laranja), Ranking e Perfil. O item ativo vira pílula clara com rótulo; os outros mostram só o ícone, com rótulo para leitor de tela |
-| Computador (1024 px ou mais) | Menu lateral fixo à esquerda com logo, Início, Mapa, Ranking, Perfil e o botão "Nova visita". Conteúdo no centro com até 576 px de largura |
+| Celular (até 1023 px) | Logo no topo; nas telas com "Voltar", só o marcador, à direita. Barra inferior flutuante de vidro com Início, Mapa, Ranking e Perfil, todos com rótulo, e "Nova visita" num botão redondo laranja à direita. A aba atual é destacada |
+| Computador (1024 px ou mais) | Menu lateral de vidro à esquerda com logo, Início, Mapa, Ranking, Perfil e o botão "Nova visita". Conteúdo no centro |
 | Computador largo (1280 px ou mais) | Terceira coluna à direita com destaques (Top 5 da semana; depois "Seu Quero ir" e "Quem seguir") |
 
 - Toda tela tem URL própria, e o botão voltar do navegador funciona.
@@ -53,7 +53,7 @@ O nome, as cores e o tom são do Tastebook; da referência vem só a estrutura.
 
 | Rota | Tela | Etapa do MVP | Estado no front |
 |---|---|---|---|
-| `/` | Início: saudação, "Buscar restaurante", cartões "Registrar visita" e "Ver ranking" e feed "Todos", da visita mais recente para a mais antiga, com rolagem infinita e "Mostrar mais". Cada visita leva à pessoa e ao restaurante; comentário com mais de 6 linhas tem "Ver mais". Voltar mantém o que foi carregado e a posição; publicar uma visita, ou voltar ao início por um link depois de mais de 30 segundos, recarrega do começo. Tocar em "Início" estando nele volta ao topo e busca visitas novas; voltar ao app depois de 5 minutos ou mais, no topo, também | B a E | Exige login; pronto, sem curtir, "Quero ir", fotos, filtros e Top 5 |
+| `/` | Início: saudação, "Buscar restaurante", botões "Registrar visita" e "Ver ranking" e feed "Todos", da visita mais recente para a mais antiga, com rolagem infinita e "Mostrar mais". Cada visita leva à pessoa e ao restaurante; comentário com mais de 6 linhas tem "Ver mais". Voltar mantém o que foi carregado e a posição; publicar uma visita, ou voltar ao início por um link depois de mais de 30 segundos, recarrega do começo. Tocar em "Início" estando nele volta ao topo e busca visitas novas; voltar ao app depois de 5 minutos ou mais, no topo, também | B a E | Exige login; pronto, sem curtir, "Quero ir", fotos, filtros e Top 5 |
 | `/entrar` | Entrar e criar conta com o Google ou com e-mail e senha (Supabase); criar conta por e-mail avisa para conferir a caixa de entrada; volta do Google com erro, cancelamento ou falha na confirmação mostra o aviso; com o armazenamento bloqueado, o e-mail funciona e o Google avisa em vez de abrir | A | Pronto; Google depende do provedor ligado no Supabase |
 | `/cadastro` | Completar perfil: @usuário com checagem de disponibilidade, nome, cidade (busca do IBGE) e cor do avatar | A | Pronto, aguardando teste com a API publicada |
 | `/perfil`, `/u/:username` | Meu perfil (editar nome, cidade e cor; escolher a aparência; sair) e perfil de outra pessoa | A | Pronto, aguardando teste com a API publicada |
@@ -76,7 +76,7 @@ Enquanto o login e o perfil são conferidos, a navegação já aparece, e o menu
 | Cadastro, entrar e telas da equipe | Spinner; a lista de restaurantes da equipe usa esqueleto |
 | Botões em ação | Spinner no botão |
 
-Antes de o site terminar de baixar, o navegador mostra uma estrutura neutra (logo e blocos cinza) no tema certo. Quem não tem sessão vê essa estrutura sem a navegação.
+Antes de o site terminar de baixar, o navegador mostra uma estrutura neutra (logo, cor do topo e blocos) no tema certo. Quem não tem sessão vê essa estrutura sem a navegação.
 
 Decisões do humano para a etapa B, em 23/12/2026:
 

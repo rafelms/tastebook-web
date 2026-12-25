@@ -30,9 +30,9 @@ export function EquipeLayout() {
   }, [aviso])
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+    <>
       <AvisoFixo texto={aviso?.texto} chave={aviso?.id} />
       <Outlet context={{ avisar, onSemPermissao } satisfies ContextoDaEquipe} />
-    </div>
+    </>
   )
 }

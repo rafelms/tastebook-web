@@ -12,14 +12,16 @@ const opcoes = [
 
 export function EsqueletoDoSeletorDeTema() {
   return (
-    <Card aria-hidden="true" className="p-6">
+    <div aria-hidden="true">
       <Skeleton className="mb-3 h-7 w-32" />
-      <div className="flex flex-col gap-2">
+      <Card className="divide-y divide-border">
         {opcoes.map(({ valor }) => (
-          <Skeleton key={valor} className="h-12 rounded-full" />
+          <div key={valor} className="flex h-14 items-center px-(--margem)">
+            <Skeleton className="h-5 w-40" />
+          </div>
         ))}
-      </div>
-    </Card>
+      </Card>
+    </div>
   )
 }
 
@@ -33,30 +35,28 @@ export function SeletorDeTema() {
   }
 
   return (
-    <Card className="p-6">
-      <fieldset>
-        <legend className="mb-3 text-xl font-bold">Aparência</legend>
-        <div className="flex flex-col gap-2">
-          {opcoes.map(({ valor, rotulo, icone: Icone }) => (
-            <label
-              key={valor}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-full border border-input px-5 font-semibold transition-colors duration-200 hover:bg-secondary has-checked:border-primary has-checked:bg-secondary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
-            >
-              <input
-                type="radio"
-                name={nomeDoGrupo}
-                value={valor}
-                checked={escolhido === valor}
-                onChange={() => escolher(valor)}
-                className="peer sr-only lg:scroll-mt-2 lg:scroll-mb-14"
-              />
-              <Icone aria-hidden="true" className="size-5" />
-              <span className="flex-1">{rotulo}</span>
-              {escolhido === valor && <Check aria-hidden="true" className="size-5" />}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    </Card>
+    <fieldset className="min-w-0">
+      <legend className="mb-3 text-[1.375rem] leading-7 font-bold tracking-tight">Aparência</legend>
+      <Card className="divide-y divide-border overflow-visible">
+        {opcoes.map(({ valor, rotulo, icone: Icone }) => (
+          <label
+            key={valor}
+            className="flex min-h-14 cursor-pointer items-center gap-3 px-(--margem) font-semibold transition-colors duration-200 first:rounded-t-2xl last:rounded-b-2xl hover:bg-secondary has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-ring"
+          >
+            <input
+              type="radio"
+              name={nomeDoGrupo}
+              value={valor}
+              checked={escolhido === valor}
+              onChange={() => escolher(valor)}
+              className="peer sr-only lg:scroll-mt-2 lg:scroll-mb-14"
+            />
+            <Icone aria-hidden="true" className="size-5" />
+            <span className="flex-1">{rotulo}</span>
+            {escolhido === valor && <Check aria-hidden="true" className="size-5 text-brand-text" />}
+          </label>
+        ))}
+      </Card>
+    </fieldset>
   )
 }

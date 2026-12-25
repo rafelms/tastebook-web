@@ -4,10 +4,11 @@ import { cn } from '@/lib/utils'
 type StarsProps = {
   nota: number
   semNumero?: boolean
+  naCorDoTexto?: boolean
   className?: string
 }
 
-export function Stars({ nota, semNumero = false, className }: StarsProps) {
+export function Stars({ nota, semNumero = false, naCorDoTexto = false, className }: StarsProps) {
   return (
     <span className={cn('inline-flex items-center gap-1', className)}>
       <span className="sr-only">{`Nota ${nota} de 5`}</span>
@@ -15,7 +16,11 @@ export function Stars({ nota, semNumero = false, className }: StarsProps) {
         {[1, 2, 3, 4, 5].map((posicao) => (
           <Star
             key={posicao}
-            className={cn('size-4', posicao <= nota ? 'fill-mustard text-mustard' : 'text-muted-foreground/40')}
+            className={cn(
+              'size-4',
+              posicao <= nota && (naCorDoTexto ? 'fill-current' : 'fill-mustard text-mustard'),
+              posicao > nota && (naCorDoTexto ? 'opacity-70' : 'text-muted-foreground/40'),
+            )}
           />
         ))}
       </span>

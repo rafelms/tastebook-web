@@ -20,7 +20,7 @@ export default defineConfig({
         short_name: 'Tastebook',
         description: 'Conte onde você comeu e o que achou de cada prato.',
         lang: 'pt-BR',
-        theme_color: '#F6EFE6',
+        theme_color: '#C8481D',
         background_color: '#F6EFE6',
         display: 'standalone',
         start_url: '/',

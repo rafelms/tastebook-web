@@ -17,7 +17,9 @@ import { RestaurantePage } from '@/pages/RestaurantePage'
 import { EditarRestaurantePage, NovoRestaurantePage } from '@/pages/RestauranteFormPage'
 import { RestaurantesPage } from '@/pages/RestaurantesPage'
 
-const esperarConferencia: OpcoesDaRota = { esperarConferencia: true }
+const novaVisita: OpcoesDaRota = { esperarConferencia: 'nova', semBarraInferior: true }
+const equipe: OpcoesDaRota = { esperarConferencia: 'equipe', somenteAdmin: true }
+const formulario: OpcoesDaRota = { esperarConferencia: 'formulario' }
 
 export const routes: RouteObject[] = [
   {
@@ -41,13 +43,13 @@ export const routes: RouteObject[] = [
           { path: '/u/:username', element: <PerfilPublicoPage /> },
           { path: '/buscar', element: <BuscarPage /> },
           { path: '/r/:id', element: <RestaurantePage /> },
-          { path: '/nova-visita', element: <NovaVisitaPage />, handle: { ...esperarConferencia, semBarraInferior: true } },
+          { path: '/nova-visita', element: <NovaVisitaPage />, handle: novaVisita },
           {
             element: <EquipeLayout />,
-            handle: { ...esperarConferencia, somenteAdmin: true },
+            handle: equipe,
             children: [
               { path: '/equipe/restaurantes', element: <RestaurantesPage /> },
-              { path: '/equipe/restaurantes/novo', element: <NovoRestaurantePage /> },
+              { path: '/equipe/restaurantes/novo', element: <NovoRestaurantePage />, handle: formulario },
               { path: '/equipe/restaurantes/:id', element: <EditarRestaurantePage /> },
             ],
           },

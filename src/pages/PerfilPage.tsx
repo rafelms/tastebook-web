@@ -9,7 +9,7 @@ export function PerfilPage() {
   return (
     <div className="flex flex-col gap-6">
       {data ? <MeuPerfil perfil={data} /> : <PerfilSkeleton comAcoes />}
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-[40rem] flex-col gap-6">
         {data ? (
           <>
             {data.admin === true && <AcessoDaEquipe />}

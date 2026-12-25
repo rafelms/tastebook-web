@@ -14,6 +14,6 @@
   raiz.classList.toggle('dark', escuro)
   var meta = document.querySelector('meta[name="theme-color"]')
   if (meta) {
-    meta.setAttribute('content', escuro ? '#1F1B18' : '#F6EFE6')
+    meta.setAttribute('content', escuro ? '#8F3414' : '#C8481D')
   }
 })()

@@ -10,10 +10,10 @@ export function Chip({ className, selected = false, ...props }: ChipProps) {
       aria-pressed={selected}
       data-slot="chip"
       className={cn(
-        'inline-flex h-11 shrink-0 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors duration-200',
+        'inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-transparent px-4.5 text-[0.9375rem] font-semibold transition-colors duration-200 contrast-more:border-input',
         selected
-          ? 'border-nav bg-nav text-nav-foreground'
-          : 'border-border bg-card text-foreground hover:bg-secondary',
+          ? 'bg-foreground text-background'
+          : 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         className,
       )}
       {...props}

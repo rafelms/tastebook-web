@@ -5,6 +5,7 @@ import { Link, useNavigationType } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { CartaoDeVisita } from '@/components/ui/cartao-de-visita'
 import { ErroDoBloco } from '@/components/ui/erro-do-bloco'
+import { ListaAgrupada } from '@/components/ui/lista-agrupada'
 import { MostrarMais } from '@/components/ui/mostrar-mais'
 import { ApiError, mensagemDoErro, mensagemLimite } from '@/lib/apiError'
 import { chaveDoFeed } from '@/lib/feed'
@@ -56,7 +57,7 @@ export function Feed() {
   return (
     <section ref={secaoRef} aria-labelledby={tituloId} className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-xl font-bold">
+        <h2 id={tituloId} ref={tituloRef} tabIndex={-1} className="text-[1.375rem] leading-tight font-bold tracking-tight">
           Da sua mesa para a galera
         </h2>
         <span aria-live="polite" aria-atomic="true" data-slot="sinal-de-atualizacao" className="flex size-6 shrink-0 items-center justify-center text-muted-foreground">
@@ -99,9 +100,9 @@ export function Feed() {
         </div>
       )}
       {lista.itens.length > 0 && (
-        <ul ref={listaRef} className="flex flex-col gap-4">
+        <ListaAgrupada ref={listaRef}>
           {lista.itens.map((visita) => (
-            <li key={visita.id} className="rounded-2xl">
+            <li key={visita.id} className="first:rounded-t-2xl last:rounded-b-2xl">
               <CartaoDeVisita
                 id={visita.id}
                 autor={visita.author}
@@ -113,7 +114,7 @@ export function Feed() {
               />
             </li>
           ))}
-        </ul>
+        </ListaAgrupada>
       )}
       <MostrarMais
         automatico={!recomecou && !atualizacao.atualizando}

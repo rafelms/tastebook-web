@@ -93,7 +93,7 @@ export function Combobox({
       <FieldLabel htmlFor={id}>{rotulo}</FieldLabel>
       {descricao && <FieldDescription id={descricaoId}>{descricao}</FieldDescription>}
       <div className="relative">
-        <Icone aria-hidden="true" className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground" />
+        <Icone aria-hidden="true" className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-dica" />
         <Input
           ref={inputRef}
           id={id}
@@ -124,7 +124,7 @@ export function Combobox({
           <button
             type="button"
             aria-label={rotuloLimpar}
-            className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-foreground"
+            className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-dica transition-colors duration-200 hover:bg-secondary hover:text-foreground"
             onClick={onLimpar}
           >
             <X aria-hidden="true" className="size-5" />
@@ -132,7 +132,7 @@ export function Combobox({
         )}
         <div
           className={cn(
-            'absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-input bg-popover text-popover-foreground',
+            'vidro vidro-denso absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl',
             !mostrarLista && 'hidden',
           )}
         >
@@ -143,7 +143,7 @@ export function Combobox({
                 id={`${listaId}-${indice}`}
                 role="option"
                 aria-selected={indice === ativo}
-                className="flex min-h-11 cursor-pointer items-center rounded-xl px-4 py-2 text-base aria-selected:bg-secondary hover:bg-secondary"
+                className="flex min-h-11 cursor-pointer items-center rounded-xl px-4 py-2 text-base aria-selected:bg-selecionado hover:bg-selecionado"
                 onMouseDown={(evento) => evento.preventDefault()}
                 onClick={() => escolher(indice)}
               >
