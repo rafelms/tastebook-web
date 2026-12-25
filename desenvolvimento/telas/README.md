@@ -6,7 +6,8 @@ Todas as telas do Tastebook web ficam num canvas só do Claude Design: [Tasteboo
 |---|---|---|
 | Em produção | Fotos das telas que estão na `main`, com dados fictícios | Quando a tela muda ou deixa de existir |
 | Em teste | Proposta de tela, tela em implementação ou no QA | Quando o PR da tela é mesclado |
-| Desenhos aprovados | Desenho de tela já publicada, para comparação | Não sai |
+| Desenhos aprovados | Desenho do visual anterior, já substituído, para comparação | Não sai |
+| Desenhos aprovados: Liquid Glass | Desenho do visual atual, já publicado, para comparação | Não sai |
 
 ## Regras
 
