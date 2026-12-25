@@ -117,7 +117,7 @@ export function CadastroForm() {
         maxLength={usuarioMaximo}
         className="pl-10"
         inicio={
-          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-muted-foreground">
+          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-dica">
             @
           </span>
         }

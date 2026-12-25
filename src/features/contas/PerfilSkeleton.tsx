@@ -1,24 +1,26 @@
-import { Card } from '@/components/ui/card'
+import { TopoColorido } from '@/components/layout/TopoColorido'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEspera } from '@/lib/espera'
+import { coluna, formaDoPerfil } from './formato'
 
 export function PerfilSkeleton({ comAcoes = false }: { comAcoes?: boolean }) {
   useEspera(true)
+
   return (
-    <div role="status" className="mx-auto w-full max-w-xl">
-      <span className="sr-only">Carregando perfil…</span>
-      <Card className="flex flex-col gap-6 p-6">
+    <TopoColorido tom="neutro" classeDaForma={formaDoPerfil}>
+      <div role="status" className={`${coluna} flex flex-col gap-5 lg:pt-6`}>
+        <span className="sr-only">Carregando perfil…</span>
         <div className="flex items-center gap-4">
-          <Skeleton className="size-20 rounded-full" />
+          <Skeleton className="size-22 rounded-full" />
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-8 w-3/4" />
             <Skeleton className="h-5 w-1/3" />
           </div>
         </div>
         <Skeleton className="h-6 w-1/2" />
-        <div className="flex gap-8">
-          <Skeleton className="h-13 w-20" />
-          <Skeleton className="h-13 w-20" />
+        <div className="flex gap-7">
+          <Skeleton className="h-8 w-28" />
+          <Skeleton className="h-8 w-28" />
         </div>
         {comAcoes && (
           <div className="flex gap-3">
@@ -26,7 +28,7 @@ export function PerfilSkeleton({ comAcoes = false }: { comAcoes?: boolean }) {
             <Skeleton className="h-12 w-24 rounded-full" />
           </div>
         )}
-      </Card>
-    </div>
+      </div>
+    </TopoColorido>
   )
 }

@@ -7,9 +7,9 @@ type LogoProps = {
 
 export function Logo({ className }: LogoProps) {
   return (
-    <span className={cn('inline-flex items-center gap-2', className)}>
+    <span data-slot="logo" className={cn('inline-flex items-center gap-2', className)}>
       <BrandMark className="h-7 w-auto text-brand" />
-      <span className="text-2xl font-extrabold tracking-tight">tastebook</span>
+      <span data-slot="nome-da-marca" className="text-[length:min(1.5rem,11vw)] leading-8 font-extrabold tracking-tight">tastebook</span>
     </span>
   )
 }

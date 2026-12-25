@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation, useMatches } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { EstruturaNeutra } from '@/components/layout/EstruturaNeutra'
+import { TopoColorido } from '@/components/layout/TopoColorido'
 import { CarregandoTela } from '@/components/ui/carregando-tela'
 import { temSessaoGuardada } from '@/lib/sessaoGuardada'
 import { ErroAoCarregarPerfil } from './ErroAoCarregarPerfil'
@@ -38,7 +39,11 @@ export function RotaDoApp({ naoAutorizado }: { naoAutorizado: ReactNode }) {
   return (
     <IsRestoringProvider value={conferindo}>
       <AppShell semBarraInferior={opcoes.semBarraInferior}>
-        {conferindo && opcoes.esperarConferencia ? <CarregandoTela /> : undefined}
+        {conferindo && opcoes.esperarConferencia ? (
+          <TopoColorido>
+            <CarregandoTela />
+          </TopoColorido>
+        ) : undefined}
       </AppShell>
     </IsRestoringProvider>
   )

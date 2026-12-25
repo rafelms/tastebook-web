@@ -60,14 +60,15 @@ async function preparar(page: Page, { comSessao = true, meuPerfil = perfilDaAna 
   return { app, perfil, dados, pedidos }
 }
 
-const logo = (page: Page) => page.getByText('tastebook', { exact: true }).filter({ visible: true }).first()
+const logo = (page: Page) => page.locator('[data-slot="logo"]').filter({ visible: true }).first()
 const caixaDoLogo = async (page: Page) => {
   const { x, y } = (await logo(page).boundingBox())!
   return { x: Math.round(x), y: Math.round(y) }
 }
 
 const bloco = (page: Page) => page.getByRole('main').locator('[data-slot="skeleton"]')
-const doEsqueletoDoFeed = (page: Page) => page.getByRole('status').filter({ hasText: 'Carregando o feed…' }).locator('> [data-slot="card"]')
+const linhaDoEsqueleto = (page: Page) => page.getByRole('main').locator('[data-slot="linha-do-esqueleto"]')
+const doEsqueletoDoFeed = (page: Page) => page.getByRole('status').filter({ hasText: 'Carregando o feed…' }).locator('[data-slot="visita-do-esqueleto"]')
 
 const rotas = [
   {
@@ -81,14 +82,14 @@ const rotas = [
     rota: '/buscar?q=can',
     esqueleto: 'Buscando restaurantes…',
     pronto: (page: Page) => page.getByRole('article').first(),
-    antes: (page: Page) => [bloco(page).nth(0), bloco(page).nth(1)],
+    antes: (page: Page) => [linhaDoEsqueleto(page).nth(0), linhaDoEsqueleto(page).nth(1)],
     depois: (page: Page) => [page.getByRole('article').nth(0), page.getByRole('article').nth(1)],
   },
   {
     rota: '/r/r1',
     esqueleto: 'Carregando restaurante…',
     pronto: (page: Page) => page.getByRole('heading', { level: 1, name: 'Cantina Aurora' }),
-    antes: (page: Page) => [bloco(page).nth(0), page.getByRole('main').locator('[data-slot="card"]').first(), bloco(page).nth(5)],
+    antes: (page: Page) => [bloco(page).nth(0), bloco(page).nth(3), bloco(page).nth(5)],
     depois: (page: Page) => [
       page.getByRole('heading', { level: 1 }),
       page.getByRole('region', { name: 'Nota do restaurante' }),
@@ -99,14 +100,17 @@ const rotas = [
     rota: '/perfil',
     esqueleto: 'Carregando perfil…',
     pronto: (page: Page) => page.getByRole('button', { name: 'Editar perfil' }),
-    antes: (page: Page) => [page.getByRole('main').locator('[data-slot="card"]').nth(0), page.getByRole('main').locator('[data-slot="card"]').nth(1)],
-    depois: (page: Page) => [page.getByRole('region', { name: 'Ana Silva' }), page.getByRole('main').locator('[data-slot="card"]').nth(1)],
+    antes: (page: Page) => [
+      page.getByRole('main').locator('[data-slot="topo"] [data-slot="skeleton"], [data-slot="topo"] [data-slot="avatar"]').first(),
+      page.getByRole('main').locator('[data-slot="card"]').first(),
+    ],
+    depois: (page: Page) => [page.getByRole('region', { name: 'Ana Silva' }), page.getByRole('main').locator('[data-slot="card"]').first()],
   },
   {
     rota: '/u/bia',
     esqueleto: 'Carregando perfil…',
     pronto: (page: Page) => page.getByRole('heading', { level: 1, name: 'Bia Lopes' }),
-    antes: (page: Page) => [page.getByRole('main').locator('[data-slot="card"]').first()],
+    antes: (page: Page) => [page.getByRole('main').locator('[data-slot="topo"] [data-slot="skeleton"]').first()],
     depois: (page: Page) => [page.getByRole('region', { name: 'Bia Lopes' })],
   },
 ]

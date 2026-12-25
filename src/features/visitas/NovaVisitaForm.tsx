@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { CircleAlert, History, Plus } from 'lucide-react'
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type Ref } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { Link, useBlocker } from 'react-router'
+import { TopoColorido } from '@/components/layout/TopoColorido'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
@@ -49,6 +50,7 @@ type NovaVisitaFormProps = {
   usuarioId: string
   entrada: string
   focarAoAbrir?: boolean
+  cabecalho: ReactNode
   onRecomecar: () => void
   onPublicada: (publicada: VisitaPublicada) => void
 }
@@ -81,7 +83,16 @@ function AvisoDeErro({ ref, mensagem, vez, restaurantes = [], escolhidoId }: Avi
   )
 }
 
-export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAoAbrir, onRecomecar, onPublicada }: NovaVisitaFormProps) {
+export function NovaVisitaForm({
+  inicial,
+  devolvido,
+  usuarioId,
+  entrada,
+  focarAoAbrir,
+  cabecalho,
+  onRecomecar,
+  onPublicada,
+}: NovaVisitaFormProps) {
   const [pratoInicial] = useState(inicial?.prato?.nome ?? '')
   const [idInicial, setIdInicial] = useState(inicial?.restaurante.id)
   const [escolhido, setEscolhido] = useState<RestauranteEscolhido | null>(devolvido ? devolvido.restaurante : (inicial?.restaurante ?? null))
@@ -335,149 +346,160 @@ export function NovaVisitaForm({ inicial, devolvido, usuarioId, entrada, focarAo
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={enviar} onKeyDown={aoTeclar} className="flex flex-col gap-7">
-      {recuperou && (
-        <Alert>
-          <History aria-hidden="true" />
-          <div className="flex flex-col items-start gap-2">
-            <p aria-hidden="true">{textoDaRecuperacao}</p>
-            <p role="status" className="sr-only">
-              {anuncio}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              aria-disabled={publicar.isPending || undefined}
-              onClick={() => {
-                if (!publicar.isPending) {
-                  encerrarRascunho(rascunhoId)
-                  onRecomecar()
-                }
+    <form ref={formRef} noValidate onSubmit={enviar} onKeyDown={aoTeclar} className="flex flex-col gap-8">
+      <TopoColorido comVoltar classeDaForma="-top-8 -right-24 h-[24rem] lg:-top-12 lg:right-15 lg:h-[30rem]">
+        <div className="mx-auto flex w-full max-w-[40rem] flex-col gap-5">
+          {cabecalho}
+          {recuperou && (
+            <Alert>
+              <History aria-hidden="true" />
+              <div className="flex flex-col items-start gap-2">
+                <p aria-hidden="true">{textoDaRecuperacao}</p>
+                <p role="status" className="sr-only">
+                  {anuncio}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-disabled={publicar.isPending || undefined}
+                  onClick={() => {
+                    if (!publicar.isPending) {
+                      encerrarRascunho(rascunhoId)
+                      onRecomecar()
+                    }
+                  }}
+                >
+                  Começar de novo
+                </Button>
+              </div>
+            </Alert>
+          )}
+
+          <div className="flex flex-col gap-3">
+            <EscolhaDoRestaurante
+              escolhido={restaurante}
+              aviso={avisoDoRestaurante}
+              erro={erroDoRestaurante}
+              campoRef={buscaRef}
+              onEscolher={(novo) => {
+                setEscolhido(novo)
+                setAvisoDoRestaurante(undefined)
+                limparDoServidor({ restaurante: undefined })
               }}
-            >
-              Começar de novo
-            </Button>
+              onTrocar={() => {
+                setEscolhido(null)
+                setAberta(null)
+              }}
+            />
+            {restaurantesAvisados.length > 0 && (
+              <AvisoDeErro
+                ref={servidor.incerto ? avisoRef : undefined}
+                mensagem={mensagemIncerta}
+                vez={falhaIncerta?.vez ?? 0}
+                restaurantes={restaurantesAvisados}
+                escolhidoId={escolhido?.id}
+              />
+            )}
           </div>
-        </Alert>
-      )}
-
-      <div className="flex flex-col gap-3">
-        <EscolhaDoRestaurante
-          escolhido={restaurante}
-          aviso={avisoDoRestaurante}
-          erro={erroDoRestaurante}
-          campoRef={buscaRef}
-          onEscolher={(novo) => {
-            setEscolhido(novo)
-            setAvisoDoRestaurante(undefined)
-            limparDoServidor({ restaurante: undefined })
-          }}
-          onTrocar={() => {
-            setEscolhido(null)
-            setAberta(null)
-          }}
-        />
-        {restaurantesAvisados.length > 0 && (
-          <AvisoDeErro
-            ref={servidor.incerto ? avisoRef : undefined}
-            mensagem={mensagemIncerta}
-            vez={falhaIncerta?.vez ?? 0}
-            restaurantes={restaurantesAvisados}
-            escolhidoId={escolhido?.id}
-          />
-        )}
-      </div>
-
-      <NotaDaVisita
-        valor={estrelas}
-        erro={servidor.estrelas}
-        onChange={(valor) => {
-          setEstrelas(valor)
-          limparDoServidor({ estrelas: undefined })
-        }}
-      />
-
-      <section aria-labelledby={pratosId} className="flex flex-col gap-3">
-        <div>
-          <h2 id={pratosId} className="text-xl font-bold">
-            O que você provou?
-          </h2>
-          <p className="text-sm text-muted-foreground">Opcional. A nota vai de 0 a 10 e pode ficar em branco.</p>
         </div>
-        {linhas.length > 0 && (
-          <>
-            <div aria-hidden="true" className="grid grid-cols-[minmax(0,1fr)_5rem_2.75rem] gap-2 text-sm font-semibold">
-              <span className="pl-1">Prato</span>
-              <span className="pl-1">Nota</span>
-            </div>
-            <ul className="flex flex-col gap-3">
-              {linhas.map((linha, indice) => {
-                const local = locais[indice]
-                const doServidor = servidor.pratos[linha.id]
-                return (
-                  <LinhaDoPrato
-                    key={linha.id}
-                    linha={linha}
-                    numero={indice + 1}
-                    restauranteId={escolhido?.id}
-                    aberta={aberta === linha.id}
-                    erroDoNome={doServidor?.nome ?? (tentouEnviar || local?.repetido ? local?.nome : undefined)}
-                    erroDaNota={doServidor?.nota ?? (tentouEnviar ? local?.nota : undefined)}
-                    onMudar={(troca) => mudarLinha(linha.id, troca)}
-                    onAbrir={() => setAberta(linha.id)}
-                    onFechar={() => setAberta((atual) => (atual === linha.id ? null : atual))}
-                    onRemover={() => remover(linha.id)}
-                  />
-                )
-              })}
-            </ul>
-          </>
-        )}
-        {linhas.length < maximoDePratos ? (
-          <Button ref={adicionarRef} type="button" variant="outline" onClick={adicionar}>
-            <Plus aria-hidden="true" />
-            Adicionar prato
-          </Button>
-        ) : (
-          <p className="text-sm text-muted-foreground">A visita aceita até {maximoDePratos} pratos.</p>
-        )}
-      </section>
+      </TopoColorido>
 
-      <div data-slot="field" className="flex flex-col gap-2">
-        <label htmlFor={comentarioId} className="text-xl font-bold">
-          Como foi a experiência?
-        </label>
-        <textarea
-          id={comentarioId}
-          rows={4}
-          maxLength={maximoDoComentario}
-          aria-invalid={servidor.comentario ? true : undefined}
-          aria-describedby={`${comentarioId}-ajuda${servidor.comentario ? ` ${comentarioId}-erro` : ''}`}
-          className="min-h-30 w-full resize-y rounded-2xl border border-input bg-card px-5 py-3.5 text-base leading-6 aria-invalid:border-destructive"
-          value={comentario}
-          onFocus={(evento) => evento.currentTarget.scrollIntoView?.({ block: 'nearest' })}
-          onChange={(evento) => {
-            setComentario(evento.target.value.replace(/\r\n?/g, '\n').replace(controlesSemQuebra, ' '))
-            limparDoServidor({ comentario: undefined })
+      <div className="mx-auto flex w-full max-w-[40rem] flex-col gap-8">
+        <NotaDaVisita
+          valor={estrelas}
+          erro={servidor.estrelas}
+          onChange={(valor) => {
+            setEstrelas(valor)
+            limparDoServidor({ estrelas: undefined })
           }}
         />
-        <p id={`${comentarioId}-ajuda`} className="text-sm text-muted-foreground">
-          Opcional. Em branco, aparece como “Visita registrada.”
-        </p>
-        <FieldError id={`${comentarioId}-erro`}>{servidor.comentario}</FieldError>
-      </div>
 
-      {servidor.geral && <AvisoDeErro key={tentativas} ref={avisoRef} mensagem={servidor.geral} />}
+        <section aria-labelledby={pratosId} className="flex flex-col gap-3">
+          <div>
+            <h2 id={pratosId} className="text-[1.375rem] leading-tight font-bold tracking-tight">
+              O que você provou?
+            </h2>
+            <p className="text-sm text-muted-foreground">Opcional. A nota vai de 0 a 10 e pode ficar em branco.</p>
+          </div>
+          {linhas.length > 0 && (
+            <>
+              <div aria-hidden="true" className="grid grid-cols-[minmax(0,1fr)_min(4.75rem,24vw)_min(2.75rem,14vw)] gap-[min(0.5rem,2.5vw)] text-sm font-semibold wrap-anywhere">
+                <span className="pl-1">Prato</span>
+                <span className="pl-1">Nota</span>
+              </div>
+              <ul className="flex flex-col gap-3">
+                {linhas.map((linha, indice) => {
+                  const local = locais[indice]
+                  const doServidor = servidor.pratos[linha.id]
+                  return (
+                    <LinhaDoPrato
+                      key={linha.id}
+                      linha={linha}
+                      numero={indice + 1}
+                      restauranteId={escolhido?.id}
+                      aberta={aberta === linha.id}
+                      erroDoNome={doServidor?.nome ?? (tentouEnviar || local?.repetido ? local?.nome : undefined)}
+                      erroDaNota={doServidor?.nota ?? (tentouEnviar ? local?.nota : undefined)}
+                      onMudar={(troca) => mudarLinha(linha.id, troca)}
+                      onAbrir={() => setAberta(linha.id)}
+                      onFechar={() => setAberta((atual) => (atual === linha.id ? null : atual))}
+                      onRemover={() => remover(linha.id)}
+                    />
+                  )
+                })}
+              </ul>
+            </>
+          )}
+          {linhas.length < maximoDePratos ? (
+            <Button ref={adicionarRef} type="button" variant="livre" onClick={adicionar} className="min-h-11 self-start px-1 text-brand-text underline-offset-4 hover:underline">
+              <Plus aria-hidden="true" />
+              Adicionar prato
+            </Button>
+          ) : (
+            <p className="text-sm text-muted-foreground">A visita aceita até {maximoDePratos} pratos.</p>
+          )}
+        </section>
 
-      <div
-        data-acao-fixa
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:static lg:justify-end lg:border-0 lg:p-0"
-      >
-        <Button type="submit" size="lg" className="w-full lg:w-auto" aria-disabled={publicar.isPending || undefined}>
-          {publicar.isPending && <Spinner />}
-          {publicar.isPending ? 'Publicando…' : 'Publicar visita'}
-        </Button>
+        <div data-slot="field" className="flex flex-col gap-2">
+          <label htmlFor={comentarioId} className="text-[1.375rem] leading-tight font-bold tracking-tight">
+            Como foi a experiência?
+          </label>
+          <textarea
+            id={comentarioId}
+            rows={4}
+            maxLength={maximoDoComentario}
+            aria-invalid={servidor.comentario ? true : undefined}
+            aria-describedby={`${comentarioId}-ajuda${servidor.comentario ? ` ${comentarioId}-erro` : ''}`}
+            className="h-32 min-h-30 w-full resize-y rounded-lg border border-input bg-card px-4 py-3.5 text-base leading-6 aria-invalid:border-destructive"
+            value={comentario}
+            onFocus={(evento) => evento.currentTarget.scrollIntoView?.({ block: 'nearest' })}
+            onChange={(evento) => {
+              setComentario(evento.target.value.replace(/\r\n?/g, '\n').replace(controlesSemQuebra, ' '))
+              limparDoServidor({ comentario: undefined })
+            }}
+          />
+          <p id={`${comentarioId}-ajuda`} className="text-sm text-muted-foreground">
+            Opcional. Em branco, aparece como “Visita registrada.”
+          </p>
+          <FieldError id={`${comentarioId}-erro`}>{servidor.comentario}</FieldError>
+        </div>
+
+        {servidor.geral && <AvisoDeErro key={tentativas} ref={avisoRef} mensagem={servidor.geral} />}
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-28 bg-linear-to-t from-background from-20% to-transparent lg:hidden"
+        />
+        <div
+          data-acao-fixa
+          className="fixed inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 flex lg:static lg:justify-end"
+        >
+          <Button type="submit" size="lg" className="w-full max-lg:shadow-acao lg:w-auto" aria-disabled={publicar.isPending || undefined}>
+            {publicar.isPending && <Spinner />}
+            {publicar.isPending ? 'Publicando…' : 'Publicar visita'}
+          </Button>
+        </div>
       </div>
 
       <ConfirmacaoDeSaida

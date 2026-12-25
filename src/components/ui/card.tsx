@@ -9,7 +9,7 @@ export function Card({ className, asChild = false, ...props }: CardProps) {
   return (
     <Component
       data-slot="card"
-      className={cn('overflow-hidden rounded-2xl border border-border bg-card text-card-foreground', className)}
+      className={cn('overflow-hidden rounded-2xl border border-transparent bg-card text-card-foreground contrast-more:border-input', className)}
       {...props}
     />
   )

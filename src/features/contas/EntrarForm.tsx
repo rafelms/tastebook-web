@@ -13,8 +13,7 @@ type Modo = 'entrar' | 'criar'
 
 const textos = {
   entrar: {
-    titulo: 'Bom te ver',
-    destaque: 'de novo',
+    titulo: 'Bom te ver de novo',
     subtitulo: 'Entre com o Google ou com seu e-mail.',
     botao: 'Entrar',
     enviando: 'Entrando…',
@@ -22,8 +21,7 @@ const textos = {
     troca: 'Criar conta',
   },
   criar: {
-    titulo: 'Crie sua',
-    destaque: 'conta',
+    titulo: 'Crie sua conta',
     subtitulo: 'Leva menos de um minuto. Depois você escolhe seu @usuário.',
     botao: 'Criar conta',
     enviando: 'Criando conta…',
@@ -89,8 +87,8 @@ export function EntrarForm() {
   if (contaCriadaPara) {
     return (
       <div className="flex flex-col gap-6">
-        <h1 ref={tituloRef} tabIndex={-1} className="text-4xl leading-tight font-bold tracking-tight">
-          Confira seu <em className="font-bold text-brand-text">e-mail</em>
+        <h1 ref={tituloRef} tabIndex={-1} className="text-4xl leading-tight font-extrabold tracking-[-0.03em]">
+          Confira seu e-mail
         </h1>
         <Alert role="status" variant="success">
           <MailCheck aria-hidden="true" />
@@ -110,10 +108,10 @@ export function EntrarForm() {
   const mostrarErro = (campo: 'email' | 'senha') => (tentouEnviar || tocados[campo] ? erros[campo] : undefined)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <h1 ref={tituloRef} tabIndex={-1} className="text-4xl leading-tight font-bold tracking-tight">
-          {texto.titulo} <em className="font-bold text-brand-text">{texto.destaque}</em>
+        <h1 ref={tituloRef} tabIndex={-1} className="text-[2.125rem] leading-tight font-extrabold tracking-[-0.035em]">
+          {texto.titulo}
         </h1>
         <p className="text-muted-foreground">{texto.subtitulo}</p>
       </div>
@@ -121,12 +119,12 @@ export function EntrarForm() {
       <EntrarComGoogle mostrarErro={ultimaTentativa !== 'email'} onTentar={() => setUltimaTentativa('google')} />
 
       <div className="flex items-center gap-3 text-sm text-muted-foreground" aria-hidden="true">
-        <span className="h-px flex-1 bg-border" />
+        <span className="h-px flex-1 bg-input/50" />
         ou com e-mail
-        <span className="h-px flex-1 bg-border" />
+        <span className="h-px flex-1 bg-input/50" />
       </div>
 
-      <form noValidate onSubmit={enviar} className="flex flex-col gap-5">
+      <form noValidate onSubmit={enviar} className="flex flex-col gap-4">
         <CampoTexto
           ref={emailRef}
           rotulo="E-mail"
@@ -161,7 +159,7 @@ export function EntrarForm() {
               aria-label="Mostrar senha"
               aria-pressed={mostrarSenha}
               onClick={() => setMostrarSenha((atual) => !atual)}
-              className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-foreground aria-pressed:text-foreground"
+              className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-dica transition-colors duration-200 hover:bg-secondary hover:text-foreground aria-pressed:text-foreground"
             >
               {mostrarSenha ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
             </button>
@@ -186,7 +184,7 @@ export function EntrarForm() {
         <button
           type="button"
           onClick={() => trocarModo(criando ? 'entrar' : 'criar')}
-          className="min-h-11 cursor-pointer rounded-full px-2 font-semibold text-brand-text underline-offset-4 hover:underline"
+          className="min-h-11 cursor-pointer rounded-full px-2 font-semibold text-brand-text underline underline-offset-4"
         >
           {texto.troca}
         </button>

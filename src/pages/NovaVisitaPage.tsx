@@ -19,13 +19,14 @@ export function NovaVisitaPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-7">
-      <Voltar padrao="/" />
-      <h1 className="text-3xl font-bold tracking-tight lg:text-4xl">
-        Nova <em className="text-brand-text">visita</em>
-      </h1>
-      <NovaVisitaForm
+    <NovaVisitaForm
         key={recomecos}
+        cabecalho={
+          <>
+            <Voltar padrao="/" />
+            <h1 className="text-[length:min(2.875rem,17vw)] leading-none font-extrabold tracking-[-0.035em] lg:text-[3.5rem]">Nova visita</h1>
+          </>
+        }
         inicial={inicial}
         devolvido={devolvido}
         usuarioId={usuarioId}
@@ -36,7 +37,6 @@ export function NovaVisitaPage() {
           setRecomecos((atual) => atual + 1)
         }}
         onPublicada={aoPublicar}
-      />
-    </div>
+    />
   )
 }

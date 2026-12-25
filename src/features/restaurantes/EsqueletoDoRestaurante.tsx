@@ -1,27 +1,34 @@
-import { Card } from '@/components/ui/card'
+import type { ReactNode } from 'react'
+import { TopoColorido } from '@/components/layout/TopoColorido'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEspera } from '@/lib/espera'
+import { classeDaNota, classeDoRegistrar, formaDoRestaurante, grideDoConteudo, grideDoTopo } from './formato'
+import { cn } from '@/lib/utils'
 
-export function EsqueletoDoRestaurante() {
+export function EsqueletoDoRestaurante({ voltar }: { voltar: ReactNode }) {
   useEspera(true)
 
   return (
-    <div role="status" className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-x-10">
-      <span className="sr-only">Carregando restaurante…</span>
-      <div className="flex min-w-0 flex-col gap-6">
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-9 w-2/3" />
-          <Skeleton className="h-6 w-1/2" />
-          <Skeleton className="h-5 w-3/4" />
+    <div className="flex flex-col gap-8">
+      <TopoColorido comVoltar classeDaForma={formaDoRestaurante}>
+        <div className={grideDoTopo}>
+          {voltar}
+          <div className="flex min-w-0 flex-col gap-1.5 xl:col-start-1">
+            <Skeleton className="h-11.25 w-2/3 lg:h-15" />
+            <Skeleton className="h-6 w-1/2" />
+            <Skeleton className="h-5 w-3/4" />
+          </div>
+          <div className={cn('flex items-end gap-3', classeDaNota)}>
+            <Skeleton className="h-[calc(0.95*clamp(5.5rem,36vw,8.5rem))] w-44 xl:h-40 xl:w-56" />
+            <Skeleton className="mb-2 h-12 min-w-28 flex-1 xl:w-36 xl:flex-none" />
+          </div>
+          <Skeleton className={cn('rounded-full lg:w-48', classeDoRegistrar)} />
         </div>
-        <Card className="flex items-center gap-5 p-5">
-          <Skeleton className="h-15 w-28" />
-          <Skeleton className="h-10 flex-1" />
-        </Card>
-      </div>
-      <div className="flex min-w-0 flex-col gap-6">
-        <Skeleton className="h-14 rounded-full" />
-        <Skeleton className="h-32" />
+      </TopoColorido>
+      <div role="status" className={grideDoConteudo}>
+        <span className="sr-only">Carregando restaurante…</span>
+        <Skeleton className="h-64" />
+        <Skeleton className="h-48" />
       </div>
     </div>
   )

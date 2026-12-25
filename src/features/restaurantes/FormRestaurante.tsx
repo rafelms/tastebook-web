@@ -162,7 +162,7 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={enviar} className="flex flex-col gap-6">
+    <form ref={formRef} noValidate onSubmit={enviar} className="flex flex-col gap-5">
       <CampoTexto
         rotulo="Nome"
         name="name"
@@ -270,10 +270,10 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
       )}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" onClick={onCancelar} disabled={salvar.isPending}>
+        <Button type="button" variant="secondary" className="min-h-13.5" onClick={onCancelar} disabled={salvar.isPending}>
           Cancelar
         </Button>
-        <Button ref={salvarRef} className="scroll-mb-2" type="submit" aria-disabled={salvar.isPending || undefined}>
+        <Button ref={salvarRef} className="min-h-13.5 scroll-mb-2" type="submit" aria-disabled={salvar.isPending || undefined}>
           {salvar.isPending && <Spinner />}
           {salvar.isPending ? 'Salvando…' : 'Salvar'}
         </Button>

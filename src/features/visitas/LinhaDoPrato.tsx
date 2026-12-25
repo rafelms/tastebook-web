@@ -109,7 +109,7 @@ export function LinhaDoPrato({
 
   return (
     <li ref={linhaRef} data-slot="field" className="flex flex-col gap-2">
-      <div className="grid grid-cols-[minmax(0,1fr)_5rem_2.75rem] items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_min(4.75rem,24vw)_min(2.75rem,14vw)] items-center gap-[min(0.5rem,2.5vw)]">
         <Input
           role="combobox"
           aria-label={`Nome do prato ${numero}`}
@@ -124,7 +124,7 @@ export function LinhaDoPrato({
           autoComplete="off"
           maxLength={maximoDoNomeDoPrato}
           placeholder="Nome do prato"
-          className="px-4"
+          className="px-[min(1rem,5vw)]"
           value={linha.nome}
           onChange={(evento) => {
             onMudar({ nome: normalizarTexto(evento.target.value) })
@@ -144,7 +144,7 @@ export function LinhaDoPrato({
           autoComplete="off"
           maxLength={maximoDaNota}
           placeholder="0 a 10"
-          className="px-2 text-center"
+          className="px-[min(0.5rem,2.5vw)] text-center"
           value={linha.nota}
           onChange={(evento) => onMudar({ nota: evento.target.value })}
         />
@@ -152,7 +152,7 @@ export function LinhaDoPrato({
           type="button"
           aria-label={`Remover prato ${numero}`}
           onClick={onRemover}
-          className="flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 hover:bg-secondary"
+          className="flex size-[min(2.75rem,14vw)] cursor-pointer items-center justify-center rounded-full transition-colors duration-200 hover:bg-secondary"
         >
           <X aria-hidden="true" className="size-5" />
         </button>

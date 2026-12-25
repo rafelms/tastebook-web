@@ -6,7 +6,7 @@ export const chaveDoTema = 'tastebook:tema'
 
 const temaPadrao: Tema = 'claro'
 const consultaDoEscuro = '(prefers-color-scheme: dark)'
-const corDaBarra = { claro: '#F6EFE6', escuro: '#1F1B18' }
+const corDaBarra = { claro: '#C8481D', escuro: '#8F3414' }
 
 function ehTema(valor: unknown): valor is Tema {
   return temas.some((tema) => tema === valor)

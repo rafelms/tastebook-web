@@ -54,6 +54,7 @@ export function EntrarComGoogle({ mostrarErro, onTentar }: EntrarComGoogleProps)
         type="button"
         variant="outline"
         size="lg"
+        className="px-[min(0.5rem,2.5vw)]"
         disabled={carregando}
         onClick={() => {
           onTentar()

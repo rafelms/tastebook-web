@@ -6,7 +6,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Conte onde você comeu e o que achou de cada prato." />
-    <meta name="theme-color" content="#F6EFE6" />
+    <meta name="theme-color" content="#C8481D" />
     <script src="/tema.js"></script>
     <script src="/estrutura.js"></script>
     <link rel="stylesheet" href="/src/index.css" />
@@ -14,9 +14,9 @@
   </head>
   <body>
     <div id="root">
-      <div data-estrutura-inicial="simples" aria-hidden="true" class="min-h-dvh flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <div class="mx-auto w-full max-w-lg">
-          <span class="inline-flex items-center gap-2">
+      <div data-estrutura-inicial="simples" aria-hidden="true" class="min-h-dvh flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] in-data-[topo=entrar]:bg-campo in-data-[topo=entrar]:px-3 in-data-[topo=entrar]:pb-[max(0.75rem,env(safe-area-inset-bottom))] in-data-[topo=entrar]:text-campo-texto">
+        <div class="mx-auto w-full max-w-lg in-data-[topo=entrar]:max-w-none in-data-[topo=entrar]:px-2 in-data-[topo=entrar]:[&_svg]:text-current in-data-[topo=entrar]:lg:absolute in-data-[topo=entrar]:lg:top-8 in-data-[topo=entrar]:lg:left-10 in-data-[topo=entrar]:lg:w-auto in-data-[topo=entrar]:lg:px-0">
+          <span data-slot="logo" class="inline-flex items-center gap-2">
             <svg viewBox="0 0 48 60" class="h-7 w-auto text-brand" aria-hidden="true">
               <defs>
                 <mask id="mordida-simples" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="60">
@@ -28,19 +28,20 @@
               </defs>
               <path d="M10 2h28a6 6 0 0 1 6 6v48.5a1.5 1.5 0 0 1-2.4 1.2L24 44.5 6.4 57.7A1.5 1.5 0 0 1 4 56.5V8a6 6 0 0 1 6-6z" mask="url(#mordida-simples)" fill="currentColor" />
             </svg>
-            <span class="text-2xl font-extrabold tracking-tight">tastebook</span>
+            <span data-slot="nome-da-marca" class="text-[length:min(1.5rem,11vw)] leading-8 font-extrabold tracking-tight">tastebook</span>
           </span>
         </div>
-        <div class="mx-auto flex w-full max-w-lg flex-col gap-4 py-8">
-          <div class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-10 w-2/3"></div>
-          <div class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-14 rounded-full"></div>
-          <div class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-32"></div>
-          <div class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-32"></div>
+        <div class="mx-auto flex w-full max-w-lg flex-col gap-4 py-8 vidro-denso in-data-[topo=entrar]:vidro in-data-[topo=entrar]:mt-auto in-data-[topo=entrar]:rounded-[2.25rem] in-data-[topo=entrar]:px-5 in-data-[topo=entrar]:py-6 in-data-[topo=entrar]:lg:my-auto in-data-[topo=entrar]:lg:max-w-[27.5rem] in-data-[folha=larga]:lg:max-w-[35rem]! in-data-[topo=entrar]:lg:rounded-[2.5rem] in-data-[topo=entrar]:lg:p-9">
+          <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary in-data-[topo=entrar]:bg-foreground/10 motion-reduce:animate-none h-10 w-2/3"></div>
+          <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary in-data-[topo=entrar]:bg-foreground/10 motion-reduce:animate-none h-14 rounded-full"></div>
+          <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary in-data-[topo=entrar]:bg-foreground/10 motion-reduce:animate-none h-32"></div>
+          <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary in-data-[topo=entrar]:bg-foreground/10 motion-reduce:animate-none h-32 in-data-[topo=entrar]:h-14 in-data-[topo=entrar]:rounded-full"></div>
         </div>
       </div>
-      <div data-estrutura-inicial="app" aria-hidden="true" class="min-h-dvh flex-col">
-        <div class="px-5 pt-[max(1.25rem,env(safe-area-inset-top))] lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:border-r lg:border-border lg:px-8 lg:pt-8">
-          <span class="inline-flex items-center gap-2">
+      <div data-estrutura-inicial="app" aria-hidden="true" class="min-h-dvh flex-col in-data-[topo=perfil]:[--topo-texto:var(--foreground)] in-data-[topo=perfil]:[--topo:var(--secondary)]">
+        <div class="flex px-5 pt-[max(1.25rem,env(safe-area-inset-top))] in-data-[topo]:absolute in-data-[topo]:inset-x-0 in-data-[topo]:top-0 in-data-[topo]:z-10 in-data-[topo]:text-topo-texto in-data-[topo]:[&_svg]:text-current in-data-[topo=restaurante]:justify-end in-data-[topo=restaurante]:px-4 in-data-[topo=restaurante]:pt-[max(0.75rem,env(safe-area-inset-top))] lg:hidden">
+          <span class="-my-1 flex min-h-11 items-start pt-1 in-data-[topo=restaurante]:my-0 in-data-[topo=restaurante]:relative in-data-[topo=restaurante]:top-0.5 in-data-[topo=restaurante]:size-11 in-data-[topo=restaurante]:items-center in-data-[topo=restaurante]:justify-center in-data-[topo=restaurante]:pt-0 in-data-[topo=restaurante]:[&_[data-slot=nome-da-marca]]:hidden">
+          <span data-slot="logo" class="inline-flex items-center gap-2">
             <svg viewBox="0 0 48 60" class="h-7 w-auto text-brand" aria-hidden="true">
               <defs>
                 <mask id="mordida-app" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="60">
@@ -52,15 +53,40 @@
               </defs>
               <path d="M10 2h28a6 6 0 0 1 6 6v48.5a1.5 1.5 0 0 1-2.4 1.2L24 44.5 6.4 57.7A1.5 1.5 0 0 1 4 56.5V8a6 6 0 0 1 6-6z" mask="url(#mordida-app)" fill="currentColor" />
             </svg>
-            <span class="text-2xl font-extrabold tracking-tight">tastebook</span>
+            <span data-slot="nome-da-marca" class="text-[length:min(1.5rem,11vw)] leading-8 font-extrabold tracking-tight">tastebook</span>
+          </span>
           </span>
         </div>
-        <div class="px-5 pt-6 lg:pt-10 lg:pr-10 lg:pl-[calc(16rem+2.5rem)]">
-          <div class="mx-auto flex w-full max-w-xl flex-col gap-6">
-          <div class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-10 w-2/3"></div>
-          <div class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-14 rounded-full"></div>
-          <div class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-32"></div>
-          <div class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-32"></div>
+        <div class="vidro vidro-medio fixed inset-y-4 left-4 z-30 hidden w-60 rounded-[2rem] px-3 pt-5 lg:block">
+          <span class="flex min-h-11 items-center px-3 [&_svg]:text-current">
+          <span data-slot="logo" class="inline-flex items-center gap-2">
+            <svg viewBox="0 0 48 60" class="h-7 w-auto text-brand" aria-hidden="true">
+              <defs>
+                <mask id="mordida-menu" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="60">
+                  <rect width="48" height="60" fill="#fff" />
+                  <circle cx="42" cy="5" r="8.5" fill="#000" />
+                  <circle cx="49.5" cy="16" r="6.5" fill="#000" />
+                  <circle cx="31" cy="-1.5" r="6" fill="#000" />
+                </mask>
+              </defs>
+              <path d="M10 2h28a6 6 0 0 1 6 6v48.5a1.5 1.5 0 0 1-2.4 1.2L24 44.5 6.4 57.7A1.5 1.5 0 0 1 4 56.5V8a6 6 0 0 1 6-6z" mask="url(#mordida-menu)" fill="currentColor" />
+            </svg>
+            <span data-slot="nome-da-marca" class="text-[length:min(1.5rem,11vw)] leading-8 font-extrabold tracking-tight">tastebook</span>
+          </span>
+          </span>
+        </div>
+        <div data-slot="topo" class="hidden bg-topo px-5 pt-[calc(max(1.25rem,env(safe-area-inset-top))+3.75rem)] pb-6 in-data-[topo]:block in-data-[topo=cheia]:min-h-[calc(100dvh-6.5rem)] lg:pt-16 lg:pr-10 lg:pb-9 lg:pl-[calc(16rem+2.5rem)] in-data-[topo=cheia]:lg:min-h-dvh">
+          <div class="mx-auto flex w-full max-w-[40rem] flex-col gap-4">
+            <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-23 w-4/5 in-data-[topo=campo]:h-11 in-data-[topo=campo]:w-1/2 in-data-[topo=cheia]:hidden"></div>
+            <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-14 rounded-full in-data-[topo=cheia]:hidden"></div>
+            <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-13 rounded-full in-data-[topo=campo]:hidden in-data-[topo=cheia]:hidden"></div>
+          </div>
+        </div>
+        <div class="px-5 pt-6 in-data-[topo=cheia]:hidden lg:pt-8 lg:pr-10 lg:pl-[calc(16rem+2.5rem)]">
+          <div class="mx-auto flex w-full max-w-[40rem] flex-col gap-4">
+            <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-10 w-2/3"></div>
+            <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-32"></div>
+            <div data-slot="skeleton" class="animate-pulse rounded-2xl bg-secondary motion-reduce:animate-none h-32"></div>
           </div>
         </div>
       </div>

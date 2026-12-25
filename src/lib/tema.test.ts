@@ -30,7 +30,7 @@ beforeEach(() => {
   localStorage.clear()
   raiz.className = ''
   delete raiz.dataset.tema
-  document.head.innerHTML = '<meta name="theme-color" content="#F6EFE6">'
+  document.head.innerHTML = '<meta name="theme-color" content="#C8481D">'
 })
 
 afterEach(() => {
@@ -45,12 +45,12 @@ const carregadores = [
 
 describe.each(carregadores)('theme on opening with %s', (_nome, carregar) => {
   it.each([
-    [null, true, 'claro', false, '#F6EFE6'],
-    ['claro', true, 'claro', false, '#F6EFE6'],
-    ['escuro', false, 'escuro', true, '#1F1B18'],
-    ['sistema', true, 'sistema', true, '#1F1B18'],
-    ['sistema', false, 'sistema', false, '#F6EFE6'],
-    ['roxo', true, 'claro', false, '#F6EFE6'],
+    [null, true, 'claro', false, '#C8481D'],
+    ['claro', true, 'claro', false, '#C8481D'],
+    ['escuro', false, 'escuro', true, '#8F3414'],
+    ['sistema', true, 'sistema', true, '#8F3414'],
+    ['sistema', false, 'sistema', false, '#C8481D'],
+    ['roxo', true, 'claro', false, '#C8481D'],
   ])('applies %s with the system dark=%s', (salvo, sistemaEscuro, tema, escuro, cor) => {
     simularSistema(sistemaEscuro)
     if (salvo) {
@@ -99,7 +99,7 @@ describe('theme choice', () => {
 
     mudarSistema(true)
     expect(raiz).toHaveClass('dark')
-    expect(corDaBarra()).toBe('#1F1B18')
+    expect(corDaBarra()).toBe('#8F3414')
 
     mudarSistema(false)
     expect(raiz).not.toHaveClass('dark')
