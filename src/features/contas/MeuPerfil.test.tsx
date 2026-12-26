@@ -1,7 +1,9 @@
+import { onlineManager } from '@tanstack/react-query'
 import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, api, limparApi, type Chamada } from '@/test/apiMock'
+import { escolherTema, lerTema } from '@/lib/tema'
 import { perfilDaAna, portoNacional } from '@/test/perfis'
 import { renderRota } from '@/test/renderRota'
 import { prepararSessao, sessaoFalsa, supabase } from '@/test/supabaseMock'
@@ -16,6 +18,11 @@ async function abrirPerfil() {
 }
 
 describe('MeuPerfil', () => {
+  afterEach(() => {
+    onlineManager.setOnline(true)
+    escolherTema('claro')
+  })
+
   beforeEach(() => {
     limparApi()
     prepararSessao(sessaoFalsa)
@@ -156,6 +163,51 @@ describe('MeuPerfil', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Bom te ver de novo' })).toBeInTheDocument()
     expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
     expect(router.state.location.pathname).toBe('/entrar')
+  })
+
+  it('keeps the chosen theme after signing out', async () => {
+    await abrirPerfil()
+    await userEvent.click(screen.getByRole('radio', { name: 'Escuro' }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sair' }))
+    await screen.findByRole('heading', { level: 1, name: 'Bom te ver de novo' })
+
+    expect(lerTema()).toBe('escuro')
+    expect(document.documentElement).toHaveClass('dark')
+  })
+
+  it.each([
+    ['a typed city that was not picked', 'Cidade', 'po'],
+    ['an empty name', 'Nome', ''],
+  ])('does not save with %s and focuses the field', async (_caso, rotulo, texto) => {
+    await abrirPerfil()
+    await userEvent.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    const campo = screen.getByLabelText(rotulo, { exact: true })
+    await userEvent.clear(campo)
+    if (texto) {
+      await userEvent.type(campo, texto)
+    }
+
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    await waitFor(() => expect(campo).toHaveFocus())
+    expect(campo).toHaveAttribute('aria-invalid', 'true')
+    expect(api.PATCH).not.toHaveBeenCalled()
+  })
+
+  it('says at once that there is no connection and does not send the edit later', async () => {
+    api.PATCH.mockClear()
+    aoChamar('PATCH', '/api/me', () => Promise.reject(new TypeError('Failed to fetch')))
+    await abrirPerfil()
+    await userEvent.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Oliva' }))
+    act(() => onlineManager.setOnline(false))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Confira sua conexão')
+    await act(async () => onlineManager.setOnline(true))
+    expect(api.PATCH).toHaveBeenCalledTimes(1)
   })
 })
 

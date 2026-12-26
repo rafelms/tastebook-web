@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -10,7 +10,10 @@ function abrir(id: string, altura: number) {
   return render(<RouterProvider router={createMemoryRouter([{ path: '/', element: elemento }])} />)
 }
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('TextoLongo', () => {
   it('has no button when the text fits in six lines', () => {
@@ -32,5 +35,32 @@ describe('TextoLongo', () => {
 
     await userEvent.click(botao)
     expect(screen.getByText(/Primeira linha/)).toHaveClass('line-clamp-6')
+  })
+
+  it('shows and hides the button as the width changes', () => {
+    let mudarLargura = () => {}
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        private readonly medir: () => void
+        constructor(medir: () => void) {
+          this.medir = medir
+        }
+        observe() {
+          mudarLargura = this.medir
+        }
+        disconnect() {}
+      },
+    )
+    abrir('girar', 144)
+    const altura = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+
+    altura.mockReturnValue(168)
+    act(() => mudarLargura())
+    expect(screen.getByRole('button', { name: 'Ver mais do comentário de Bia Lopes' })).toBeInTheDocument()
+
+    altura.mockReturnValue(144)
+    act(() => mudarLargura())
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 })

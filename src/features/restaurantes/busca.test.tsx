@@ -1,4 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { onlineManager } from '@tanstack/react-query'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { aoChamar, api, limparApi, type Chamada } from '@/test/apiMock'
@@ -33,6 +34,13 @@ async function abrir(caminho = '/buscar') {
   const resultado = renderRota(caminho)
   await screen.findByRole('heading', { level: 1, name: 'Buscar' })
   return resultado
+}
+
+async function reconectar() {
+  await act(async () => {
+    onlineManager.setOnline(false)
+    onlineManager.setOnline(true)
+  })
 }
 
 beforeEach(() => {
@@ -111,6 +119,17 @@ describe('restaurant search', () => {
 
     await waitFor(() => expect(screen.getByRole('link', { name: 'Forno de Pedra' }).closest('li')).toHaveFocus())
     expect(screen.getByText('2 restaurantes')).toBeInTheDocument()
+  })
+
+  it('searches by itself when the connection comes back', async () => {
+    aoChamar('GET', '/api/restaurants', () => Promise.reject(new TypeError('Failed to fetch')))
+    await abrir('/buscar?q=can')
+    await screen.findByRole('alert')
+    aoChamar('GET', '/api/restaurants', pagina([cantina]))
+
+    await reconectar()
+
+    expect(await screen.findByRole('link', { name: /Cantina Aurora/ })).toBeInTheDocument()
   })
 })
 

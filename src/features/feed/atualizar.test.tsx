@@ -127,6 +127,19 @@ describe('tapping "Início" on the home', () => {
 
     expect(pedidos()).toHaveLength(1)
   })
+
+  it('brings the new visit on "Tentar de novo" to a person who scrolled a little', async () => {
+    await abrirComDuasPaginas()
+    aoChamar('GET', '/api/feed', { status: 503, body: {} })
+    await userEvent.click(inicio())
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' })
+    rolar(100)
+    aoChamar('GET', '/api/feed', pagina([visita('v0')]))
+
+    await userEvent.click(botao)
+
+    await waitFor(() => expect(artigo('v0')).toBeInTheDocument())
+  })
 })
 
 describe('coming back to the app', () => {

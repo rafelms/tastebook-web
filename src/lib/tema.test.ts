@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import paginaInicial from '../../index.html?raw'
 import scriptInicial from '../../public/tema.js?raw'
 import { acompanharSistema, aplicarTema, chaveDoTema, escolherTema, lerTema, temaAtual } from './tema'
 
@@ -115,5 +116,16 @@ describe('theme choice', () => {
 
     expect(raiz.classList.contains('dark')).toBe(tema === 'escuro')
     parar()
+  })
+})
+
+describe('theme before the app loads', () => {
+  it('has index.html run /tema.js in the head, without waiting', () => {
+    const documento = new DOMParser().parseFromString(paginaInicial, 'text/html')
+
+    const script = documento.head.querySelector('script[src="/tema.js"]')
+
+    expect(script).not.toBeNull()
+    expect(script?.getAttributeNames()).toEqual(['src'])
   })
 })

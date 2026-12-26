@@ -88,37 +88,3 @@ export async function bloquearArmazenamento(page: Page, nomes: string[]) {
     )
   }, nomes)
 }
-
-export async function focoCoberto(page: Page) {
-  return page.evaluate(() => {
-    const alvo = document.activeElement
-    if (!alvo || alvo === document.body || alvo.closest('nav')) {
-      return null
-    }
-    const anel = 5
-    const caixa = (alvo instanceof HTMLInputElement && alvo.type === 'radio' ? (alvo.labels?.[0] ?? alvo) : alvo).getBoundingClientRect()
-    const barra = Array.from(document.querySelectorAll('nav[aria-label="Principal"] ul'))
-      .map((lista) => lista.getBoundingClientRect())
-      .find((retangulo) => retangulo.height > 0 && retangulo.bottom > innerHeight - 40)
-    const acao = Array.from(document.querySelectorAll('[data-acao-fixa]')).find(
-      (fixa) => getComputedStyle(fixa).position === 'fixed' && !fixa.contains(alvo),
-    )
-    const limite = Math.min(barra?.top ?? innerHeight, acao?.getBoundingClientRect().top ?? innerHeight)
-    const teto = Math.max(0, ...Array.from(document.querySelectorAll('[data-aviso-fixo]'), (fixo) => fixo.getBoundingClientRect().bottom))
-    const voltar = document.querySelector('[data-voltar-fixo]')
-    const doVoltar = voltar && voltar !== alvo && getComputedStyle(voltar).position === 'fixed' ? voltar.getBoundingClientRect() : undefined
-    const sobOVoltar =
-      doVoltar !== undefined &&
-      caixa.left < doVoltar.right &&
-      caixa.top - anel < doVoltar.bottom - 0.5 &&
-      caixa.bottom > doVoltar.top &&
-      !alvo.contains(
-        document.elementFromPoint(
-          (Math.max(caixa.left, doVoltar.left) + Math.min(caixa.right, doVoltar.right)) / 2,
-          (Math.max(caixa.top, doVoltar.top) + Math.min(caixa.bottom, doVoltar.bottom)) / 2,
-        ),
-      )
-    const coberto = sobOVoltar || caixa.bottom + anel > limite + 0.5 || caixa.top - anel < teto - 0.5
-    return coberto ? `${alvo.getAttribute('aria-label') ?? alvo.getAttribute('name') ?? alvo.textContent}: ${Math.round(caixa.top)}-${Math.round(caixa.bottom)} de ${Math.round(teto)}-${Math.round(limite)}` : null
-  })
-}

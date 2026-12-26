@@ -24,6 +24,8 @@ function voltarDoGoogleLogado() {
 }
 
 describe('EntrarComGoogle', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   beforeEach(() => {
     limparApi()
     prepararSessao(null)
@@ -103,6 +105,17 @@ describe('EntrarComGoogle', () => {
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  it('says there is no connection instead of leaving for Google', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    supabase.auth.signInWithOAuth.mockClear()
+    renderRota('/entrar')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuar com Google' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Confira sua conexão')
+    expect(supabase.auth.signInWithOAuth).not.toHaveBeenCalled()
   })
 })
 
