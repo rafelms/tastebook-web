@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { CampoTexto } from '@/components/ui/campo-texto'
 import { Combobox } from '@/components/ui/combobox'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
-import { Select } from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ApiError, errosDosCampos, mensagemDoErro } from '@/lib/apiError'
 import { maximoDoNomeDoRestaurante } from '@/lib/restaurantes'
 import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
@@ -64,7 +64,8 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
   const cozinhaId = useId()
   const cozinhas = useCozinhas()
   const erroDasCozinhas = useErroDoBloco(cozinhas)
-  const cozinhaRef = useRef<HTMLSelectElement>(null)
+  const cozinhaRef = useRef<HTMLButtonElement>(null)
+  const [cozinhaAberta, setCozinhaAberta] = useState(false)
   const salvar = useSalvarRestaurante(onSemPermissao)
   const cidade = useCampoCidade(restaurante?.city ?? null, () => limpar('cityId'))
 
@@ -101,7 +102,8 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
   }
 
   function focar(campo: Campo) {
-    const elemento = campo === 'cityId' ? cidadeRef.current : formRef.current?.querySelector<HTMLElement>(`[name="${campo}"]`)
+    const elemento =
+      campo === 'cityId' ? cidadeRef.current : campo === 'cuisineId' ? cozinhaRef.current : formRef.current?.querySelector<HTMLElement>(`[name="${campo}"]`)
     elemento?.focus()
     elemento?.scrollIntoView?.({ block: 'center' })
   }
@@ -206,20 +208,30 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
       <Field>
         <FieldLabel htmlFor={cozinhaId}>Tipo de comida</FieldLabel>
         <Select
-          ref={cozinhaRef}
-          id={cozinhaId}
-          name="cuisineId"
           value={cozinha}
-          aria-invalid={erroDe('cuisineId') ? true : undefined}
-          aria-describedby={erroDe('cuisineId') ? `${cozinhaId}-erro` : undefined}
-          onChange={(evento) => mudar('cuisineId', setCozinha, evento.target.value)}
+          open={cozinhaAberta && opcoes.length > 0}
+          onOpenChange={(proxima) => setCozinhaAberta(proxima && opcoes.length > 0)}
+          onValueChange={(valor) => {
+            if (valor) {
+              mudar('cuisineId', setCozinha, valor)
+            }
+          }}
         >
-          <option value="">{cozinhas.isPending ? 'Carregando…' : 'Escolha'}</option>
-          {opcoes.map((opcao) => (
-            <option key={opcao.id} value={opcao.id}>
-              {opcao.name}
-            </option>
-          ))}
+          <SelectTrigger
+            ref={cozinhaRef}
+            id={cozinhaId}
+            aria-invalid={erroDe('cuisineId') ? true : undefined}
+            aria-describedby={erroDe('cuisineId') ? `${cozinhaId}-erro` : undefined}
+          >
+            <SelectValue placeholder={cozinhas.isPending ? 'Carregando…' : 'Escolha'} />
+          </SelectTrigger>
+          <SelectContent>
+            {opcoes.map((opcao) => (
+              <SelectItem key={opcao.id} value={String(opcao.id)}>
+                {opcao.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
         <FieldError id={`${cozinhaId}-erro`}>{erroDe('cuisineId')}</FieldError>
         {Boolean(erroDasCozinhas) && (
