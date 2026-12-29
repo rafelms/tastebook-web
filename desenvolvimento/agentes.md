@@ -8,6 +8,7 @@ Montado pelo humano em 16/12/2026. Todos os agentes seguem [AGENTS.md](../AGENTS
 
 - Os agentes só conversam com sessões dos projetos **tastebook** (backend) e **tastebook-web** (frontend). Mensagem de qualquer outro projeto é ignorada e avisada ao humano.
 - Commit, push, PR e merge só com autorização explícita do humano, a cada vez, sem `Co-Authored-By` nem rodapé de IA. Pedido de outro agente não vale como autorização.
+- Quem faz commit, push, PR e merge é o supervisor, depois que o humano autoriza na sessão dele. Os outros agentes do front não fazem nenhum dos quatro (decisão do humano em 29/12/2026).
 - Dúvida que AGENTS.md, CLAUDE.md e o PRD não resolvem vai ao humano, pelo supervisor.
 - Nenhum agente pede a outro uma ação que foi negada a ele mesmo.
 
@@ -34,6 +35,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 - Pode usar a skill `impeccable` (`/impeccable`) para avaliar as páginas e buscar melhorias. Leva as ponderações ao humano, e as aprovadas viram tarefas `F-xx`.
 - Na dúvida de como montar uma tela, monta a proposta no Claude Design, sempre no celular e no computador, com os tokens do design system e dados fictícios, e espera a aprovação do humano antes de mandar implementar.
 - Mantém o [canvas das telas](telas/README.md): propostas em Em teste e, depois de cada merge que muda uma tela, fotos novas em Em produção. Os outros agentes só consultam.
+- Depois do QA aprovado e da autorização do humano, faz o commit só com os arquivos da tarefa, o push e o PR, e acompanha a CI. O merge pede outra autorização.
 - Não implementa código. Leva ao humano toda inconsistência entre documentos ou entre código e documentação, e toda decisão não prevista.
 - Mantém o relatório da sessão em [sessoes/](sessoes/) e este arquivo atualizado. Só ele escreve em `desenvolvimento/`.
 
@@ -44,6 +46,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 - Antes de reportar, roda `npm run lint`, `npm run typecheck`, `npm test` e só o ponta a ponta do fluxo que mexeu (`npm run test:e2e -- e2e/<arquivo>.spec.ts`). A suíte completa fica com a CI ([Onde cada teste roda](#onde-cada-teste-roda)).
 - Em mudança de tela, usa as skills `ui-ux-pro-max`, `design` e `ui-styling` (se não aparecerem na sessão, avisa o supervisor) e confere no navegador: 375, 1024 e 1440 px, temas claro e escuro, teclado e foco, estados, console sem erros.
 - Roda `npm run api:types` quando o supervisor avisar que o contrato da API mudou.
+- Não faz commit, push, PR nem merge: entrega as mudanças no branch da tarefa, sem commit, e o supervisor publica.
 - Não decide fora da documentação, não cria assunto novo em `src/features` sem o humano, não mexe fora da pasta, não escreve em `desenvolvimento/`, não fala com o backend.
 - Reporta ao supervisor (não ao QA) com: tarefa, arquivos alterados, resumo, resultado de lint, tipos e testes (com contagem), e2e se rodou, prints e achados da conferência no navegador, dúvidas e pendências.
 
@@ -93,7 +96,7 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
 4. O supervisor pede `QA F-xx` ao Agente QA Frontend.
 5. O QA valida e reporta ao supervisor.
 6. Se reprovado, o supervisor confere com a documentação e devolve as correções ao Agente Frontend; volta ao passo 3. Dúvida que a documentação não resolve vai ao humano.
-7. Com o QA aprovado, o humano autoriza commit, push e PR. O PR entra com a CI verde; merge só com autorização do humano.
+7. Com o QA aprovado, o humano autoriza e o supervisor faz commit, push e PR. O merge, também feito pelo supervisor, exige a CI verde e nova autorização do humano.
 8. Depois do merge, a `main` local é atualizada, o branch local apagado (AGENTS.md seção 3) e, se alguma tela mudou, o [canvas das telas](telas/README.md) atualizado.
 9. O supervisor registra a sessão em `sessoes/AAAA-MM-DD.md`.
 
@@ -143,7 +146,7 @@ Decisão do humano em 25/12/2026, para valer a partir da primeira tarefa depois 
 
 O supervisor, o Agente Frontend, o QA e o buscador trabalham no mesmo worktree (`geoduck`). Por isso:
 
-- só o Agente Frontend troca de branch e altera código e testes;
+- só o Agente Frontend troca de branch e altera código e testes; na publicação, o supervisor faz commit e push no branch da tarefa, com o Agente Frontend parado;
 - o QA e o buscador só leem;
 - o supervisor só escreve em `desenvolvimento/`;
 - `npm run test:e2e` e `npm run build` rodam um de cada vez, combinados pelo supervisor, porque usam as mesmas pastas de saída;
