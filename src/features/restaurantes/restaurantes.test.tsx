@@ -52,7 +52,7 @@ async function abrirLista(caminho = '/equipe/restaurantes') {
 async function abrirNovo() {
   const resultado = renderRota('/equipe/restaurantes/novo')
   await screen.findByRole('heading', { level: 1, name: 'Novo restaurante' })
-  await screen.findByRole('option', { name: 'Peixes' })
+  await esperarCozinhas()
   return resultado
 }
 
@@ -63,13 +63,19 @@ async function abrirEdicao() {
   return resultado
 }
 
+async function esperarCozinhas() {
+  const campo = screen.getByRole('combobox', { name: 'Tipo de comida' })
+  await waitFor(() => expect(campo).toHaveTextContent('Escolha'))
+}
+
 async function preencher() {
   await userEvent.type(screen.getByLabelText('Nome'), 'Sushi do Lago')
   await userEvent.type(screen.getByLabelText('Endereço'), 'Quadra 104 Sul, 10')
   await userEvent.type(screen.getByLabelText('Bairro'), 'Plano Diretor Sul')
   await userEvent.type(screen.getByRole('combobox', { name: 'Cidade' }), 'pal')
   await userEvent.click(await screen.findByRole('option', { name: 'Palmas, TO' }))
-  await userEvent.selectOptions(screen.getByLabelText('Tipo de comida'), 'Peixes')
+  await userEvent.click(screen.getByRole('combobox', { name: 'Tipo de comida' }))
+  await userEvent.click(await screen.findByRole('option', { name: 'Peixes' }))
   await userEvent.click(screen.getByLabelText('Latitude'))
   await userEvent.paste('-10.184000, -48.333000')
 }
@@ -379,7 +385,66 @@ describe('create', () => {
     aoChamar('GET', '/api/cuisines', pagina(cozinhas))
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
 
+    await esperarCozinhas()
+    await userEvent.click(screen.getByRole('combobox', { name: 'Tipo de comida' }))
     expect(await screen.findByRole('option', { name: 'Peixes' })).toBeInTheDocument()
+  })
+
+  it('does not open the cuisine list after a tap while loading, when the answer arrives later', async () => {
+    const resposta = respostaSegurada(pagina(cozinhas))
+    aoChamar('GET', '/api/cuisines', resposta.tratador)
+    renderRota('/equipe/restaurantes/novo')
+    await screen.findByRole('heading', { level: 1, name: 'Novo restaurante' })
+    const campo = screen.getByRole('combobox', { name: 'Tipo de comida' })
+
+    await userEvent.click(campo)
+    await userEvent.click(screen.getByLabelText('Nome'))
+    await userEvent.type(screen.getByLabelText('Nome'), 'Sushi')
+    await resposta.liberar()
+
+    await waitFor(() => expect(campo).toHaveTextContent('Escolha'))
+    expect(campo).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByLabelText('Nome')).toHaveFocus()
+    expect(screen.getByLabelText('Nome')).toHaveValue('Sushi')
+  })
+
+  it.each([
+    ['a tap', (campo: HTMLElement) => userEvent.click(campo)],
+    ['Enter', () => userEvent.keyboard('{Enter}')],
+    ['a seta para baixo', () => userEvent.keyboard('{ArrowDown}')],
+    ['Espaço', () => userEvent.keyboard(' ')],
+  ])('does not open the cuisine list after %s on a failed load, once "Tentar de novo" brings the options', async (_, abrir) => {
+    aoChamar('GET', '/api/cuisines', problema(503, 'x'))
+    renderRota('/equipe/restaurantes/novo')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Algo deu errado')
+    const campo = screen.getByRole('combobox', { name: 'Tipo de comida' })
+
+    campo.focus()
+    await abrir(campo)
+    aoChamar('GET', '/api/cuisines', pagina(cozinhas))
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await waitFor(() => expect(campo).toHaveTextContent('Escolha'))
+    await userEvent.click(screen.getByLabelText('Nome'))
+
+    expect(campo).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByLabelText('Nome')).toHaveFocus()
+  })
+
+  it('focuses the cuisine choice when it is the only missing field', async () => {
+    await abrirNovo()
+    await userEvent.type(screen.getByLabelText('Nome'), 'Sushi do Lago')
+    await userEvent.type(screen.getByLabelText('Endereço'), 'Quadra 104 Sul, 10')
+    await userEvent.type(screen.getByLabelText('Bairro'), 'Plano Diretor Sul')
+    await userEvent.type(screen.getByRole('combobox', { name: 'Cidade' }), 'pal')
+    await userEvent.click(await screen.findByRole('option', { name: 'Palmas, TO' }))
+    await userEvent.click(screen.getByLabelText('Latitude'))
+    await userEvent.paste('-10.184000, -48.333000')
+
+    await salvar()
+
+    const campo = screen.getByRole('combobox', { name: 'Tipo de comida' })
+    await waitFor(() => expect(campo).toHaveFocus())
+    expect(campo).toHaveAccessibleDescription('Escolha o tipo de comida.')
   })
 
   it('focuses the field the API refused', async () => {

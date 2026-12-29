@@ -61,7 +61,7 @@ Ao criar um par novo de cores, confira o contraste antes e acrescente nesta tabe
 
 ### Vidro
 
-O vidro existe só na camada que flutua: barra inferior, menu lateral, "Voltar" do celular, busca do Início sobre a cor, folhas do Entrar e do Cadastro, `AvisoFixo`, `EsperaLonga`, lista do `Combobox` e `AlertDialog`. Cartões, listas, campos e fundos são opacos. Nunca vidro sobre vidro.
+O vidro existe só na camada que flutua: barra inferior, menu lateral, "Voltar" do celular, busca do Início sobre a cor, folhas do Entrar e do Cadastro, `AvisoFixo`, `EsperaLonga`, lista do `Combobox`, lista do `Select` e `AlertDialog`. Cartões, listas, campos e fundos são opacos. Nunca vidro sobre vidro.
 
 Uma lista de vidro dentro de outro vidro (as cidades dentro da folha do Cadastro) fica opaca.
 
@@ -144,7 +144,7 @@ A estrutura inicial, a espera da conferência e a tela pronta têm o bloco color
 | `Field`, `FieldLabel`, `FieldDescription`, `FieldError` | `ui/field.tsx` | Rótulo visível, texto de ajuda e erro embaixo do campo, ligados ao campo por `aria-describedby` |
 | `CampoTexto` | `ui/campo-texto.tsx` | `Input` com rótulo, ajuda, status anunciado e erro, já ligados ao campo |
 | `Combobox` | `ui/combobox.tsx` | Campo com lista de sugestões navegável por teclado, sem saber de onde vêm as opções. Usado na busca de cidade (`lib/cidades.ts`) |
-| `Select` | `ui/select.tsx` | `select` nativo com a forma do `Input`; o celular abre o seletor do sistema |
+| `Select` | `ui/select.tsx` | Campo com a forma e o recuo do `Input` (texto a 16 px da borda, como o `Input`), com "Escolha" e "Carregando…" em `dica` quando não há valor. Lista de vidro denso (`vidro vidro-denso`), rounded-2xl, a 8 px do campo e da mesma largura. Opções de 44 px em rounded-xl, com texto a 12 px da borda do item (`pl-3`), alinhado ao texto do campo; realce `selecionado` e um `Check` na escolhida. Barra de rolagem fina e nativa (`scrollbar-width: thin`), porque o Radix esconde a padrão; no celular fica a do sistema. Primitiva Radix: navegação por teclado, letra para busca e Esc que devolve o foco. Abre para cima se faltar espaço e nunca passa da barra inferior (margem de 104 px abaixo de 1024 px). Usado no tipo de comida do formulário de restaurante |
 | `AlertDialog` | `ui/alert-dialog.tsx` | Confirmação sobre a tela (primitiva do Radix): foco preso, Esc cancela. Fundo `ink` a 60% |
 | `MostrarMais` | `ui/mostrar-mais.tsx` | Carrega a próxima página, com estado de carregando e erro no fim da lista; ao chegar a última, leva o foco ao primeiro item novo se a pessoa ainda estava no botão. Com `automatico`, também carrega quando o fim da lista se aproxima, menos depois de um erro ou com o foco de teclado no botão; a falha de uma carga automática não rola a página |
 | `Alert` | `ui/alert.tsx` | Aviso em cartão: `default`, `destructive` (erro), `success` e `flutuante` (sucesso sobre vidro); o papel (`alert` ou `status`) é dado por quem usa |
