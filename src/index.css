@@ -537,3 +537,13 @@
 [data-slot='topo'] [data-slot='skeleton'] {
   background-color: color-mix(in srgb, var(--topo-texto) 22%, transparent);
 }
+
+@media (max-width: 1023px) {
+  html[data-selecao] nav[aria-label='Principal'] {
+    display: none;
+  }
+}
+
+html[data-selecao] {
+  scroll-padding-bottom: calc(var(--altura-da-barra, 11rem) + 1rem);
+}

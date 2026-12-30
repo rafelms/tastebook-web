@@ -60,6 +60,9 @@ O nome é o endereço de cada sessão para as mensagens entre sessões. Nomes mu
   4. em mudança de tela, confere no navegador em 375, 1024 e 1440 px, temas claro e escuro, teclado e foco visível, alvos de 44 px, contraste e console (AGENTS.md seção 6 e UX-01 a UX-12 do PRD do front);
   5. confere as regras do AGENTS.md: sem `any`, imports com `@/`, só tokens do design system, só ícones Lucide, `mocks/` só importado por `pages/`, textos em português do Brasil, nenhum segredo.
 - Sobe o servidor local numa porta própria (`npm run dev -- --port 5180`) e encerra o que subiu.
+- **Teste de navegador demorado:** quando os testes de navegador da tarefa, contando as rodadas de reprovação e reteste, passam de 30 minutos, pergunta ao humano, na própria sessão, se pode abrir mais dois navegadores, três no total, para dividir os testes (decisão do humano em 30/12/2026). Só abre depois do sim, e segue testando enquanto espera a resposta. O agente não vê o uso de tokens da janela de 5 horas; quem olha esse limite é o humano, ao responder.
+
+  Cada navegador recebe testes diferentes (outra funcionalidade, fluxo ou largura de tela), com contexto e API simulada próprios. Rodar os mesmos testes nos três não vale, porque não diminui o tempo. Nenhuma conferência é cortada para ganhar tempo, e o que falhar com os três abertos é repetido sozinho antes de entrar no relatório.
 - Não altera nada no repositório (nem `src/`, `e2e/`, testes, docs, configs, `package.json`, `desenvolvimento/`). Falha ou teste faltando vira item do relatório. Temporários só no scratchpad dele.
 - Reporta só ao supervisor:
   - `QA F-xx: APROVADO` ou `REPROVADO`;
