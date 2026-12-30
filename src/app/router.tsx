@@ -7,6 +7,7 @@ import { BuscarPage } from '@/pages/BuscarPage'
 import { CadastroPage } from '@/pages/CadastroPage'
 import { EmBrevePage } from '@/pages/EmBrevePage'
 import { EquipeLayout } from '@/pages/EquipeLayout'
+import { FontesDosDadosPage } from '@/pages/FontesDosDadosPage'
 import { EntrarPage } from '@/pages/EntrarPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
   {
     element: <Raiz />,
     children: [
+      { path: '/fontes', element: <FontesDosDadosPage /> },
       {
         element: <SomenteVisitante />,
         children: [{ path: '/entrar', element: <EntrarPage /> }],

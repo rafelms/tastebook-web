@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { EsqueletoDoSeletorDeTema, SeletorDeTema } from '@/components/layout/SeletorDeTema'
 import { AcessoDaEquipe } from '@/features/contas/AcessoDaEquipe'
 import { MeuPerfil } from '@/features/contas/MeuPerfil'
@@ -18,6 +19,9 @@ export function PerfilPage() {
         ) : (
           <EsqueletoDoSeletorDeTema />
         )}
+        <Link to="/fontes" className="mx-auto inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-muted-foreground underline underline-offset-4">
+          Fontes dos dados
+        </Link>
       </div>
     </div>
   )
