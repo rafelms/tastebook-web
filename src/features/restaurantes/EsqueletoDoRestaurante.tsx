@@ -10,6 +10,7 @@ export function EsqueletoDoTopo() {
         <Skeleton className="h-11.25 w-2/3 lg:h-15" />
         <Skeleton className="h-6 w-1/2" />
         <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="mt-0.5 h-11 w-52 rounded-full" />
       </div>
       <div className={cn('flex flex-wrap items-end gap-x-3 gap-y-6', classeDaNota)}>
         <Skeleton className="h-[calc(0.95*clamp(5.5rem,36vw,8.5rem))] w-44 lado:h-40 lado:w-56" />

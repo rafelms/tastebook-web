@@ -97,6 +97,29 @@ describe('restaurant page', () => {
     expect(cep.parentElement).toHaveTextContent('Rua das Figueiras, 120, Palmas, TO, CEP 77001-234')
   })
 
+  it('opens the address in Google Maps in a new tab', async () => {
+    await abrir()
+
+    const link = screen.getByRole('link', { name: 'Abrir no Google Maps (abre em nova aba)' })
+
+    expect(new URL(link.getAttribute('href') ?? '').searchParams.get('query')).toContain('Cantina Aurora, Rua das Figueiras, 120, Pinheiros, Palmas, TO')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('has no Google Maps link while loading nor when the restaurant fails to load', async () => {
+    let falhar: ((resposta: ReturnType<typeof falha>) => void) | undefined
+    aoChamar('GET', '/api/restaurants/{id}', () => new Promise<ReturnType<typeof falha>>((resolver) => (falhar = resolver)))
+    renderRota('/r/r1')
+    await waitFor(() => expect(falhar).toBeDefined())
+
+    expect(screen.queryByRole('link', { name: /Google Maps/ })).not.toBeInTheDocument()
+    await act(async () => falhar!(falha(500)))
+    await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    expect(screen.queryByRole('link', { name: /Google Maps/ })).not.toBeInTheDocument()
+  })
+
   it('leaves nothing behind in the address when there is no CEP', async () => {
     aoChamar('GET', '/api/restaurants/{id}', { status: 200, body: { ...restaurante, postalCode: null } })
     await abrir()

@@ -1,4 +1,4 @@
-import { MapPin, Plus } from 'lucide-react'
+import { ExternalLink, MapPin, Plus } from 'lucide-react'
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { TelaCheia } from '@/components/layout/TelaCheia'
@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import { Cardapio } from './Cardapio'
 import { EsqueletoDoConteudo, EsqueletoDoTopo } from './EsqueletoDoRestaurante'
 import { classeDaNota, classeDoRegistrar, formaDoRestaurante, grideDoConteudo, grideDoTopo, paginaDoRestaurante } from './formato'
+import { linkDoGoogleMaps } from './googleMaps'
 import { useRestaurante } from './hooks'
 import { contar } from './notas'
 import { useErroDoBloco } from '@/lib/useErroDoBloco'
@@ -117,6 +118,13 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
                     )}
                   </span>
                 </p>
+                <Button asChild variant="contornoNoTopo" size="sm" className="mt-0.5 self-start">
+                  <a href={linkDoGoogleMaps(restaurante)} target="_blank" rel="noopener noreferrer">
+                    Abrir no Google Maps{' '}
+                    <span className="sr-only">(abre em nova aba)</span>
+                    <ExternalLink aria-hidden="true" />
+                  </a>
+                </Button>
               </header>
               <NotaDoRestaurante restaurante={restaurante} />
               <Button asChild variant="solido" className={classeDoRegistrar}>
