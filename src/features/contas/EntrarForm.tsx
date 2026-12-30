@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { CircleAlert, Eye, EyeOff, MailCheck } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { criarConta, entrar, mensagemDoErroDeLogin } from './authApi'
@@ -188,6 +189,12 @@ export function EntrarForm() {
         >
           {texto.troca}
         </button>
+      </p>
+
+      <p className="text-center">
+        <Link to="/fontes" className="inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-muted-foreground underline underline-offset-4">
+          Fontes dos dados
+        </Link>
       </p>
     </div>
   )
