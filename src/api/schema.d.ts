@@ -76,6 +76,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/restaurant-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar candidatos
+         * @description Por padrão, os pendentes. Cada item traz warnings: same_name_in_city (restaurante com o mesmo nome na cidade), same_name_and_address_in_city (mesmo nome e endereço) e same_name_candidate (outro candidato pendente com o mesmo nome na cidade). Limite: 120 buscas por minuto por usuário.
+         */
+        get: operations["listRestaurantCandidates"];
+        put?: never;
+        /**
+         * Importar lote de candidatos
+         * @description Cria os candidatos que ainda não existem, pela origem e o id na origem. Candidato já existente, em qualquer situação, é ignorado sem alterar a linha. Ou o lote inteiro é gravado, ou nada é. CEP é opcional; 77000-000 conta como vazio. Limite: 30 escritas de restaurante por minuto por usuário.
+         */
+        post: operations["importRestaurantCandidates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Aplicar bairro e/ou tipo a vários candidatos pendentes
+         * @description Até 50 ids. Cada item é independente: a resposta traz quantos foram feitos e a lista de falhas, com reason: not_found, invalid_status, missing_data, duplicate ou internal_error.
+         */
+        patch: operations["editRestaurantCandidatesBatch"];
+        trace?: never;
+    };
+    "/api/admin/restaurant-candidates/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Devolver candidatos descartados para pendentes
+         * @description Só descartado volta para pendente. Até 50 ids.
+         */
+        post: operations["restoreRestaurantCandidates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/restaurant-candidates/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Descartar candidatos pendentes
+         * @description Só pendente pode ser descartado. Até 50 ids.
+         */
+        post: operations["discardRestaurantCandidates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/restaurant-candidates/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aprovar candidatos
+         * @description Cria o restaurante ativo. Exige endereço, bairro, CEP e tipo (missing_data traz os campos que faltam em missingFields: address, neighborhood ou postalCode). Mesmo nome, endereço e cidade de restaurante existente dá duplicate. Erro de banco inesperado num item dá internal_error, sem detalhe na resposta; só esse item é desfeito. Até 50 ids.
+         */
+        post: operations["approveRestaurantCandidates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/restaurants/{id}": {
         parameters: {
             query?: never;
@@ -94,6 +182,26 @@ export interface paths {
          * @description Altera só os campos enviados. Limite: 30 escritas de restaurante por minuto por usuário.
          */
         patch: operations["updateRestaurant"];
+        trace?: never;
+    };
+    "/api/admin/restaurant-candidates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Corrigir candidato pendente
+         * @description Altera só os campos enviados. Cidade, latitude e longitude valem só aqui. CEP 77000-000 é recusado. Limite: 30 escritas de restaurante por minuto por usuário.
+         */
+        patch: operations["editRestaurantCandidate"];
         trace?: never;
     };
     "/api/restaurants": {
@@ -265,7 +373,7 @@ export interface paths {
         };
         /**
          * Listar tipos de comida
-         * @description Em ordem alfabética.
+         * @description Em ordem alfabética, sem diferenciar acentos, com Outros sempre por último.
          */
         get: operations["listCuisines"];
         put?: never;
@@ -531,6 +639,11 @@ export interface components {
              */
             neighborhood: string;
             /**
+             * @description CEP com 8 dígitos, com ou sem hífen
+             * @example 77001-000
+             */
+            postalCode: string;
+            /**
              * Format: int32
              * @description Código IBGE da cidade, vindo de GET /api/cities
              * @example 1721000
@@ -596,6 +709,11 @@ export interface components {
              * @example Plano Diretor Sul
              */
             neighborhood?: string;
+            /**
+             * @description CEP com 8 dígitos; nulo em restaurantes antigos
+             * @example 77001000
+             */
+            postalCode?: string;
             /** @description Cidade */
             city?: components["schemas"]["CityResponse"];
             /** @description Tipo de comida */
@@ -629,6 +747,108 @@ export interface components {
              */
             updatedAt?: string;
         };
+        /** @description Local candidato vindo de uma base de dados abertos */
+        CandidateRequest: {
+            /**
+             * @description Base de origem
+             * @enum {string}
+             */
+            source: "overture";
+            /** @description Identificador do local na base de origem */
+            sourceId: string;
+            /** @description Nome */
+            name: string;
+            /**
+             * Format: int32
+             * @description Código IBGE da cidade
+             * @example 1721000
+             */
+            cityId: number;
+            /**
+             * Format: int32
+             * @description Tipo de comida, vindo de GET /api/cuisines
+             * @example 9
+             */
+            cuisineId: number;
+            /**
+             * Format: double
+             * @description Latitude
+             */
+            lat: number;
+            /**
+             * Format: double
+             * @description Longitude
+             */
+            lng: number;
+            /**
+             * @description Confiança da base de origem, de 0 a 1
+             * @example 0.85
+             */
+            confidence: number;
+            /** @description Endereço, se a base trouxer */
+            address?: string;
+            /** @description Bairro, se a base trouxer */
+            neighborhood?: string;
+            /** @description CEP com 8 dígitos, com ou sem hífen; 77000-000 conta como vazio */
+            postalCode?: string;
+        };
+        /** @description Lote de candidatos a importar */
+        ImportCandidatesRequest: {
+            /** @description Candidatos do lote */
+            items: components["schemas"]["CandidateRequest"][];
+        };
+        /** @description Resultado da importação do lote */
+        ImportCandidatesResponse: {
+            /**
+             * Format: int32
+             * @description Itens recebidos no lote
+             * @example 25
+             */
+            received?: number;
+            /**
+             * Format: int32
+             * @description Candidatos criados
+             * @example 20
+             */
+            created?: number;
+            /**
+             * Format: int32
+             * @description Itens já existentes, ignorados sem alterar a linha
+             * @example 5
+             */
+            ignored?: number;
+        };
+        /** @description Candidatos de uma ação em lote */
+        CandidateIdsRequest: {
+            /** @description Identificadores dos candidatos; repetidos contam uma vez */
+            ids: string[];
+        };
+        /** @description Resultado de uma ação em lote */
+        CandidateBatchResponse: {
+            /**
+             * Format: int32
+             * @description Itens feitos
+             * @example 3
+             */
+            done?: number;
+            /** @description Itens que não foram feitos, com o motivo */
+            failures?: components["schemas"]["CandidateFailureResponse"][];
+        };
+        /** @description Item do lote que não foi feito */
+        CandidateFailureResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do candidato
+             */
+            id?: string;
+            /**
+             * @description Motivo: not_found, invalid_status, missing_data, duplicate ou internal_error
+             * @enum {string}
+             */
+            reason?: "not_found" | "invalid_status" | "missing_data" | "duplicate" | "internal_error";
+            /** @description Campos que faltam, só com missing_data: address, neighborhood ou postalCode */
+            missingFields?: string[];
+        };
         /** @description Campos do perfil a alterar; os ausentes ficam como estão */
         UpdateProfileRequest: {
             /**
@@ -657,6 +877,8 @@ export interface components {
             address?: string;
             /** @description Novo bairro */
             neighborhood?: string;
+            /** @description Novo CEP, com 8 dígitos ou com hífen */
+            postalCode?: string;
             /**
              * Format: int32
              * @description Código IBGE da nova cidade
@@ -685,6 +907,113 @@ export interface components {
              * @enum {string}
              */
             status?: "active" | "hidden";
+        };
+        /** @description Mesmo bairro e/ou tipo de comida para vários candidatos pendentes */
+        CandidateBatchEditRequest: {
+            /** @description Candidatos pendentes */
+            ids: string[];
+            /** @description Bairro para todos */
+            neighborhood?: string;
+            /**
+             * Format: int32
+             * @description Tipo de comida para todos, vindo de GET /api/cuisines
+             * @example 9
+             */
+            cuisineId?: number;
+        };
+        /** @description Correção de um candidato pendente; só os campos enviados mudam */
+        CandidateEditRequest: {
+            /** @description Nome */
+            name?: string;
+            /** @description Endereço */
+            address?: string;
+            /** @description Bairro */
+            neighborhood?: string;
+            /** @description CEP com 8 dígitos, com ou sem hífen */
+            postalCode?: string;
+            /**
+             * Format: int32
+             * @description Código IBGE da cidade
+             * @example 1721000
+             */
+            cityId?: number;
+            /**
+             * Format: int32
+             * @description Tipo de comida
+             * @example 9
+             */
+            cuisineId?: number;
+            /**
+             * Format: double
+             * @description Latitude
+             */
+            lat?: number;
+            /**
+             * Format: double
+             * @description Longitude
+             */
+            lng?: number;
+        };
+        /** @description Candidato a restaurante, como a equipe o vê */
+        CandidateResponse: {
+            /**
+             * Format: uuid
+             * @description Identificador do candidato
+             */
+            id?: string;
+            /**
+             * @description Base de origem
+             * @enum {string}
+             */
+            source?: "overture";
+            /** @description Identificador na base de origem */
+            sourceId?: string;
+            /** @description Nome */
+            name?: string;
+            /** @description Endereço, se a base trouxer */
+            address?: string;
+            /** @description Bairro, se houver */
+            neighborhood?: string;
+            /** @description CEP com 8 dígitos, se houver */
+            postalCode?: string;
+            /** @description Cidade */
+            city?: components["schemas"]["CityResponse"];
+            /** @description Tipo de comida */
+            cuisine?: components["schemas"]["CuisineResponse"];
+            /**
+             * Format: double
+             * @description Latitude
+             */
+            lat?: number;
+            /**
+             * Format: double
+             * @description Longitude
+             */
+            lng?: number;
+            /** @description Confiança da base, de 0 a 1 */
+            confidence?: number;
+            /**
+             * @description Situação: pending, approved ou discarded
+             * @enum {string}
+             */
+            status?: "pending" | "approved" | "discarded";
+            /**
+             * Format: uuid
+             * @description Restaurante gerado, só quando aprovado
+             */
+            restaurantId?: string;
+            /** @description Avisos: same_name_in_city, same_name_and_address_in_city, same_name_candidate */
+            warnings?: ("same_name_in_city" | "same_name_and_address_in_city" | "same_name_candidate")[];
+            /**
+             * Format: date-time
+             * @description Data da importação
+             */
+            createdAt?: string;
+            /**
+             * Format: date-time
+             * @description Data da última alteração
+             */
+            updatedAt?: string;
         };
         /** @description Página de resultados numerada */
         PageResponseRestaurantSummaryResponse: {
@@ -771,6 +1100,11 @@ export interface components {
              * @example Plano Diretor Sul
              */
             neighborhood?: string;
+            /**
+             * @description CEP com 8 dígitos; nulo em restaurantes antigos
+             * @example 77001000
+             */
+            postalCode?: string;
             /** @description Cidade */
             city?: components["schemas"]["CityResponse"];
             /** @description Tipo de comida */
@@ -1116,6 +1450,35 @@ export interface components {
         PageResponseRestaurantResponse: {
             /** @description Itens da página */
             items?: components["schemas"]["RestaurantResponse"][];
+            /**
+             * Format: int32
+             * @description Número da página, a partir de 0
+             * @example 0
+             */
+            page?: number;
+            /**
+             * Format: int32
+             * @description Tamanho da página
+             * @example 20
+             */
+            size?: number;
+            /**
+             * Format: int64
+             * @description Total de itens em todas as páginas
+             * @example 2
+             */
+            totalItems?: number;
+            /**
+             * Format: int32
+             * @description Total de páginas
+             * @example 1
+             */
+            totalPages?: number;
+        };
+        /** @description Página de resultados numerada */
+        PageResponseCandidateResponse: {
+            /** @description Itens da página */
+            items?: components["schemas"]["CandidateResponse"][];
             /**
              * Format: int32
              * @description Número da página, a partir de 0
@@ -1550,6 +1913,395 @@ export interface operations {
             };
         };
     };
+    listRestaurantCandidates: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Parte do nome, endereço ou bairro
+                 * @example sushi
+                 */
+                q?: string;
+                /** @description Situação; padrão pending */
+                status?: "pending" | "approved" | "discarded";
+                /** @description Tipo de comida */
+                cuisineId?: number;
+                /** @description Só os sem bairro */
+                missingNeighborhood?: boolean;
+                /** @description Só os sem CEP */
+                missingPostalCode?: boolean;
+                /** @description Número da página, a partir de 0 */
+                page?: number;
+                /** @description Itens por página, até 50 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de candidatos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseCandidateResponse"];
+                };
+            };
+            /** @description Parâmetro inválido */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de buscas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    importRestaurantCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCandidatesRequest"];
+            };
+        };
+        responses: {
+            /** @description Lote processado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ImportCandidatesResponse"];
+                };
+            };
+            /** @description Campos inválidos, com o motivo em errors */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Corpo acima de 16 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Cidade ou tipo de comida inexistente */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de escritas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    editRestaurantCandidatesBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateBatchEditRequest"];
+            };
+        };
+        responses: {
+            /** @description Lote processado, com as falhas por item */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CandidateBatchResponse"];
+                };
+            };
+            /** @description Lista vazia ou acima de 50, ou nenhum campo para alterar */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Tipo de comida inexistente */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de escritas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    restoreRestaurantCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateIdsRequest"];
+            };
+        };
+        responses: {
+            /** @description Lote processado, com as falhas por item */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CandidateBatchResponse"];
+                };
+            };
+            /** @description Lista vazia ou acima de 50 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de escritas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    discardRestaurantCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateIdsRequest"];
+            };
+        };
+        responses: {
+            /** @description Lote processado, com as falhas por item */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CandidateBatchResponse"];
+                };
+            };
+            /** @description Lista vazia ou acima de 50 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de escritas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    approveRestaurantCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateIdsRequest"];
+            };
+        };
+        responses: {
+            /** @description Lote processado, com as falhas por item */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CandidateBatchResponse"];
+                };
+            };
+            /** @description Lista vazia ou acima de 50 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de escritas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     updateRestaurant: {
         parameters: {
             query?: never;
@@ -1610,6 +2362,94 @@ export interface operations {
                 };
             };
             /** @description Restaurante repetido */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Cidade ou tipo de comida inexistente */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Limite de escritas atingido */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    editRestaurantCandidate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador do candidato */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateEditRequest"];
+            };
+        };
+        responses: {
+            /** @description Candidato corrigido */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CandidateResponse"];
+                };
+            };
+            /** @description Campos inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Sem token ou token inválido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem o papel ADMIN */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Candidato não encontrado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Candidato não está pendente */
             409: {
                 headers: {
                     [name: string]: unknown;

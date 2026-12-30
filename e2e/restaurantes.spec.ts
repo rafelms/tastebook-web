@@ -54,6 +54,7 @@ test('an admin creates, edits, hides and reactivates a restaurant', async ({ pag
 
   await page.getByLabel('Nome').fill('Cantina da Orla')
   await page.getByLabel('Endereço').fill('Av. Parque, 10')
+  await page.getByLabel('CEP').fill('77001-234')
   await page.getByLabel('Bairro').fill('Graciosa')
   await page.getByRole('combobox', { name: 'Cidade' }).fill('pal')
   await page.getByRole('option', { name: 'Palmas, TO' }).click()
@@ -130,6 +131,7 @@ const semConexao = 'Confira sua conexão'
 async function preencherFormulario(page: Page) {
   await page.getByLabel('Nome').fill('Cantina da Orla')
   await page.getByLabel('Endereço').fill('Av. Parque, 10')
+  await page.getByLabel('CEP').fill('77001-234')
   await page.getByLabel('Bairro').fill('Graciosa')
   await page.getByRole('combobox', { name: 'Cidade' }).fill('pal')
   await page.getByRole('option', { name: 'Palmas, TO' }).click()

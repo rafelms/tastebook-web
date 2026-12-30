@@ -88,6 +88,23 @@ describe('restaurant page', () => {
     expect(screen.getByRole('button', { name: 'Voltar' })).toHaveFocus()
   })
 
+  it('shows the CEP formatted in the address when the restaurant has one', async () => {
+    aoChamar('GET', '/api/restaurants/{id}', { status: 200, body: { ...restaurante, postalCode: '77001234' } })
+    await abrir()
+
+    const cep = screen.getByText('CEP 77001-234')
+    expect(cep).toHaveClass('whitespace-nowrap')
+    expect(cep.parentElement).toHaveTextContent('Rua das Figueiras, 120, Palmas, TO, CEP 77001-234')
+  })
+
+  it('leaves nothing behind in the address when there is no CEP', async () => {
+    aoChamar('GET', '/api/restaurants/{id}', { status: 200, body: { ...restaurante, postalCode: null } })
+    await abrir()
+
+    expect(screen.getByText('Rua das Figueiras, 120, Palmas, TO')).toBeInTheDocument()
+    expect(screen.queryByText(/null|CEP/)).not.toBeInTheDocument()
+  })
+
   it('shows the header, the rating in tenths and the stars rounded', async () => {
     await abrir()
 

@@ -12,13 +12,15 @@ import { ApiError, errosDosCampos, mensagemDoErro } from '@/lib/apiError'
 import { maximoDoNomeDoRestaurante } from '@/lib/restaurantes'
 import { maximoDeLetras, useCampoCidade } from '@/lib/cidades'
 import { normalizarTexto } from '@/lib/texto'
+import { digitosDoCep, erroDoCep, formatarCep } from '@/lib/cep'
 import type { MudancasRestaurante, NovoRestaurante, Restaurante } from './api'
 import { lerCoordenada, lerPar, textoDaCoordenada } from './coordenadas'
+import { CampoCep } from './CampoCep'
 import { useCozinhas, useSalvarRestaurante } from './hooks'
 import { Spinner } from '@/components/ui/spinner'
 import { useErroDoBloco } from '@/lib/useErroDoBloco'
 
-const campos = ['name', 'address', 'neighborhood', 'cityId', 'cuisineId', 'lat', 'lng'] as const
+const campos = ['name', 'address', 'postalCode', 'neighborhood', 'cityId', 'cuisineId', 'lat', 'lng'] as const
 
 type Campo = (typeof campos)[number]
 type Erros = Partial<Record<Campo, string>>
@@ -40,6 +42,7 @@ function mudancasDo(restaurante: Restaurante, dados: NovoRestaurante): MudancasR
   const atual: Partial<NovoRestaurante> = {
     name: restaurante.name,
     address: restaurante.address,
+    postalCode: restaurante.postalCode ?? undefined,
     neighborhood: restaurante.neighborhood,
     cityId: restaurante.city?.id,
     cuisineId: restaurante.cuisine?.id,
@@ -52,6 +55,7 @@ function mudancasDo(restaurante: Restaurante, dados: NovoRestaurante): MudancasR
 export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar, onSemPermissao }: FormRestauranteProps) {
   const [nome, setNome] = useState(restaurante?.name ?? '')
   const [endereco, setEndereco] = useState(restaurante?.address ?? '')
+  const [cep, setCep] = useState(formatarCep(restaurante?.postalCode ?? ''))
   const [bairro, setBairro] = useState(restaurante?.neighborhood ?? '')
   const [cozinha, setCozinha] = useState(String(restaurante?.cuisine?.id ?? ''))
   const [latitude, setLatitude] = useState(textoDaCoordenada(restaurante?.lat))
@@ -74,6 +78,7 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
   const errosLocais: Erros = {
     name: nome.trim() ? undefined : 'Digite o nome do restaurante.',
     address: endereco.trim() ? undefined : 'Digite o endereço.',
+    postalCode: erroDoCep(cep),
     neighborhood: bairro.trim() ? undefined : 'Digite o bairro.',
     cityId: cidade.cidade ? undefined : 'Escolha uma cidade da lista.',
     cuisineId: cozinha ? undefined : 'Escolha o tipo de comida.',
@@ -134,6 +139,7 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
     const dados: NovoRestaurante = {
       name: nome.trim(),
       address: endereco.trim(),
+      postalCode: digitosDoCep(cep),
       neighborhood: bairro.trim(),
       cityId: cidade.cidade.id,
       cuisineId: Number(cozinha),
@@ -183,6 +189,14 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
         value={endereco}
         onChange={(evento) => mudar('address', setEndereco, evento.target.value)}
         erro={erroDe('address')}
+      />
+      <CampoCep
+        rotulo="CEP"
+        name="postalCode"
+        descricao="Ex.: 77001-234."
+        valor={cep}
+        onValor={(valor) => mudar('postalCode', setCep, valor)}
+        erro={erroDe('postalCode')}
       />
       <CampoTexto
         rotulo="Bairro"
