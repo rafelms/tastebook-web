@@ -8,6 +8,7 @@ import { CadastroPage } from '@/pages/CadastroPage'
 import { EmBrevePage } from '@/pages/EmBrevePage'
 import { EquipeLayout } from '@/pages/EquipeLayout'
 import { FontesDosDadosPage } from '@/pages/FontesDosDadosPage'
+import { LocaisImportadosPage } from '@/pages/LocaisImportadosPage'
 import { EntrarPage } from '@/pages/EntrarPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -51,6 +52,7 @@ export const routes: RouteObject[] = [
             handle: equipe,
             children: [
               { path: '/equipe/restaurantes', element: <RestaurantesPage /> },
+              { path: '/equipe/locais', element: <LocaisImportadosPage /> },
               { path: '/equipe/restaurantes/novo', element: <NovoRestaurantePage />, handle: formulario },
               { path: '/equipe/restaurantes/:id', element: <EditarRestaurantePage /> },
             ],

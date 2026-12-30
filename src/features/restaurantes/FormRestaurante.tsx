@@ -19,6 +19,7 @@ import { CampoCep } from './CampoCep'
 import { useCozinhas, useSalvarRestaurante } from './hooks'
 import { Spinner } from '@/components/ui/spinner'
 import { useErroDoBloco } from '@/lib/useErroDoBloco'
+import { useSelectComOpcoes } from '@/lib/useSelectComOpcoes'
 
 const campos = ['name', 'address', 'postalCode', 'neighborhood', 'cityId', 'cuisineId', 'lat', 'lng'] as const
 
@@ -69,7 +70,6 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
   const cozinhas = useCozinhas()
   const erroDasCozinhas = useErroDoBloco(cozinhas)
   const cozinhaRef = useRef<HTMLButtonElement>(null)
-  const [cozinhaAberta, setCozinhaAberta] = useState(false)
   const salvar = useSalvarRestaurante(onSemPermissao)
   const cidade = useCampoCidade(restaurante?.city ?? null, () => limpar('cityId'))
 
@@ -88,6 +88,7 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
   const erroDe = (campo: Campo) => (tentouEnviar ? errosLocais[campo] : undefined) ?? errosServidor[campo]
 
   const opcoes = cozinhas.data ?? (restaurante?.cuisine ? [restaurante.cuisine] : [])
+  const aberturaDaCozinha = useSelectComOpcoes(opcoes.length > 0)
   const erroGeral = salvar.isError && Object.keys(errosDaApi(salvar.error)).length === 0 ? mensagemDoErro(salvar.error) : undefined
   const repetido = salvar.error instanceof ApiError && salvar.error.status === 409
 
@@ -223,8 +224,7 @@ export function FormRestaurante({ restaurante, onSalvo, onSemMudanca, onCancelar
         <FieldLabel htmlFor={cozinhaId}>Tipo de comida</FieldLabel>
         <Select
           value={cozinha}
-          open={cozinhaAberta && opcoes.length > 0}
-          onOpenChange={(proxima) => setCozinhaAberta(proxima && opcoes.length > 0)}
+          {...aberturaDaCozinha}
           onValueChange={(valor) => {
             if (valor) {
               mudar('cuisineId', setCozinha, valor)

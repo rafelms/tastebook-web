@@ -8,12 +8,14 @@ export type ProblemDetail = {
 export class ApiError extends Error {
   readonly status: number
   readonly problem: ProblemDetail
+  readonly esperaEmSegundos?: number
 
-  constructor(status: number, problem: ProblemDetail = {}) {
+  constructor(status: number, problem: ProblemDetail = {}, esperaEmSegundos?: number) {
     super(problem.detail ?? problem.title ?? `Erro ${status} na API`)
     this.name = 'ApiError'
     this.status = status
     this.problem = problem
+    this.esperaEmSegundos = esperaEmSegundos
   }
 }
 
@@ -64,9 +66,15 @@ export function errosDosCampos(erro: unknown): Record<string, string> {
 
 type Resposta<T> = { data?: T; error?: unknown; response: Response }
 
+function lerEspera(resposta: Response) {
+  const cabecalho = typeof resposta.headers?.get === 'function' ? resposta.headers.get('retry-after') : null
+  const valor = Number(cabecalho)
+  return cabecalho && Number.isFinite(valor) && valor > 0 ? valor : undefined
+}
+
 export function dadosOuErro<T>({ data, error, response }: Resposta<T>): T {
   if (!response.ok || data === undefined) {
-    throw new ApiError(response.status, lerProblemDetail(error))
+    throw new ApiError(response.status, lerProblemDetail(error), lerEspera(response))
   }
   return data
 }

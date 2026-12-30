@@ -38,7 +38,7 @@ export function SelectContent({ className, children, ...props }: ComponentProps<
         sideOffset={8}
         collisionPadding={{ top: 16, right: 16, bottom: margemDaBarra(), left: 16 }}
         className={cn(
-          'vidro vidro-denso z-30 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-2xl',
+          'vidro vidro-denso z-[60] max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-2xl',
           className,
         )}
         {...props}
