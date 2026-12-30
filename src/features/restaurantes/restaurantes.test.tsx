@@ -19,6 +19,7 @@ const cantina = {
   id: 'r1',
   name: 'Cantina da Orla',
   address: 'Av. Parque, 10',
+  postalCode: '77001000',
   neighborhood: 'Graciosa',
   city: palmas,
   cuisine: cozinhas[1],
@@ -27,7 +28,7 @@ const cantina = {
   status: 'active' as const,
 }
 
-const forno = { ...cantina, id: 'r2', name: 'Forno de Pedra', status: 'hidden' as const }
+const forno = { ...cantina, id: 'r2', name: 'Forno de Pedra', postalCode: null, status: 'hidden' as const }
 
 const pagina = (items: unknown[], extra = {}) => ({
   status: 200,
@@ -71,6 +72,7 @@ async function esperarCozinhas() {
 async function preencher() {
   await userEvent.type(screen.getByLabelText('Nome'), 'Sushi do Lago')
   await userEvent.type(screen.getByLabelText('Endereço'), 'Quadra 104 Sul, 10')
+  await userEvent.type(screen.getByLabelText('CEP'), '77001234')
   await userEvent.type(screen.getByLabelText('Bairro'), 'Plano Diretor Sul')
   await userEvent.type(screen.getByRole('combobox', { name: 'Cidade' }), 'pal')
   await userEvent.click(await screen.findByRole('option', { name: 'Palmas, TO' }))
@@ -294,6 +296,7 @@ describe('create', () => {
       body: {
         name: 'Sushi do Lago',
         address: 'Quadra 104 Sul, 10',
+        postalCode: '77001234',
         neighborhood: 'Plano Diretor Sul',
         cityId: palmas.id,
         cuisineId: 2,
@@ -434,6 +437,7 @@ describe('create', () => {
     await abrirNovo()
     await userEvent.type(screen.getByLabelText('Nome'), 'Sushi do Lago')
     await userEvent.type(screen.getByLabelText('Endereço'), 'Quadra 104 Sul, 10')
+    await userEvent.type(screen.getByLabelText('CEP'), '77001234')
     await userEvent.type(screen.getByLabelText('Bairro'), 'Plano Diretor Sul')
     await userEvent.type(screen.getByRole('combobox', { name: 'Cidade' }), 'pal')
     await userEvent.click(await screen.findByRole('option', { name: 'Palmas, TO' }))
@@ -514,6 +518,188 @@ function respostaSegurada(resposta: { status: number; body?: unknown }) {
   })
   return { tratador: () => promessa, liberar: () => act(async () => liberar()) }
 }
+
+describe('postal code', () => {
+  it('formats the CEP as it is typed, with the hyphen after five digits', async () => {
+    await abrirNovo()
+
+    await userEvent.type(screen.getByLabelText('CEP'), '77001234')
+
+    expect(screen.getByLabelText('CEP')).toHaveValue('77001-234')
+  })
+
+  it('accepts a pasted CEP, with or without the hyphen', async () => {
+    await abrirNovo()
+
+    await userEvent.click(screen.getByLabelText('CEP'))
+    await userEvent.paste('77001-234')
+
+    expect(screen.getByLabelText('CEP')).toHaveValue('77001-234')
+  })
+
+  it('takes a complete CEP from a longer pasted text and replaces the whole field', async () => {
+    await abrirNovo()
+
+    await userEvent.click(screen.getByLabelText('CEP'))
+    await userEvent.paste('Quadra 102, 77001-234')
+
+    expect(screen.getByLabelText('CEP')).toHaveValue('77001-234')
+  })
+
+  it('keeps accepting a pasted CEP written with dots and spaces', async () => {
+    await abrirNovo()
+
+    await userEvent.click(screen.getByLabelText('CEP'))
+    await userEvent.paste(' 77.001-234 ')
+
+    expect(screen.getByLabelText('CEP')).toHaveValue('77001-234')
+  })
+
+  it('pastes text without a complete CEP as before, only its digits', async () => {
+    await abrirNovo()
+
+    await userEvent.click(screen.getByLabelText('CEP'))
+    await userEvent.paste('Quadra 102')
+
+    expect(screen.getByLabelText('CEP')).toHaveValue('102')
+  })
+
+  it('replaces a filled CEP with a pasted one, even with the caret at the end', async () => {
+    await abrirNovo()
+    const cep = screen.getByLabelText('CEP')
+    await userEvent.type(cep, '77001234')
+
+    await userEvent.paste('88005000')
+
+    expect(cep).toHaveValue('88005-000')
+  })
+
+  it('keeps the caret where the person is editing, not at the end', async () => {
+    await abrirNovo()
+    const cep = screen.getByLabelText('CEP') as HTMLInputElement
+    await userEvent.type(cep, '77001234')
+
+    cep.focus()
+    cep.setSelectionRange(1, 1)
+    await userEvent.keyboard('9')
+
+    await waitFor(() => expect(cep.selectionStart).toBe(2))
+    expect(cep).toHaveValue('79700-123')
+  })
+
+  it('deletes the digit after the hyphen when Delete is pressed right before it', async () => {
+    await abrirNovo()
+    const cep = screen.getByLabelText('CEP') as HTMLInputElement
+    await userEvent.type(cep, '77001234')
+
+    cep.focus()
+    cep.setSelectionRange(5, 5)
+    await userEvent.keyboard('{Delete}')
+    await waitFor(() => expect(cep).toHaveValue('77001-34'))
+    expect(cep.selectionStart).toBe(5)
+
+    await userEvent.keyboard('{Delete}')
+    await waitFor(() => expect(cep).toHaveValue('77001-4'))
+    expect(cep.selectionStart).toBe(5)
+  })
+
+  it('drops a letter typed in the middle and keeps the caret there', async () => {
+    await abrirNovo()
+    const cep = screen.getByLabelText('CEP') as HTMLInputElement
+    await userEvent.type(cep, '77001234')
+
+    cep.focus()
+    cep.setSelectionRange(2, 2)
+    await userEvent.keyboard('a')
+
+    await waitFor(() => expect(cep.selectionStart).toBe(2))
+    expect(cep).toHaveValue('77001-234')
+  })
+
+  it.each([
+    ['empty', '', 'Digite o CEP.'],
+    ['incomplete', '770', 'Digite os 8 números do CEP.'],
+    ['77000-000', '77000-000', 'Digite um CEP válido.'],
+  ])('refuses a %s CEP before sending and focuses it', async (_, valor, mensagem) => {
+    await abrirNovo()
+    await preencher()
+    const cep = screen.getByLabelText('CEP')
+    await userEvent.clear(cep)
+    if (valor) {
+      await userEvent.type(cep, valor)
+    }
+
+    await salvar()
+
+    await waitFor(() => expect(cep).toHaveFocus())
+    expect(cep).toHaveAccessibleDescription(expect.stringContaining(mensagem))
+    expect(api.POST).not.toHaveBeenCalled()
+  })
+
+  it('shows the API refusal of the CEP under its field', async () => {
+    aoChamar(
+      'POST',
+      '/api/admin/restaurants',
+      problema(400, 'Campos inválidos', { postalCode: 'deve ter 8 dígitos e não pode ser 77000000' }),
+    )
+    await abrirNovo()
+    await preencher()
+
+    await salvar()
+
+    await waitFor(() => expect(screen.getByLabelText('CEP')).toHaveAccessibleDescription(expect.stringContaining('deve ter 8 dígitos')))
+  })
+
+  it('opens an edit with the saved CEP formatted', async () => {
+    await abrirEdicao()
+
+    expect(screen.getByLabelText('CEP')).toHaveValue('77001-000')
+  })
+
+  it('does not count only the mask as a change', async () => {
+    const { router } = await abrirEdicao()
+
+    await userEvent.clear(screen.getByLabelText('CEP'))
+    await userEvent.type(screen.getByLabelText('CEP'), '77001000')
+    await salvar()
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/equipe/restaurantes'))
+    expect(api.PATCH).not.toHaveBeenCalled()
+  })
+
+  it('opens an edit without CEP empty and does not save until it is filled', async () => {
+    aoChamar('GET', '/api/admin/restaurants', pagina([{ ...cantina, postalCode: null }, forno]))
+    aoChamar('PATCH', '/api/admin/restaurants/{id}', { status: 200, body: { ...cantina, postalCode: '77001234' } })
+    await abrirEdicao()
+    expect(screen.getByLabelText('CEP')).toHaveValue('')
+
+    await userEvent.type(screen.getByLabelText('Bairro'), ' Centro')
+    await salvar()
+    expect(screen.getByLabelText('CEP')).toHaveAccessibleDescription(expect.stringContaining('Digite o CEP.'))
+    expect(api.PATCH).not.toHaveBeenCalled()
+
+    await userEvent.type(screen.getByLabelText('CEP'), '77001234')
+    await salvar()
+
+    await waitFor(() => expect(api.PATCH).toHaveBeenCalled())
+    expect(api.PATCH).toHaveBeenCalledWith('/api/admin/restaurants/{id}', {
+      params: { path: { id: 'r1' } },
+      body: { neighborhood: 'Graciosa Centro', postalCode: '77001234' },
+    })
+  })
+
+  it('shows the API message when an edit without CEP is refused', async () => {
+    aoChamar('GET', '/api/admin/restaurants', pagina([{ ...cantina, postalCode: null }, forno]))
+    aoChamar('PATCH', '/api/admin/restaurants/{id}', problema(422, 'Informe o CEP do restaurante antes de alterar seus dados'))
+    await abrirEdicao()
+    await userEvent.type(screen.getByLabelText('Bairro'), ' Centro')
+    await userEvent.type(screen.getByLabelText('CEP'), '77001234')
+
+    await salvar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Informe o CEP do restaurante antes de alterar seus dados')
+  })
+})
 
 describe('without connection', () => {
   afterEach(() => onlineManager.setOnline(true))

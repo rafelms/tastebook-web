@@ -9,6 +9,7 @@ import { Stars } from '@/components/ui/stars'
 import { Voltar } from '@/components/ui/voltar'
 import { ApiError } from '@/lib/apiError'
 import { nomeDaCidade } from '@/lib/cidades'
+import { formatarCep } from '@/lib/cep'
 import { formatDecimos } from '@/lib/format'
 import type { EstadoNovaVisita } from '@/lib/novaVisita'
 import type { DetalheDoRestaurante } from '@/lib/restaurantes'
@@ -80,7 +81,8 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
   const carregando = !restaurante && !erroVisivel
   const resumo = { id, nome: restaurante?.name ?? '' }
   const estado: EstadoNovaVisita = { restaurante: resumo, veioDaPagina: true }
-  const endereco = [restaurante?.address, restaurante?.city && nomeDaCidade(restaurante.city)]
+  const endereco = [restaurante?.address, restaurante?.city && nomeDaCidade(restaurante.city)].filter(Boolean).join(', ')
+  const cep = restaurante?.postalCode ? formatarCep(restaurante.postalCode) : undefined
 
   return (
     <div className={paginaDoRestaurante}>
@@ -105,7 +107,15 @@ export function PaginaDoRestaurante({ id, aoLado }: { id: string; aoLado: ReactN
                 <p className="wrap-anywhere">{[restaurante.cuisine?.name, restaurante.neighborhood].filter(Boolean).join(' · ')}</p>
                 <p className="flex items-start gap-1.5 text-sm">
                   <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  <span className="min-w-0 wrap-anywhere">{endereco.filter(Boolean).join(', ')}</span>
+                  <span className="min-w-0 wrap-anywhere">
+                    {endereco}
+                    {cep && (
+                      <>
+                        {endereco && ', '}
+                        <span className="whitespace-nowrap">CEP {cep}</span>
+                      </>
+                    )}
+                  </span>
                 </p>
               </header>
               <NotaDoRestaurante restaurante={restaurante} />
